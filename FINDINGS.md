@@ -1,39 +1,62 @@
-# Findings and next steps
+# Resolution audit, 2026-12-20
 
-Status as of 2026-12-20. Checked with TLC 2026.12.16 (tla2tools.jar from the v1.8.0 release).
+## Reproduced model defect and fix
 
-## Results
+The original scenario ends at u. Add a compile edge u → x in that world
+(`checks/Replay.tla`, WideGraphs). The exclusion of x under b does not apply here.
 
-| Model | Result | Size |
-|---|---|---|
-| `MC_scenario` / `MC_scenario.cfg` | All invariants hold, `Termination` holds, result equals `Expected` | 15 states |
-| `MC_scenario` / `MC_gotcha.cfg` | `HighestVersionWins` violated, as intended: `d:1` (depth 2) beats `d:2` (depth 3) | 15 states |
-| `MC_exhaustive` / `MC_exhaustive.cfg` | All safety invariants hold | 5,647,152 worlds, 27.7M distinct states, 5 min on 2 cores |
+- The first path t (test) → u → x gives u and x test scope.
+- The second path f (compile) → u (runtime) widens u to runtime.
+- At a823772 the output widened only u. The model still reported x as test.
+  Maven 3.9.9 returned x as runtime in all three configurations below.
+- ScopeAt now derives each candidate scope through its retained parent's
+  effective scope before choosing the widest. The direct dependency rule still
+  applies. Both results now match. This corrects the model. There is no
+  demonstrated upstream defect here.
 
-The exhaustive run checks safety only. `Termination` was checked on the scenario only; in the exhaustive model it is implied by `Bounded` plus a finite queue, but not model-checked.
+For cyclic scope dependencies the recursion stops at a repeated GA and uses
+the original path scope. This is a provisional choice. The regression exercises
+acyclic widening. A separate cyclic fixture must verify the fallback.
 
-## What the checks establish
+## Evidence
 
-Within the bounds above, the breadth-first collector with a skipper produces a tree that:
+Run the offline command in README.md. TLC 2026.12.16.022133 (v1.8.0),
+Java 21, Maven 3.9.9, Resolver 1.9.22. The audit used ECJ 3.39.0 targeting
+Java 17 as the Java compiler because this runner had only a JRE.
 
-- holds one version per groupId:artifactId;
-- picks the nearest occurrence, with declaration order (depth-first pre-order) breaking ties at equal depth, so BFS order agrees with the classic depth-first collector plus `NearestVersionSelector`;
-- ignores occurrences under a losing version;
-- keeps every direct declaration as written;
-- is sound (every node hangs off a retained parent through a selected declaration) and complete (every selected child of a winner was considered);
-- honours exclusions on any ancestor, drops transitive optional, test and provided dependencies, and applies root `dependencyManagement` to every transitive node;
-- terminates with cycles, expanding each artifact at most once.
+| Check | Observed result |
+|---|---|
+| MC_scenario | 15 distinct states, safety, exact result and termination passed |
+| MC_gotcha | TLC exit 12, HighestVersionWins violated as intended |
+| MC_small | 256 initial worlds, 1,186 distinct states, safety, result shape and termination passed |
+| Replay and Wide | 15 and 16 distinct states, exact result and termination passed |
+| Maven BF skipper on/off and DF | 6/6 sorted artifact lists matched, 10 entries in Replay and 11 in Wide |
+| MC_exhaustive | Historical run from a823772 reported 5,647,152 worlds and about 27.7M states. No rerun in this audit |
 
-## Modelling decisions to revisit
+The harness uses MavenProject.getArtifacts() under test dependency resolution.
+It maps each GA token to a jar in group fixture. It observes neither conflict
+paths nor actual classpath order. MatchesMaven alone compares a handwritten
+constant. The external check uses the exported model result and actual Maven
+output on the same inputs.
 
-- Selectors (exclusion, optional, scope) run on the declared values before management, matching the order in `DefaultDependencyCollector`. Worth confirming against the Resolver 2.x sources.
-- Scope widening (`EffectiveScope`) takes the widest scope over all occurrences, using path-derived scopes. Re-deriving the scopes of a widened winner's subtree is not modelled.
-- Only root `dependencyManagement` is applied (`ClassicDependencyManager`-like). Management declared in depth-1 POMs and Maven 4's transitive management are not modelled.
+## Where a green run can mislead
 
-## Next steps
-
-1. Model management from intermediate POMs, and Maven 4's transitive dependency manager, as a switch, then diff the two resolutions.
-2. Re-derive scopes below a widened winner and check whether any classpath changes.
-3. Add `system` scope and version ranges (ranges need a version-selection step before collection).
-4. Add a model that compares against a reference depth-first collector with a separate conflict-resolution pass, to make the BF = DF claim an explicit refinement check.
-5. Cross-check `Expected` in `MC_scenario` against `mvn dependency:tree -Dverbose` on a generated test project.
+1. **Shared selection logic.** Sound and Complete both call Children. Dropping
+   a valid declaration in Selected can make both checks pass. NearestWins
+   ranges over visited occurrences. No independent full graph or DF algorithm
+   establishes equivalence. DirectWins compares path and version only.
+2. **Different coverage by configuration.** MC_exhaustive generates only
+   compile, nonoptional published edges, at most one per POM. It never asserts
+   Resolved or EffectiveScope. MCInit bypasses Graphs, so TypeOK would check a
+   placeholder. MCSpec omits fairness. Bounded limits retained nodes, and alone
+   cannot rule out infinite stuttering. MC_small uses the fair Spec with one
+   version, three GAs and four root variants. It checks result shape, not the
+   correct scope of each arbitrary graph.
+3. **Collector fidelity.** The model skips every subsequent GA. Resolver
+   [1.9.22 skipper](https://github.com/apache/maven-resolver/blob/maven-resolver-1.9.22/maven-resolver-impl/src/main/java/org/eclipse/aether/internal/impl/collect/bf/DependencyResolutionSkipper.java)
+   distinguishes duplicates, conflicts and leftmost paths. Equal outputs for
+   two graphs leave path-specific exclusions and subtree reuse unresolved.
+4. **Boundary.** The inputs assume flattened effective declarations, unique
+   direct GAs, fixed versions and one artifact type. The comparison covers
+   one Maven distribution. Follow the [work queue](AGENTS.md) before extending
+   any conclusion to Maven 4, Resolver 2 or arbitrary POMs.

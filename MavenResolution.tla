@@ -2,20 +2,20 @@
 (***************************************************************************)
 (* Maven 3 / Maven Resolver dependency collection and mediation.           *)
 (*                                                                         *)
-(* The algorithm is the breadth-first collector with a skipper (Resolver   *)
-(* BfDependencyCollector): nodes are dequeued in (depth, declaration       *)
+(* The algorithm abstracts a breadth-first collector with a skipper       *)
+(* (BfDependencyCollector). Nodes are dequeued in (depth, declaration       *)
 (* order); the first node of a groupId:artifactId (GA) wins, later ones    *)
 (* are skipped and their subtrees are never visited.                       *)
 (*                                                                         *)
-(* The invariants state the semantics declaratively, independent of the    *)
-(* queue: nearest wins, first declaration breaks ties, nodes under losers  *)
+(* The properties mix independent checks and shared helpers. They cover   *)
+(* nearest wins, first declaration breaks ties, nodes under losers  *)
 (* do not take part, exclusions / optional / test+provided filtering, root *)
 (* dependencyManagement on transitive nodes, JavaScopeDeriver scope        *)
 (* derivation and JavaScopeSelector widening.                              *)
 (*                                                                         *)
 (* Not modelled: version ranges, classifiers/types (a GA is one artifact), *)
 (* system scope, relocations, management declared below the root,          *)
-(* re-deriving the scopes of a widened winner's subtree, duplicate direct  *)
+(* multiple expansion contexts for the same winner, duplicate direct    *)
 (* declarations (ASSUMEd away), parent POMs/BOM import (treat them as      *)
 (* already flattened into Direct and Managed).                             *)
 (***************************************************************************)
@@ -142,9 +142,20 @@ Widest(S) == CHOOSE s \in S : \A t \in S : Rank(s) >= Rank(t)
 
 \* JavaScopeSelector: a direct dependency keeps its scope; otherwise the
 \* widest scope among all occurrences of the GA wins.
-EffectiveScope(n) ==
-    IF Depth(n) = 1 THEN n.scope
-    ELSE Widest({o.scope : o \in {x \in Occurrences : x.ga = n.ga}})
+\* Recompute each path through its retained parent. On a repeated GA use
+\* its original path scope to bound cyclic conflicts. This fallback is provisional.
+RECURSIVE ScopeAt(_, _)
+ScopeAt(n, seen) ==
+    IF Depth(n) = 1 \/ n.ga \in seen THEN n.scope
+    ELSE LET ViaParent(o) ==
+                LET parent == CHOOSE p \in retained :
+                                 p.path = SubSeq(o.path, 1, Depth(o) - 1)
+                    child == IF o.ga \in DOMAIN g.managed /\ g.managed[o.ga].scope # NoScope
+                             THEN g.managed[o.ga].scope ELSE o.dscope
+                IN Derive(ScopeAt(parent, seen \cup {n.ga}), child)
+         IN Widest({ViaParent(o) : o \in {x \in Occurrences : x.ga = n.ga}})
+
+EffectiveScope(n) == ScopeAt(n, {})
 
 Resolved == {[ga |-> n.ga, ver |-> n.ver, scope |-> EffectiveScope(n)] : n \in retained}
 

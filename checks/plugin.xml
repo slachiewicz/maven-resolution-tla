@@ -1,0 +1,29 @@
+<plugin>
+  <name>Observe test resolution</name>
+  <groupId>fixture</groupId>
+  <artifactId>observe</artifactId>
+  <version>1</version>
+  <goalPrefix>observe</goalPrefix>
+  <mojos>
+    <mojo>
+      <goal>tree</goal>
+      <description>Record test dependencies</description>
+      <instantiationStrategy>per-lookup</instantiationStrategy>
+      <executionStrategy>once-per-session</executionStrategy>
+      <requiresDependencyResolution>test</requiresDependencyResolution>
+      <implementation>fixture.Observe</implementation>
+      <language>java</language>
+      <parameters>
+        <parameter>
+          <name>project</name>
+          <type>org.apache.maven.project.MavenProject</type>
+          <required>true</required>
+          <editable>false</editable>
+        </parameter>
+      </parameters>
+      <configuration>
+        <project implementation="org.apache.maven.project.MavenProject">${project}</project>
+      </configuration>
+    </mojo>
+  </mojos>
+</plugin>
