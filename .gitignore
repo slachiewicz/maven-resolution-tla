@@ -3,3 +3,4 @@ states/
 *_TTrace_*.tla
 *.bin
 *.log
+__pycache__/

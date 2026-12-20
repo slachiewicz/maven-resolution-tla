@@ -37,14 +37,34 @@ java -cp tla2tools.jar tlc2.TLC -workers auto -config MC_exhaustive.cfg MC_exhau
 
 To add a case, copy `MC_scenario.tla`, change `MC_Direct`, `MC_Deps` and `MC_Managed`, and record the expected result in `Expected`. Verify it against a real build.
 
-## Offline comparison with Maven
+## Independent mediation and Maven replay
 
-Use Python 3.10+, a JDK with java and javac on PATH, Maven 3.9.9 unpacked locally and the TLC jar above. Run from the repository root on Linux or macOS.
+Use Python 3.10+, a JDK with java and javac on PATH, the two unpacked Maven
+distributions and the TLC jar above. Run from the repository root on Linux or macOS.
 
 ```sh
-MAVEN_HOME=/path/to/apache-maven-3.9.9 TLA_JAR="$PWD/tla2tools.jar" python3 checks/check.py
+export TLA_JAR="$PWD/tla2tools.jar"
+sh checks/matrix.sh /opt/apache-maven-3.9.16 /opt/apache-maven-3.10.3
 ```
 
-The runner checks the scenario, the precise negative control and 256 small worlds with liveness. It exports each of two single-world TLC results and its inputs to JSON, builds an isolated file repository with generated POMs and empty jars, and compiles a local observation plugin. Maven runs offline with BF skipper enabled, BF skipper disabled and DF. Any difference in sorted test-resolution coordinates or scopes fails the command. No tree ordering is compared. The large safety run remains separate.
+For one distribution set MAVEN_HOME and run `python3 checks/check.py`.
+Run `python3 checks/mutations.py` separately to test the winner invariant.
+The matrix wrapper verifies both Maven/Resolver pairs and includes both commands.
 
-See [AGENTS.md](AGENTS.md) for the completion plan and evidence required for an upstream fix.
+| Config | What is compared |
+|---|---|
+| MC_reference | 256 single-version worlds, termination and exact winner paths against independent DFS enumeration |
+| MC_conflicts | 3,456 worlds with managed versions, exclusions, scope and optional variants, competing branches and cycles |
+| checks/Replay.tla | Ten single-world exports compared with real Maven across seven collector configurations |
+
+Reference.tla traverses simple GA paths in declaration order, then mediates
+eligible rows by depth and first DFS index. SameWinners checks GA, version and
+declaration indices. Scope agreement is checked separately in the Maven fixtures.
+
+The replay creates an isolated repository of POMs and empty jars, compiles a
+local observation plugin, and runs Maven offline. Differences in test-resolution
+coordinates, scopes, dependency trails or ordered compile/runtime/test jar
+lists fail the run. The large safety command above is separate.
+
+See [FINDINGS.md](FINDINGS.md) for observed results and [AGENTS.md](AGENTS.md)
+for the remaining work and the evidence required for an upstream fix.
