@@ -75,9 +75,9 @@ inferred from absence, so no Maven conflict reason is asserted.
 | MC_reference | 256 | 1,186 | SameWinners, result shape, safety and termination passed |
 | MC_conflicts | 3,456 | 20,160 | SameWinners, result shape, safety and termination passed |
 | MC_scopes | 240 | 528 | SameWinners, ScopeAgreement, safety and termination passed |
-| MC_exhaustive (2026-12-20) | 5,647,152 | 27,692,448 | Safety passed, 33,339,600 generated in 5m33s |
+| MC_exhaustive (2026-12-21) | 5,647,152 | 27,692,448 | Safety passed, 33,339,600 generated in 5m33s |
 
-The previous large run used six workers, a 4 GiB maximum heap, ParallelGC and fingerprint polynomial 90. TLC estimated a collision probability of 0.0023 from actual fingerprints.
+The 2026-12-21 run used seven workers, a 4 GiB maximum heap, ParallelGC and fingerprint polynomial 123. TLC estimated a collision probability of 5.3E-5 from actual fingerprints. The previous run used polynomial 90 and reported the same state counts on the earlier model. The generator excludes system scopes. MC_scopes checks those cases separately.
 
 All passing TLC checks above drained their queues. The fast checks use
 weak fairness for collection. The large safety run omits fairness, SameWinners

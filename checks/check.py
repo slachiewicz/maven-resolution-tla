@@ -28,7 +28,7 @@ def tlc(module, config, negative=False):
               else "Model checking completed. No error has been found.")
     if marker not in log:
         raise RuntimeError(log)
-    print(config, marker, next(line for line in log.splitlines() if "distinct states found" in line))
+    print(config, marker, next(line for line in reversed(log.splitlines()) if "distinct states found" in line))
 
 
 def coordinates(node, name, version=None):
