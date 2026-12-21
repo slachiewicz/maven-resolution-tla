@@ -2,6 +2,8 @@
 
 `MavenResolution.tla` models how Maven 3 and Maven Resolver collect and mediate a dependency graph. The breadth-first algorithm abstracts Resolver’s skipper. See [FINDINGS.md](FINDINGS.md) for the measured agreement and limits.
 
+Read [METHODOLOGY.md](METHODOLOGY.md) for what each check establishes, how to read state counts and how to investigate a mismatch.
+
 ## What is modelled
 
 | Rule | Where |

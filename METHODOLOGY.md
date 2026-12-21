@@ -1,0 +1,98 @@
+# How to interpret a resolution check
+
+Start with the claim you want to make. Each row below needs different evidence.
+The [run report](FINDINGS.md) records the measured bounds and versions. The
+[README](README.md) contains the setup and [AGENTS.md](AGENTS.md) tracks gaps.
+
+| Question | Evidence | Limit |
+|---|---|---|
+| Can collection violate an invariant? | TLC explores the states reachable from the worlds in a particular configuration. | Only properties named in that configuration are checked. |
+| Can collection run forever? | Check `Termination` under `Spec` with weak fairness for `Collect`. | A bounded retained set alone permits stuttering. MC_exhaustive checks safety only. |
+| Does traversal change the winning dependency? | `SameWinners` compares the queue algorithm with a separate DFS enumeration and mediation pass. | The two algorithms share an input representation and assumptions. They can agree on a wrong rule. |
+| Does a real build agree? | Run the Maven observer against the same declarations, then compare the reported artifacts, trails and classpaths. | Results apply to those fixtures, versions and flags. |
+| Is the discrepancy an upstream defect? | Reproduce it outside the translator, establish the intended rule, isolate the responsible stage and add a failing upstream test. | A trace alone cannot assign fault. |
+
+## From a world to a build
+
+1. A world contains ordered root dependencies, a map from artifact and version to
+   published dependencies, and effective root management. GA means groupId and
+   artifactId. The fixtures use one group, ordinary jars and integer versions.
+   A path such as `<<2,1>>` means the first declaration under root dependency two.
+   Indices refer to the original declarations, including filtered siblings.
+2. The breadth-first model expands the first eligible occurrence of a GA.
+   Later occurrences can contribute scope information. The declaration that
+   wins the version and the path that widens the scope can differ.
+3. Reference.tla walks declaration paths in preorder, cuts repeated GAs on
+   each path and keeps competing branches. A separate pass chooses the first
+   eligible entry at each depth whose parent survived. It compares GA,
+   version and declaration path. It does not use Children, Selected or MkChild.
+4. For one fixture at a time, Replay.tla exports inputs and terminal results.
+   The Python harness writes POMs and empty jars into a temporary local
+   repository. Maven receives the inputs only. An observation plugin asks
+   Maven for test dependency resolution and reads the resulting MavenProject.
+5. The comparison sorts artifact tuples and winning trails because these
+   checks concern membership and ancestry. It preserves order for compile,
+   runtime and test classpath jars. The expected order is declaration-path
+   preorder, with scope filters implemented in Python. Project output
+   directories, omitted-node explanations and actual jar contents are outside
+   this comparison.
+
+## Reading the numbers
+
+- **Worlds** count input assignments. MC_exhaustive uses seven POM choices
+  for each of six GA/version keys, sixteen root variants and three management
+  choices. This gives 7⁶ × 16 × 3 = 5,647,152. The POMs have at most one
+  nonoptional compile edge. The generator does not cover arbitrary POMs.
+- **Distinct states** count visited model states, including intermediate
+  queues for the same world. Generated states include repeated successors.
+  Neither number counts Maven invocations.
+- **Maven comparisons** count fixture and configuration pairs. Each fixture
+  runs three ways on Maven 3.9.16 and four ways on 3.10.3. Repeated settings
+  exercise related code. Do not treat the pass ratio as a probability of
+  correctness or a measure of production coverage.
+- **Completion** requires the final TLC success message and an empty queue
+  for a positive exhaustive run. A progress line, timeout, out-of-memory
+  error or interrupted check gives an incomplete result. Record the TLC
+  fingerprint collision estimate alongside large runs. It concerns possible
+  state deduplication errors, not the chance of a Maven bug. For stronger
+  confidence repeat with a different fingerprint polynomial.
+
+## Worked example
+
+In Wide, the first route to u goes through a test dependency. A second route
+widens u to runtime. A compile child x below u must also be on the runtime
+classpath in this fixture. The original model selected the correct versions
+and paths but left x at test scope. A winner-only comparison would pass.
+Maven returned runtime, so the model was corrected and the fixture retained.
+This is why the large safety count cannot certify scope behavior.
+
+## Failure triage
+
+| Signal | Interpretation and next check |
+|---|---|
+| HighestVersionWins fails in MC_gotcha | Expected negative control. Require TLC exit 12 and the named invariant. A parse error or a different violation fails the check. |
+| A mutation survives | Check the mutation target and fixture reachability. The dropped-child and reversed-order mutations must each violate SameWinners. |
+| SameWinners fails | Find the first differing declaration index. Compare parent survival, selector input, managed version and cycle cutoff in both algorithms. |
+| Maven differs across modes | Hold POMs and distribution fixed. Change one collector flag at a time. Compare raw dependency graphs before and after conflict resolution. |
+| Maven differs across distributions | Both Maven and Resolver changed. Verify effective POMs and session settings before attributing the difference to either project. |
+| All modes disagree with TLC | Verify the exported world, generated POMs and classpath projection. Compare the smallest reproducer with source and an independent integration test. |
+
+## Reproduce and report
+
+Run from the checkout root with the dependencies in README.md. The matrix
+stops on the first failure. Preserve the exit status if capturing a log.
+
+```sh
+export TLA_JAR="$PWD/tla2tools.jar"
+sh checks/matrix.sh /opt/apache-maven-3.9.16 /opt/apache-maven-3.10.3
+java -XX:+UseParallelGC -Xmx4g -cp "$TLA_JAR" tlc2.TLC -workers 7 \
+  -config MC_exhaustive.cfg MC_exhaustive.tla
+```
+
+Record the tested commit, fixture or generator bounds, configuration,
+TLC version and fingerprint, JDK and compiler, distribution, bundled
+Resolver, flags, counts and skipped checks. For a mismatch, save the first
+divergent path, expected and actual output, and a minimized fixture with a
+nearby passing control. The runner deletes temporary projects on exit.
+Copy the generated files before cleanup when debugging. Keep a regression
+for every correction and rerun both the focused case and adjacent checks.

@@ -1,6 +1,6 @@
 # Completing the Maven resolution models
 
-Start with README.md and FINDINGS.md. The target is a bounded, versioned
+Start with README.md, METHODOLOGY.md and FINDINGS.md. The target is a bounded, versioned
 account of Maven project dependency resolution from raw POMs to classpaths.
 Track plugin resolution, transport failures and concurrent repository writes
 separately. Declare any remaining exclusions when reporting coverage.
