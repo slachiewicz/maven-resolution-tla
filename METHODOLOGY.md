@@ -71,7 +71,7 @@ This is why the large safety count cannot certify scope behavior.
 | Signal | Interpretation and next check |
 |---|---|
 | HighestVersionWins fails in MC_gotcha | Expected negative control. Require TLC exit 12 and the named invariant. A parse error or a different violation fails the check. |
-| A mutation survives | Check the mutation target and fixture reachability. The dropped-child and reversed-order mutations must each violate SameWinners. |
+| A mutation survives | Check the mutation target and fixture reachability. Dropping a child, reversing the root order and treating provided as a leaf must each violate SameWinners. |
 | SameWinners fails | Find the first differing declaration index. Compare parent survival, selector input, managed version and cycle cutoff in both algorithms. |
 | Maven differs across modes | Hold POMs and distribution fixed. Change one collector flag at a time. Compare raw dependency graphs before and after conflict resolution. |
 | Maven differs across distributions | Both Maven and Resolver changed. Verify effective POMs and session settings before attributing the difference to either project. |
@@ -83,6 +83,7 @@ Run from the checkout root with the dependencies in README.md. The matrix
 stops on the first failure. Preserve the exit status if capturing a log.
 
 ```sh
+unset REPLAY_CASE
 export TLA_JAR="$PWD/tla2tools.jar"
 sh checks/matrix.sh /opt/apache-maven-3.9.16 /opt/apache-maven-3.10.3
 java -XX:+UseParallelGC -Xmx4g -cp "$TLA_JAR" tlc2.TLC -workers 7 \
@@ -93,6 +94,37 @@ Record the tested commit, fixture or generator bounds, configuration,
 TLC version and fingerprint, JDK and compiler, distribution, bundled
 Resolver, flags, counts and skipped checks. For a mismatch, save the first
 divergent path, expected and actual output, and a minimized fixture with a
-nearby passing control. The runner deletes temporary projects on exit.
-Copy the generated files before cleanup when debugging. Keep a regression
+nearby passing control. Keep a regression
 for every correction and rerun both the focused case and adjacent checks.
+
+## Focused replay
+
+Use the fixture name from the log. This command runs the common TLC checks
+and one named Maven fixture across the selected distribution's collector modes.
+
+```sh
+MAVEN_HOME=/opt/apache-maven-3.10.3 REPLAY_CASE=SystemFile \
+  REPLAY_FAILURE_DIR="$HOME/maven-replay-failures" python3 checks/check.py
+```
+
+The optional directory receives a unique copy of the temporary workspace
+on a check exception. For an observation mismatch, read case.txt, invocation.txt,
+failure.txt, world.json, pom.xml and maven.log. Earlier failures may have
+only a subset. Generated system paths are absolute and refer to the original
+temporary directory. Rerun the named case to regenerate valid paths.
+Review captured logs and paths before sharing. Leave generated repositories
+out of Git. A successful focused run covers only the named fixture.
+
+## Interpreting scope tests
+
+MC_scopes uses one chain a → b → c. It varies five direct scopes, four
+ordinary child scopes, two independent optional flags and three exclusion
+choices. The 240 outcomes are checked by a separate table against Resolved.
+This table covers neither diamonds nor conflict ordering. The Maven replay
+pairs exercise those separately.
+
+SystemFile and ProvidedFile use the same published descriptor. The former
+must use the specified external file, even though a repository jar has the
+same name. The latter must retain the descriptor's child. DirectOptional and
+NestedOptional check visibility in this project's resolution. They do not
+establish what a downstream consumer sees in a published POM.

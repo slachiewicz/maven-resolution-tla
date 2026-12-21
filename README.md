@@ -16,9 +16,10 @@ Read [METHODOLOGY.md](METHODOLOGY.md) for what each check establishes, how to re
 | Root `dependencyManagement` overrides transitive version and scope | `MkChild`, `ManagedVersionWins` |
 | Scope derivation (`JavaScopeDeriver`) | `Derive` |
 | Scope widening on conflict (`JavaScopeSelector`) | `EffectiveScope` |
-| Cycles terminate | `Bounded`, `Termination` |
+| Direct system jars are leaves | `DeclsOf`, checked by `SameWinners` and `ScopeAgreement` |
+| Cycles terminate under fair collection | `Termination` in the fair configurations |
 
-Not modelled: version ranges, classifier and type, `system` scope, relocations, management declared below the root, full cyclic scope mediation, and parent POMs or BOM imports (treat them as already flattened into `direct` and `managed`).
+Not modelled: version ranges, classifier and type, managed or transitive `system` scope, relocations, management declared below the root, full cyclic scope mediation, and parent POMs or BOM imports (treat them as already flattened into `direct` and `managed`).
 
 ## Models
 
@@ -49,6 +50,8 @@ export TLA_JAR="$PWD/tla2tools.jar"
 sh checks/matrix.sh /opt/apache-maven-3.9.16 /opt/apache-maven-3.10.3
 ```
 
+Unset `REPLAY_CASE` before a full run. See [focused replay](METHODOLOGY.md#focused-replay) to preserve mismatch evidence.
+
 For one distribution set MAVEN_HOME and run `python3 checks/check.py`.
 Run `python3 checks/mutations.py` separately to test the winner invariant.
 The matrix wrapper verifies both Maven/Resolver pairs and includes both commands.
@@ -57,7 +60,8 @@ The matrix wrapper verifies both Maven/Resolver pairs and includes both commands
 |---|---|
 | MC_reference | 256 single-version worlds, termination and exact winner paths against independent DFS enumeration |
 | MC_conflicts | 3,456 worlds with managed versions, exclusions, scope and optional variants, competing branches and cycles |
-| checks/Replay.tla | Ten single-world exports compared with real Maven across seven collector configurations |
+| MC_scopes | 240 chains covering root and child scopes, optional flags and exclusions with exact expected outcomes |
+| checks/Replay.tla | Sixteen single-world exports compared with real Maven across seven collector configurations |
 
 Reference.tla traverses simple GA paths in declaration order, then mediates
 eligible rows by depth and first DFS index. SameWinners checks GA, version and

@@ -29,6 +29,9 @@ public final class Observe extends AbstractMojo {
             throw new MojoExecutionException("Cannot observe classpath", e);
         }
         for (Artifact a : project.getArtifacts()) {
+            if ("system".equals(a.getScope())) {
+                getLog().info("SYSTEM_FILE " + a.getFile().getAbsolutePath());
+            }
             getLog().info("TRAIL " + String.join(" ", a.getDependencyTrail()));
             getLog().info("OBSERVED " + a.getGroupId() + ":" + a.getArtifactId()
                     + ":" + a.getVersion() + ":" + a.getScope());

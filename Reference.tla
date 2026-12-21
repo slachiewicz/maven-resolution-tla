@@ -15,6 +15,7 @@ Walk(ds, i, prefix, ancestors, blocked) ==
          IN IF d.ga \in blocked \cup ancestors \/
                (prefix # <<>> /\ (d.optional \/ d.scope \in {"test", "provided"}))
             THEN rest
+            ELSE IF d.scope = "system" THEN <<row>> \o rest
             ELSE <<row>> \o Walk(g.deps[<<d.ga, version>>], 1, path,
                                   ancestors \cup {d.ga}, blocked \cup d.excl) \o rest
 

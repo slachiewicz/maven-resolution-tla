@@ -49,4 +49,30 @@ Deep(cyclic) ==
 DeepWide == Deep(FALSE)
 CycleWide == Deep(TRUE)
 DeepResult == Finished => Resolved = Expected \cup {R("x", 1, "runtime"), R("o", 1, "runtime")}
+
+\* Same conflict, opposite order. Scope selection is independent of the path
+\* that wins the version tie. Both paths lead to a child of d.
+ScopePair(reverse) ==
+    LET b == WithScope(Dep("b", 1), "provided")
+        e == WithScope(Dep("e", 1), "runtime")
+    IN {[gr EXCEPT !.direct = IF reverse THEN <<e, b>> ELSE <<b, e>>]
+         : gr \in OpenFirst}
+ProvidedFirst == ScopePair(FALSE)
+RuntimeFirst == ScopePair(TRUE)
+PairResult == Finished => Resolved =
+    {R("b", 1, "provided"), R("e", 1, "runtime"),
+     R("d", 1, "runtime"), R("x", 1, "runtime")}
+
+\* Same d POM in every case. Only the system file ignores the descriptor.
+DirectCase(d) == {[gr EXCEPT !.direct = <<d>>] : gr \in OpenFirst}
+SystemFile == DirectCase(WithScope(Dep("d", 1), "system"))
+ProvidedFile == DirectCase(WithScope(Dep("d", 1), "provided"))
+DirectOptional == DirectCase(Optional(Dep("d", 1)))
+NestedOptional == {[gr EXCEPT !.direct = <<Dep("e", 1)>>,
+                              !.deps[<<"e", 1>>] = <<Optional(Dep("d", 1))>>]
+                      : gr \in OpenFirst}
+SystemResult == Finished => Resolved = {R("d", 1, "system")}
+ProvidedResult == Finished => Resolved = {R("d", 1, "provided"), R("x", 1, "provided")}
+OptionalResult == Finished => Resolved = {R("d", 1, "compile"), R("x", 1, "compile")}
+NestedResult == Finished => Resolved = {R("e", 1, "compile")}
 =============================================================================

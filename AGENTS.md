@@ -15,7 +15,7 @@ separately. Declare any remaining exclusions when reporting coverage.
    expected behavior independently from source, a documented rule or an
    integration test. Keep reference operators independent of the production
    helper under test. Mutate the rule and confirm that a check detects it.
-3. Run `sh checks/matrix.sh /opt/apache-maven-3.9.16 /opt/apache-maven-3.10.3` with
+3. Unset `REPLAY_CASE`. Run `sh checks/matrix.sh /opt/apache-maven-3.9.16 /opt/apache-maven-3.10.3` with
    tla2tools.jar at the root. The exporter assumes one world per invocation.
    Use separate files or deterministic case IDs for batches. Keep generated
    jars, local repos, states and traces out of git.
@@ -31,7 +31,7 @@ separately. Declare any remaining exclusions when reporting coverage.
 | Priority | Deliverable | Acceptance check |
 |---|---|---|
 | 1 (bounded pass) | Reference.tla, SameWinners, root order and losing-child controls, two mutations. | Preserve both mutations and the four diamond fixtures. Extend the reference before adding new conflict identities. |
-| 2 (partial) | Scope and selector matrix. Both directions of managed test/compile, two-level widening and a back edge are covered. | Next add provided vs runtime conflicts, optional direct vs transitive, system jars and cyclic conflicts with competing scopes. Capture before/after transformation paths. |
+| 2 (partial) | Scope and selector matrix. Both directions of managed test/compile, direct system files, optional visibility, provided/runtime order, two-level widening and a back edge are covered. | Next check missing system paths, managed system dependencies and cycles with competing scopes. Capture before/after transformation paths. |
 | 3 | Split conflict identity from version. Add extension, classifier, type mapping, wildcard exclusions, relocations and cycles. Model range constraints, ordering, metadata and unsatisfiable intersections separately. | Same GA with distinct classifiers survives. Contradictions produce a checked failure. Use pinned local metadata for ranges and snapshots. |
 | 4 | Model Maven effective inputs independently of Resolver. Cover parent inheritance, properties, profiles, BOM order, duplicate declarations, reactor workspace and model-building errors. | Compare raw fixtures with Maven's effective model before passing declarations to collection. Include conflicting imports and reversed order. |
 | 5 | Compare classic and transitive management, managed exclusions and intermediate overrides. Keep Maven 3.9.16 / Resolver 1.9.27 and Maven 3.10.3 / Resolver 2.0.27. Add Maven 4 and a standalone Resolver harness. | Replay identical fixtures for each supported pair. Attribute differences to effective inputs, session configuration, collection or transformation. |

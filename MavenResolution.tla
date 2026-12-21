@@ -14,7 +14,7 @@
 (* derivation and JavaScopeSelector widening.                              *)
 (*                                                                         *)
 (* Not modelled: version ranges, classifiers/types (a GA is one artifact), *)
-(* system scope, relocations, management declared below the root,          *)
+(* transitive system scope, relocations, management declared below the root,          *)
 (* multiple expansion contexts for the same winner, duplicate direct    *)
 (* declarations (ASSUMEd away), parent POMs/BOM import (treat them as      *)
 (* already flattened into Direct and Managed).                             *)
@@ -26,21 +26,22 @@ CONSTANTS
     Ver,     \* versions; naturals, so "higher" is meaningful
     Graphs   \* candidate worlds: [direct, deps, managed] records
 
-Scopes  == {"compile", "runtime", "provided", "test"}
+OrdinaryScopes == {"compile", "runtime", "provided", "test"}
+Scopes == OrdinaryScopes \cup {"system"}
 NoScope == "unset"
 
 \* One <dependency> element.
-Decl == [ga : GA, ver : Ver, scope : Scopes, optional : BOOLEAN, excl : SUBSET GA]
+DeclFor(allowed) == [ga : GA, ver : Ver, scope : allowed, optional : BOOLEAN, excl : SUBSET GA]
 
 (***************************************************************************)
 (* A world: the root POM's <dependencies> (direct), every published POM's  *)
 (* <dependencies> (deps), and the root's <dependencyManagement> (managed). *)
 (***************************************************************************)
 WellFormed(gr) ==
-    /\ gr.direct \in Seq(Decl)
-    /\ gr.deps \in [GA \X Ver -> Seq(Decl)]
+    /\ gr.direct \in Seq(DeclFor(Scopes))
+    /\ gr.deps \in [GA \X Ver -> Seq(DeclFor(OrdinaryScopes))]
     /\ \E D \in SUBSET GA :
-          gr.managed \in [D -> [ver : Ver, scope : Scopes \cup {NoScope}]]
+          gr.managed \in [D -> [ver : Ver, scope : OrdinaryScopes \cup {NoScope}]]
     \* Maven's model builder rejects/merges duplicate direct declarations.
     /\ \A i, j \in 1..Len(gr.direct) : i # j => gr.direct[i].ga # gr.direct[j].ga
 
@@ -68,9 +69,11 @@ Root == [path |-> <<>>, ga |-> "<root>", ver |-> 0, scope |-> "compile",
 Depth(n) == Len(n.path)
 Range(s) == {s[i] : i \in DOMAIN s}
 
-DeclsOf(n) == IF n.path = <<>> THEN g.direct ELSE g.deps[<<n.ga, n.ver>>]
+DeclsOf(n) ==
+    IF n.path = <<>> THEN g.direct
+    ELSE IF n.dscope = "system" THEN <<>> ELSE g.deps[<<n.ga, n.ver>>]
 
-\* JavaScopeDeriver (without system scope).
+\* Direct system dependencies are leaves.
 Derive(parent, child) ==
     CASE child = "test"                   -> "test"
       [] parent = "compile"               -> child

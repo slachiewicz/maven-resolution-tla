@@ -47,6 +47,11 @@ def dependencies(parent, rows):
         coordinates(dep, row["ga"], row["ver"])
         if row["scope"] != "unset":
             ET.SubElement(dep, "scope").text = row["scope"]
+        if row["scope"] == "system":
+            system_file = Path("external") / f"{row['ga']}-{row['ver']}.jar"
+            system_file.parent.mkdir(exist_ok=True)
+            ZipFile(system_file, "w").close()
+            ET.SubElement(dep, "systemPath").text = str(system_file.resolve())
         if row.get("optional"):
             ET.SubElement(dep, "optional").text = "true"
         if row.get("excl"):
@@ -77,8 +82,8 @@ def install(name, version, rows):
 def check_classpaths(log, world, paths):
     by_ga = {r["ga"]: r for r in world["result"]}
     preorder = [by_ga[paths[p]] for p in sorted(paths)]
-    included = {"compile": {"compile", "provided"}, "runtime": {"compile", "runtime"},
-                "test": {"compile", "provided", "runtime", "test"}}
+    included = {"compile": {"compile", "provided", "system"}, "runtime": {"compile", "runtime"},
+                "test": {"compile", "provided", "runtime", "test", "system"}}
     for kind, scopes in included.items():
         expected = [f"{r['ga']}-{r['ver']}.jar" for r in preorder if r["scope"] in scopes]
         marker = f"CP {kind} "
@@ -105,16 +110,25 @@ def replay(world):
     resolver2 = any((MAVEN / "lib").glob("maven-resolver-impl-2.*.jar"))
     skippers = ("versioned", "versionless", "false") if resolver2 else ("true", "false")
     for mode, skip in [("bf", s) for s in skippers] + [("df", "false")]:
+        Path("invocation.txt").write_text(f"{MAVEN} collector={mode} skipper={skip}\n")
+        Path("maven.log").unlink(missing_ok=True)
         log = run(MAVEN / "bin/mvn", "-B", "-o", "-s", "settings.xml", "-gs", "settings.xml",
                   f"-Dmaven.repo.local={Path('repo').resolve()}",
                   f"-Daether.dependencyCollector.impl={mode}",
                   f"-Daether.dependencyCollector.bf.skipper={skip}", "fixture:observe:1:tree")
+        Path("maven.log").write_text(log)
         observed = sorted(line.split("OBSERVED ")[1] for line in log.splitlines() if "OBSERVED " in line)
         print(mode, skip, observed)
         actual = sorted(tuple(a.split(":")[1] for a in line.split("TRAIL ")[1].split()[1:])
                         for line in log.splitlines() if "TRAIL " in line)
         if actual != trails:
             raise RuntimeError(f"{mode}/{skip} expected paths {trails}, got {actual}")
+        files = sorted(Path(line.split("SYSTEM_FILE ")[1]).resolve()
+                       for line in log.splitlines() if "SYSTEM_FILE " in line)
+        expected_files = sorted((Path("external") / f"{r['ga']}-{r['ver']}.jar").resolve()
+                                for r in world["result"] if r["scope"] == "system")
+        if files != expected_files:
+            raise RuntimeError(f"Expected system files {expected_files}, got {files}")
         check_classpaths(log, world, paths)
         if observed != expected:
             raise RuntimeError(f"{mode} mismatch, expected {expected}")
@@ -133,6 +147,7 @@ def main():
     tlc("MC_scenario", "MC_gotcha", negative=True)
     tlc("MC_reference", "MC_reference")
     tlc("MC_conflicts", "MC_conflicts")
+    tlc("MC_scopes", "MC_scopes")
     template = Path("MC_scenario.cfg").read_text()
     cases = [("Replay", "MC_Graphs", "MatchesMaven"), ("Wide", "WideGraphs", "WideResult")]
     for case in ("ExcludedFirst", "OpenFirst", "VersionFirst", "VersionReverse"):
@@ -141,7 +156,18 @@ def main():
                   ("CompileToTest", "CompileToTest", "ManagedTest"),
                   ("DeepWide", "DeepWide", "DeepResult"),
                   ("CycleWide", "CycleWide", "DeepResult")])
+    for case, expected in (("SystemFile", "SystemResult"), ("ProvidedFile", "ProvidedResult"),
+                           ("DirectOptional", "OptionalResult"), ("NestedOptional", "NestedResult"),
+                           ("ProvidedFirst", "PairResult"), ("RuntimeFirst", "PairResult")):
+        cases.append((case, case, expected))
+    if "REPLAY_CASE" in os.environ:
+        cases = [case for case in cases if case[0] == os.environ["REPLAY_CASE"]]
+        if not cases:
+            raise SystemExit("Unknown REPLAY_CASE")
     for name, graphs, invariant in cases:
+        Path("case.txt").write_text(name + "\n")
+        for stale in ("maven.log", "pom.xml", "invocation.txt"):
+            Path(stale).unlink(missing_ok=True)
         checks = [invariant] if invariant == "SameWinners" else [invariant, "SameWinners"]
         cfg = template.replace("MC_Graphs", graphs).replace(
             "MatchesMaven", "\n    ".join(checks + ["ExportResult"]))
@@ -153,6 +179,16 @@ def main():
 
 
 if __name__ == "__main__":
+    evidence = Path(os.environ["REPLAY_FAILURE_DIR"]).resolve() if "REPLAY_FAILURE_DIR" in os.environ else None
     with tempfile.TemporaryDirectory() as work:
         os.chdir(work)
-        main()
+        try:
+            main()
+        except Exception as error:
+            if evidence:
+                evidence.mkdir(parents=True, exist_ok=True)
+                dest = Path(tempfile.mkdtemp(prefix="resolution-", dir=evidence))
+                shutil.copytree(work, dest, dirs_exist_ok=True)
+                (dest / "failure.txt").write_text(str(error))
+                print(f"Failure evidence saved to {dest}")
+            raise

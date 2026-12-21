@@ -1,4 +1,4 @@
-"""Prove the independent winner check detects two collector faults."""
+"""Prove the independent winner check detects collector faults."""
 import os
 from pathlib import Path
 import shutil
@@ -7,7 +7,7 @@ import tempfile
 from check import HERE, ROOT, TLA, run
 
 
-def check_fault(label, before, after):
+def check_fault(label, before, after, graph="VersionReverse"):
     with tempfile.TemporaryDirectory() as work:
         for name in ("MC_scenario.tla", "Reference.tla"):
             shutil.copy(ROOT / name, work)
@@ -16,10 +16,10 @@ def check_fault(label, before, after):
         if model.count(before) != 1:
             raise RuntimeError(f"Stale mutation: {label}")
         Path(work, "MavenResolution.tla").write_text(model.replace(before, after))
-        Path(work, "Replay.cfg").write_text("""CONSTANTS
+        Path(work, "Replay.cfg").write_text(f"""CONSTANTS
     GA <- MC_GA
     Ver <- MC_Ver
-    Graphs <- VersionReverse
+    Graphs <- {graph}
 SPECIFICATION Spec
 INVARIANT SameWinners
 """)
@@ -39,3 +39,5 @@ if __name__ == "__main__":
                 r'Keep(i) == Selected(n, ds[i]) /\ ds[i].ga # "k"')
     check_fault("reversed root order", "queue = Children(Root)",
                 "queue = <<Children(Root)[2], Children(Root)[1]>>")
+    check_fault("provided treated as a leaf", 'IF n.dscope = "system"',
+                'IF n.dscope = "provided"', graph="ProvidedFile")
