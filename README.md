@@ -21,7 +21,7 @@ Read [METHODOLOGY.md](METHODOLOGY.md) for what each check establishes, how to re
 
 `MavenResolution.tla` does not model version ranges, classifier and type, managed or transitive `system` scope, relocations, management declared below the root, full cyclic scope mediation, and parent POMs or BOM imports (treat them as already flattened into `direct` and `managed`).
 
-`Resolver.tla` is a second model that follows the Resolver classes step by step: collection with the child list pool, the descriptor cache and the skippers, conflict id ordering, conflict resolution and classpath order. It adds managed and transitive `system` scope, missing system files and cyclic conflicts, and it predicts a result per Maven version and collector mode. `MC_pipeline` and `MC_pipeline_conflicts` check that both models agree where their domains overlap.
+`Resolver.tla` is a second model that follows the Resolver classes step by step: collection with the child list pool, the descriptor cache and the skippers, conflict id ordering, conflict resolution and classpath order. It adds managed and transitive `system` scope, missing system files, cyclic conflicts, extension and classifier, wildcard exclusions, version ranges (`Versions.tla`) and relocations, and it predicts a result per Maven version and collector mode. `MC_pipeline` and `MC_pipeline_conflicts` check that both models agree where their domains overlap. `Certificate.tla` checks winners against an independent definition.
 
 ## Models
 
@@ -57,6 +57,8 @@ The corpus in [corpus/](corpus) holds fixtures with hand-derived classpaths and 
 | `python3 checks/corpus.py` | All fixtures on both distributions in every collector mode |
 | `python3 checks/corpus.py --only NAME --keep DIR` | One fixture, keeping POMs, repository and logs in DIR |
 | `python3 checks/compare.py` | Bounded configurations on TLC and everystate. TLC is the reference. |
+| `python3 checks/corpus.py --generated 500 --seed 1 --kind rich` | Generated worlds: `plain`, `rich` (ranges, types, wildcards, relocations) or `layered` (acyclic) |
+| `python3 checks/versions.py` | Version order and ranges against the Resolver classes |
 | `python3 checks/mutations.py` | Each rule broken on purpose, with the fixture that must notice |
 
 ## Independent mediation and Maven replay

@@ -6,9 +6,10 @@ agree. Worlds are batched into one reactor per Maven run and are isolated by
 groupId, so that they share nothing but the process.
 
 Usage: python3 checks/corpus.py [--modes default|all] [--only NAME] [--model-only]
-                                [--generated COUNT] [--seed N]
+                                [--generated COUNT] [--seed N] [--kind plain|rich|layered]
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import generate
+import versions
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -29,57 +31,102 @@ EVERYSTATE = Path(os.environ.get(
 KINDS = ("compile", "runtime", "test")
 TIMEOUT = 500
 
-# Per distribution: home, conflict id sorter, and the collector settings with
-# the skipper that the model uses. The first mode is the default.
+# Per distribution: home, Resolver generation, and the collector settings
+# with the skipper that the model uses. The first mode is the default.
 VERSIONS = {
-    "3.9.16": (Path(os.environ.get("MAVEN_3_9", ROOT / "tools/apache-maven-3.9.16")).resolve(), "flat",
+    "3.9.16": (Path(os.environ.get("MAVEN_3_9", ROOT / "tools/apache-maven-3.9.16")).resolve(), 1,
                {"bf/true": "ga", "bf/false": "none", "df/false": "none"}),
-    "3.10.3": (Path(os.environ.get("MAVEN_3_10", ROOT / "tools/apache-maven-3.10.3")).resolve(), "scc",
+    "3.10.3": (Path(os.environ.get("MAVEN_3_10", ROOT / "tools/apache-maven-3.10.3")).resolve(), 2,
                {"bf/versioned": "gav", "bf/versionless": "ga", "bf/false": "none", "df/false": "none"}),
 }
-SESSIONS = {(version, mode): {"sorter": sorter, "collector": mode[:2], "skipper": skipper}
-            for version, (_, sorter, modes) in VERSIONS.items() for mode, skipper in modes.items()}
+TIMINGS = ("late", "early", "last")
+SESSIONS = {(version, mode, timing): {"resolver": resolver, "collector": mode[:2], "skipper": skipper, "timing": timing}
+            for version, (_, resolver, modes) in VERSIONS.items() for mode, skipper in modes.items()
+            for timing in TIMINGS}
+GROUP = "g"
+# File names for the types that the fixtures use: extension and classifier.
+TYPES = {"ejb": ("jar", ""), "ejb-client": ("jar", "client"), "test-jar": ("jar", "tests"),
+         "javadoc": ("jar", "javadoc"), "java-source": ("jar", "sources"), "maven-plugin": ("jar", "")}
+
+
+def coordinates(text):
+    """'artifact', 'artifact:version' or 'group:artifact:version'."""
+    parts = text.split(":")
+    if len(parts) == 3:
+        return parts
+    return [GROUP, parts[0], parts[1] if len(parts) > 1 else ""]
+
+
+def pattern(text):
+    """An exclusion, 'artifact' or 'group:artifact'. '*' alone excludes all."""
+    group, _, name = ("*:*" if text == "*" else text if ":" in text else f"{GROUP}:{text}").partition(":")
+    return {"g": group, "a": name}
 
 
 def dependency(text):
-    """Parse 'artifact:version key=value flag'. An empty version is unset."""
+    """Parse 'coordinates key=value flag'. An empty version is unset."""
     head, *attributes = text.split()
-    name, _, version = head.partition(":")
-    row = {"a": name, "ver": version, "scope": "", "optional": False, "excl": [], "path": ""}
+    group, name, version = coordinates(head)
+    row = {"g": group, "a": name, "type": "", "cls": "", "ver": version, "scope": "", "optional": False,
+           "excl": [], "path": ""}
     for attribute in attributes:
         key, _, value = attribute.partition("=")
         if key not in row:
             raise ValueError(f"Unknown attribute in {text!r}")
-        row[key] = value.split(",") if key == "excl" else True if key == "optional" else value
+        row[key] = [pattern(v) for v in value.split(",")] if key == "excl" else True if key == "optional" else value
     return row
 
 
 def world(fixture):
     """The model input. It holds no expectation."""
-    rows = lambda items: [dependency(i) if isinstance(i, str) else i for i in items]
+    rows = lambda items: [dependency(i) for i in items]
     poms = {}
     for key, value in fixture.get("poms", {}).items():
         value = value if isinstance(value, dict) else {"deps": value}
-        poms[key] = {"deps": rows(value.get("deps", [])), "managed": rows(value.get("managed", []))}
+        moved = value.get("moved")
+        if moved is not None:
+            moved = dict(zip("ga", coordinates(moved)[:2]), ver=coordinates(moved)[2])
+        poms[":".join(coordinates(key))] = {"deps": rows(value.get("deps", [])),
+                                            "managed": rows(value.get("managed", [])),
+                                            "moved": [moved] if moved else []}
     result = {"direct": rows(fixture["direct"]), "managed": rows(fixture.get("managed", [])),
               "poms": poms, "files": fixture.get("files", [])}
-    # Every coordinate mentioned gets a POM, so that no case fails by omission.
-    versions = {}
+    # Every fixed version mentioned gets a POM, so that no case fails by
+    # omission. So does the version of an exact range like [1]. Other ranges
+    # only find what the fixture lists.
+    managed = {}
     for row in result["managed"]:
-        versions.setdefault(row["a"], set()).add(row["ver"])
-    for row in result["direct"] + [d for p in list(poms.values()) for d in p["deps"] + p["managed"]]:
-        for version in {row["ver"]} | versions.get(row["a"], set()):
-            if version:
-                poms.setdefault(f"{row['a']}:{version}", {"deps": [], "managed": []})
+        managed.setdefault((row["g"], row["a"]), set()).add(row["ver"])
+    every = result["direct"] + result["managed"] + [d for p in poms.values() for d in p["deps"] + p["managed"]]
+    empty = {"deps": [], "managed": [], "moved": []}
+    for row in every:
+        for version in {row["ver"]} | managed.get((row["g"], row["a"]), set()):
+            ranges = versions.constraint(version)
+            if ranges and len(ranges) == 1 and ranges[0]["low"] == ranges[0]["high"] != []:
+                version, ranges = ranges[0]["text"], None
+            if version and ranges is None:
+                poms.setdefault(f"{row['g']}:{row['a']}:{version}", empty)
+    for value in list(poms.values()):
+        for to in value["moved"]:
+            if to["ver"]:
+                poms.setdefault(f"{to['g']}:{to['a']}:{to['ver']}", empty)
+    available = {}
+    for key in poms:
+        group, name, version = key.split(":")
+        available.setdefault(f"{group}:{name}", []).append(version)
+    result["available"] = {k: fixture.get("metadata", {}).get(k.split(":")[1], v) for k, v in available.items()}
+    texts = {row["ver"] for row in every if row["ver"]} | {k.split(":")[2] for k in poms}
+    result["ranges"] = {t: versions.constraint(t) for t in texts if versions.constraint(t) is not None}
+    exact = {r["text"] for c in result["ranges"].values() for r in c if r["text"]}
+    result["items"] = {t: versions.items(t) for t in (texts | exact) - set(result["ranges"])}
     return result
 
 
 # -- model ------------------------------------------------------------------
 
-def predict(worlds, engine, work, changed=None):
-    """Evaluate the model. `changed' maps a module name to a replacement text."""
+def predict_part(worlds, engine, work, changed):
     folder = Path(tempfile.mkdtemp(prefix="model-", dir=work))
-    for source in (ROOT / "Resolver.tla", HERE / "Predict.tla"):
+    for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", ROOT / "Certificate.tla", HERE / "Predict.tla"):
         (folder / source.name).write_text((changed or {}).get(source.name, source.read_text()))
     (folder / "Predict.cfg").write_text("INIT Init\nNEXT Next\n")
     (folder / "worlds.json").write_text(json.dumps({"worlds": worlds, "sessions": list(SESSIONS.values())}))
@@ -88,8 +135,24 @@ def predict(worlds, engine, work, changed=None):
     p = subprocess.run(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if p.returncode or "No error has been found" not in p.stdout:
         raise RuntimeError(f"{engine} failed\n{p.stdout[-6000:]}")
-    rows = json.loads((folder / "predictions.json").read_text())
-    return [dict(zip(SESSIONS, row)) for row in rows]
+    predictions = []
+    certificates = json.loads((folder / "certificates.json").read_text())
+    for row, certificate in zip(json.loads((folder / "predictions.json").read_text()), certificates):
+        results = dict(zip(SESSIONS, row))
+        for version, mode, timing in SESSIONS:
+            if not results[version, mode, timing]:
+                results[version, mode, timing] = results[version, mode, "late"]
+        results["certificate"] = certificate
+        predictions.append(results)
+    return predictions
+
+
+def predict(worlds, engine, work, changed=None):
+    """Evaluate the model. `changed' maps a module name to a replacement text."""
+    size = max(20, -(-len(worlds) // (os.cpu_count() or 1)))
+    parts = [worlds[n:n + size] for n in range(0, len(worlds), size)]
+    with ThreadPoolExecutor() as pool:
+        return [p for part in pool.map(lambda w: predict_part(w, engine, work, changed), parts) for p in part]
 
 
 # -- Maven --------------------------------------------------------------------
@@ -101,47 +164,84 @@ def add(parent, tag, text=None):
     return node
 
 
+def group_id(world_id, group):
+    return "*" if group == "*" else world_id if group == GROUP else f"{world_id}.{group}"
+
+
 def add_dependencies(parent, rows, group, files):
     if not rows:
         return
     parent = add(parent, "dependencies")
     for row in rows:
         node = add(parent, "dependency")
-        add(node, "groupId", group)
+        add(node, "groupId", group_id(group, row["g"]))
         add(node, "artifactId", row["a"])
-        if row["ver"]:
-            add(node, "version", row["ver"])
-        if row["scope"]:
-            add(node, "scope", row["scope"])
+        for tag, key in (("version", "ver"), ("type", "type"), ("classifier", "cls"), ("scope", "scope")):
+            if row[key]:
+                add(node, tag, row[key])
         if row["path"]:
             add(node, "systemPath", files / row["path"])
         if row["optional"]:
             add(node, "optional", "true")
         if row["excl"]:
             exclusions = add(node, "exclusions")
-            for name in row["excl"]:
+            for item in row["excl"]:
                 exclusion = add(exclusions, "exclusion")
-                add(exclusion, "groupId", group)
-                add(exclusion, "artifactId", name)
+                add(exclusion, "groupId", group_id(group, item["g"]))
+                add(exclusion, "artifactId", item["a"])
 
 
-def pom(group, name, version, deps, managed, files):
+def pom(group, name, version, deps, managed, files, own="g", moved=()):
     project = ET.Element("project")
     add(project, "modelVersion", "4.0.0")
-    add(project, "groupId", group)
+    add(project, "groupId", group_id(group, own))
     add(project, "artifactId", name)
     add(project, "version", version)
+    for to in moved:
+        relocation = add(add(project, "distributionManagement"), "relocation")
+        add(relocation, "groupId", group_id(group, to["g"]))
+        for tag, key in (("artifactId", "a"), ("version", "ver")):
+            if to[key]:
+                add(relocation, tag, to[key])
     if managed:
         add_dependencies(add(project, "dependencyManagement"), managed, group, files)
     add_dependencies(project, deps, group, files)
     return ET.tostring(project)
 
 
-def install(repo, group, name, version, content):
-    folder = repo / group / name / version
+def install(repo, group, name, version, content, variants=()):
+    """Write a POM and the main jar, which is returned open, and other files."""
+    folder = repo / group.replace(".", "/") / name / version
     folder.mkdir(parents=True)
     (folder / f"{name}-{version}.pom").write_bytes(content)
+    for extension, classifier in variants:
+        suffix = f"-{classifier}" if classifier else ""
+        if (extension, classifier) not in (("jar", ""), ("pom", "")):
+            ZipFile(folder / f"{name}-{version}{suffix}.{extension}", "w").close()
     return ZipFile(folder / f"{name}-{version}.jar", "w")
+
+
+def publish(repo, group, item, files):
+    """The repository of one world, with metadata for its version ranges."""
+    variants = set()
+    for row in item["direct"] + item["managed"] + [d for p in item["poms"].values() for d in p["deps"] + p["managed"]]:
+        extension, classifier = TYPES.get(row["type"], (row["type"] or "jar", ""))
+        variants.add((extension, row["cls"] or classifier))
+    for key, value in item["poms"].items():
+        own, name, version = key.split(":")
+        install(repo, group_id(group, own), name, version,
+                pom(group, name, version, value["deps"], value["managed"], files, own, value["moved"]),
+                variants).close()
+    for key, known in item["available"].items():
+        own, name = key.split(":")
+        metadata = ET.Element("metadata")
+        add(metadata, "groupId", group_id(group, own))
+        add(metadata, "artifactId", name)
+        listed = add(add(metadata, "versioning"), "versions")
+        for version in known:
+            add(listed, "version", version)
+        folder = repo / group_id(group, own).replace(".", "/") / name
+        (folder / "maven-metadata-local.xml").write_bytes(ET.tostring(metadata))
 
 
 def workspace(worlds, home, work):
@@ -167,10 +267,7 @@ def workspace(worlds, home, work):
         files.mkdir(parents=True)
         for name in item["files"]:
             ZipFile(files / name, "w").close()
-        for key, value in item["poms"].items():
-            name, version = key.split(":")
-            install(repo, group, name, version,
-                    pom(group, name, version, value["deps"], value["managed"], files)).close()
+        publish(repo, group, item, files)
         module = base / group
         module.mkdir()
         (module / "pom.xml").write_bytes(pom(group, "app", "1", item["direct"], item["managed"], files))
@@ -180,17 +277,20 @@ def workspace(worlds, home, work):
 
 
 FAILURES = [
-    ("unresolved", re.compile(r"Could not (?:find|resolve)")),
+    ("no-version", re.compile(r"No versions available")),
+    ("version-conflict", re.compile(r"Could not resolve version conflict")),
+    ("unresolved", re.compile(r"Could not find artifact \S+ at specified path")),
     ("model-error", re.compile(r"The build could not read|Some problems were encountered while processing the POMs")),
 ]
 
 
 def parse(log, count):
     """Return one observation per world, keyed like the model's output."""
-    seen, current = {}, None
+    seen, current, failed = {}, None, None
     for line in log.splitlines():
         line = re.sub(r"^\[\w+\] ", "", line)
         tag, _, rest = line.partition(" ")
+        failure = re.match(r"Failed to execute goal on project app: .*?w(\d+):app:jar:1", line)
         if tag == "BEGIN":
             current = {"status": "incomplete", "dirty": [], "artifacts": [], **{k: [] for k in KINDS}}
             if rest != "corpus":
@@ -198,39 +298,59 @@ def parse(log, count):
         elif tag == "END":
             current["status"] = "ok"
             current = None
+        elif failure:
+            failed = seen[int(failure[1])] = {"message": line}
+        elif failed:
+            # The cause follows on its own lines, up to the help reference.
+            failed["message"] += " " + line.strip()
+            failed["status"] = next((s for s, pattern in FAILURES if pattern.search(failed["message"])),
+                                    "unknown failure")
+            if "[Help" in line:
+                failed = None
         elif current is None:
-            failed = re.match(r"Failed to execute goal on project app: .*?w(\d+):app:jar:1", line)
-            if failed:
-                status = next((s for s, pattern in FAILURES if pattern.search(line)), "unknown failure")
-                seen[int(failed[1])] = {"status": status, "message": line}
+            continue
         elif tag == "CP":
             kind, name = rest.split(" ", 1)
             current[kind].append(name)
         elif tag == "DIRTY":
             path, scope, loop = rest.split()
             current["dirty"].append([path, scope, loop == "true"])
-        elif tag == "TRAIL":
-            trail = [part.split(":")[1] for part in rest.split()[1:]]
-        elif tag == "OBSERVED":
-            _, name, version, scope = rest.split(":")
-            current["artifacts"].append([name, version, scope, trail])
+        elif tag == "ARTIFACT":
+            world_id, name, version, extension, classifier, scope, *trail = rest.split("|")
+            group = world_id.partition(".")[2] or GROUP
+            current["artifacts"].append([group, name, version, extension, classifier, scope,
+                                         [part.split(":")[1] for part in trail[0].split()[1:]]])
     return [seen.get(n, {"status": "not observed"}) for n in range(count)]
 
 
-def observe(base, home, mode, count):
+def maven(base, home, mode, modules):
     collector, skipper = mode.split("/")
     env = dict(os.environ, MAVEN_OPTS="-Xmx1500m")
+    p = subprocess.run(
+        [home / "bin/mvn", "-B", "-o", "-fae", "-s", "settings.xml", "-gs", "settings.xml", "-pl", ",".join(modules),
+         f"-Dmaven.repo.local={base / 'repo'}",
+         f"-Daether.dependencyCollector.impl={collector}",
+         f"-Daether.dependencyCollector.bf.skipper={skipper}", "fixture:observe:1:tree"],
+        cwd=base, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=TIMEOUT)
+    with open(base / f"maven-{collector}-{skipper}.log", "a") as log:
+        log.write(p.stdout)
+    return p.stdout
+
+
+def observe(base, home, mode, count, alone=()):
+    """Run all worlds in one reactor, except those that would crash Maven."""
+    together = [f"w{n}" for n in range(count) if n not in alone]
     try:
-        p = subprocess.run(
-            [home / "bin/mvn", "-B", "-o", "-fae", "-s", "settings.xml", "-gs", "settings.xml",
-             f"-Dmaven.repo.local={base / 'repo'}",
-             f"-Daether.dependencyCollector.impl={collector}",
-             f"-Daether.dependencyCollector.bf.skipper={skipper}", "fixture:observe:1:tree"],
-            cwd=base, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=TIMEOUT)
+        seen = parse(maven(base, home, mode, together), count) if together else [None] * count
     except subprocess.TimeoutExpired:
-        return [{"status": "timeout"}] * count
-    (base / f"maven-{collector}-{skipper}.log").write_text(p.stdout)
-    return parse(p.stdout, count)
+        seen = [{"status": "timeout"}] * count
+    for n in alone:
+        try:
+            log = maven(base, home, mode, [f"w{n}"])
+            seen[n] = {"status": "endless"} if "java.lang.StackOverflowError" in log else parse(log, count)[n]
+        except subprocess.TimeoutExpired:
+            seen[n] = {"status": "timeout"}
+    return seen
 
 
 # -- comparison -----------------------------------------------------------------
@@ -239,17 +359,18 @@ def normalize(prediction):
     """Bring a model record into the shape of an observation."""
     dirty = [[">".join(row["path"]), row["scope"], row["loop"]] for row in prediction["dirty"]]
     return {"status": prediction["status"], "dirty": dirty,
-            "artifacts": [[a["a"], a["ver"], a["scope"], a["trail"]] for a in prediction["artifacts"]],
+            "artifacts": [[a[k] for k in ("g", "a", "ver", "ext", "cls", "scope", "trail")]
+                          for a in prediction["artifacts"]],
             **{k: prediction[k] for k in KINDS}}
 
 
-def differences(model, actual):
+def differences(model, actual, fields=("dirty", "artifacts", *KINDS)):
     if model["status"] != actual["status"]:
         return [f"status: model {model['status']}, Maven {actual['status']} {actual.get('message', '')}"]
     if model["status"] != "ok":
         return []
     return [f"{f}: model {model[f]}, Maven {actual[f]}"
-            for f in ("dirty", "artifacts", *KINDS) if model[f] != actual[f]]
+            for f in fields if model[f] != actual[f]]
 
 
 def expectation(fixture, version, mode):
@@ -260,7 +381,7 @@ def expectation(fixture, version, mode):
             expected = value
     if isinstance(expected, str):
         return {"status": expected}
-    return {"status": "ok", **{k: [n if n.endswith(".jar") else n + ".jar" for n in expected[k].split()]
+    return {"status": "ok", **{k: [n if re.search(r"\.[a-z]+$", n) else n + ".jar" for n in expected[k].split()]
                                for k in KINDS}}
 
 
@@ -268,11 +389,13 @@ def unexpected(fixtures, predictions):
     """Differences between the model and the hand-derived expectations."""
     problems = []
     for fixture, prediction in zip(fixtures, predictions):
-        for version, mode in SESSIONS:
-            wanted, model = expectation(fixture, version, mode), prediction[version, mode]
+        if "expected" not in fixture:
+            continue
+        for version, mode, timing in SESSIONS:
+            wanted, model = expectation(fixture, version, mode), prediction[version, mode, timing]
             wrong = [k for k in wanted if model[k] != wanted[k]]
             if wrong:
-                problems.append(f"{fixture['name']} {version} {mode}: " + "; ".join(
+                problems.append(f"{fixture['name']} {version} {mode} {timing}: " + "; ".join(
                     f"{k} expected {wanted[k]}, model {model[k]}" for k in wrong))
     return problems
 
@@ -297,31 +420,40 @@ def main():
     options.add_argument("--only")
     options.add_argument("--model-only", action="store_true")
     options.add_argument("--generated", type=int, default=0)
+    options.add_argument("--kind", choices=("plain", "rich", "layered"), default="plain")
     options.add_argument("--seed", type=int, default=1)
     options.add_argument("--keep", type=Path, help="existing directory for workspaces and logs")
     args = options.parse_args()
     if args.generated:
-        fixtures = [dict(w, name=f"generated-{args.seed}-{n}") for n, w in
-                    enumerate(generate.worlds(args.generated, args.seed))]
+        fixtures = [dict(w, name=f"{args.kind}-{args.seed}-{n}") for n, w in
+                    enumerate(generate.worlds(args.generated, args.seed, args.kind))]
         if args.only:
             fixtures = [f for f in fixtures if f["name"] in args.only.split(",")]
     else:
         fixtures = load(args.only)
     worlds = [world(f) for f in fixtures]
-    problems, timeouts, compared = [], [], 0
+    problems, timeouts, timing, compared = [], [], [], 0
     with tempfile.TemporaryDirectory() as scratch:
         work = args.keep.resolve() if args.keep else Path(scratch)
         predictions = predict(worlds, "tlc", work)
-        if predict(worlds, "everystate", work) != predictions:
+        # everystate is slower than TLC on this kind of evaluation.
+        shared = worlds[:100] if args.generated else worlds
+        if predict(shared, "everystate", work) != predictions[:len(shared)]:
             problems.append("TLC and everystate predict different results")
-        print(f"{len(worlds)} worlds predicted by TLC and everystate")
+        print(f"{len(worlds)} worlds predicted by TLC, {len(shared)} of them also by everystate")
+        certified = [p["certificate"] for p in predictions]
+        print(f"Reference: {certified.count('certified')} certified, {certified.count('refuted')} refuted,"
+              f" {certified.count('not covered')} not covered")
+        problems += [f"{f['name']}: refuted by Certificate.tla" for f, c in zip(fixtures, certified) if c == "refuted"]
         if not args.generated:
             problems += unexpected(fixtures, predictions)
-            print(f"{len(fixtures)} hand-derived expectations checked against the model")
+            print(f"{sum('expected' in f for f in fixtures)} hand-derived expectations checked against the model")
         for version, (home, _, modes) in {} if args.model_only else VERSIONS.items():
             base = workspace(worlds, home, work)
             for mode in list(modes)[:None if args.modes == "all" else 1]:
-                actual = observe(base, home, mode, len(worlds))
+                alone = [n for n, p in enumerate(predictions)
+                         if any(p[version, mode, t]["status"] == "endless" for t in TIMINGS)]
+                actual = observe(base, home, mode, len(worlds), alone)
                 bad = 0
                 for fixture, prediction, seen in zip(fixtures, predictions, actual):
                     label = f"{fixture['name']} {version} {mode}"
@@ -329,15 +461,26 @@ def main():
                         timeouts.append(label)
                         continue
                     compared += 1
-                    found = differences(normalize(prediction[version, mode]), seen)
-                    if not args.generated and seen["status"] == "ok":
+                    allowed = [normalize(prediction[version, mode, t]) for t in TIMINGS]
+                    found = differences(allowed[0], seen)
+                    if any(a != allowed[0] for a in allowed):
+                        # Maven gives one of several results, depending on timing. The
+                        # collected graph can mix them, so only the results count.
+                        timing.append(label)
+                        if any(not differences(a, seen, ("artifacts", *KINDS)) for a in allowed):
+                            found = []
+                    if "expected" in fixture and seen["status"] == "ok":
                         wanted = expectation(fixture, version, mode)
                         found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
                                   for k in KINDS if k in wanted and wanted[k] != seen[k]]
                     bad += bool(found)
                     problems += [f"{label}: {f}" for f in found]
                 print(f"Maven {version} {mode}: {len(worlds)} worlds, {bad} differ")
-    print(f"Compared {compared}, timeouts {len(timeouts)}, mismatches {len(problems)}")
+    print(f"Compared {compared}, timing-dependent {len(timing)}, timeouts {len(timeouts)},"
+          f" mismatches {len(problems)}")
+    # Maven gave one of the results that the model allows for these.
+    for line in timing:
+        print("TIMING", line)
     for line in timeouts:
         print("TIMEOUT", line)
     for line in problems:

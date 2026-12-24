@@ -2,6 +2,80 @@
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the comparison rules and how to interpret failures.
 
+## Priority 3: identity, ranges and relocations, 2026-12-24
+
+Same tags and flags as priority 2. Bounds: numbers below ten digits in
+versions, no min and max markers, metadata from the local repository, no
+cyclic relocations, no sets of more than twelve children per conflict id.
+
+| Rule | Source | Fixtures |
+|---|---|---|
+| Identity is group, artifact, extension, classifier | ConflictMarker.Key, AbstractDependencyManager.Key | classifiers-coexist, type-and-classifier-same-id, management-needs-same-classifier |
+| Types: file name, classpath, traversal | artifact handlers of maven-core, FatArtifactTraverser | war-is-opaque, pom-type-is-traversed, sources-off-the-classpath, ejb-client-file-name |
+| Wildcard exclusions | ExclusionDependencySelector | exclude-everything, exclude-a-group, exclude-other-group, exclusion-covers-classifiers |
+| Order and ranges | GenericVersion, GenericVersionRange, UnionVersionRange | range-*, exact-range-ignores-metadata, union-of-ranges |
+| Ranges are hard constraints | NearestVersionSelector | hard-constraint-*, contradicting-constraints, overlapping-ranges, constraint-of-a-loser |
+| Relocations | DefaultArtifactDescriptorReader.loadPom, collectors, ConflictMarker | relocation-*, no-relocation-no-common-group, range-with-relocated-* |
+
+Certificate.tla extends the independent reference to the new identities and
+to ranges. It states what winners must satisfy and shares no operator with
+Resolver.tla. It covers worlds without cycles, relocations and local paths.
+
+### Differences between versions and modes
+
+- 1.9.27 does not exempt ranges in the skipper. A winning range version can
+  lose its dependencies in default mode (range-winner-loses-children). Fixed
+  in 2.0.27.
+- After a relocated version 1.9.27 ignores the rest of a range
+  (range-with-relocated-version). Fixed in 2.0.27.
+- A range below a losing POM can constrain an unrelated plain version. This
+  shows in the default mode of 3.10.3, not of 3.9.16
+  (range-leaks-into-plain-version).
+- The same project can give different classpaths from run to run
+  (range-answer-race). See draft 4.
+- A cycle can survive conflict resolution in 3.10.3 and end in a
+  StackOverflowError (cycle-survives-resolution). See draft 5.
+- 2.0.27 compares a leading number with a leading word directly. 1.9.27
+  compares paddings.
+
+### Corrected in the model after Maven contradicted it
+
+- df of 1.9.27 also returns after a relocated version.
+- A relocated range version that closes a cycle keeps its former version for
+  the version selector.
+- An answer for a range also covers its versions, at a time that depends on a
+  worker thread.
+- Merged conflict groups get new numbers, which changes the order in which
+  cyclic groups are processed. This also removes the limit of ten conflict
+  ids noted under priority 2.
+
+### Results
+
+| Check | Result |
+|---|---|
+| Fixtures, 65 on 7 modes | 455 compared, 3 timing-dependent, 0 mismatches, 0 timeouts |
+| Generated rich, seeds 6 (400 worlds), 7, 8 and 9 (500 each), 7 modes | 13,300 compared, 0 mismatches, 0 timeouts, 11 timing-dependent |
+| Generated layered, seed 2, 500 worlds, 7 modes | 3,500 compared, 14 timing-dependent, 0 mismatches, 0 timeouts |
+| Generated plain, seed 6, 1,000 worlds, 7 modes | 7,000 compared, 0 mismatches, 0 timeouts |
+| Versions.tla against both Resolver jars | 8,816 checks, 0 mismatches |
+| Certificate.tla | 38 fixtures and 497 of 500 layered worlds certified, none refuted |
+| Mutations | 3 of the collector, 24 of Resolver.tla by fixtures and 4 by the certificate, all detected |
+| checks/matrix.sh, the original 16 fixtures | 112 compared, all passed |
+
+compare.py: all eight configurations agree between TLC and everystate.
+Predictions agree too, on all fixtures and the first 100 worlds of each
+generated run. everystate was faster on state spaces of up to 1,200 states
+(0.1 s against 4 s) and slower where each state evaluates the whole
+resolution: 69 to 140 s against 30 s on MC_pipeline_conflicts, and 63 s against 11 s
+for 200 rich worlds.
+
+A timing-dependent comparison is one where the model gives more than one
+result, and Maven gave one of them. Only the result is compared there, not
+the collected graph. All other comparisons cover both.
+
+corpus/regressions.json holds cases without a hand-derived expectation. They
+are compared between model and Maven only.
+
 ## Priority 2: scopes, system files and cycles, 2026-12-24
 
 Sources: maven-resolver-impl and maven-resolver-util 1.9.27 and 2.0.27,
@@ -62,9 +136,8 @@ the community module SequencesExt, this TLC jar does not.
 
 ### Limits
 
-- HashSet order in ConflictIdSorter is modelled as ascending ids. In 2.0.27
-  the ids are strings, and "10" hashes before "2" in a 16-slot table. Cyclic
-  worlds with more than ten conflict ids are outside the bound.
+- HashSet order in ConflictIdSorter was modelled as ascending ids. Priority 3
+  replaced this by the bucket order of Java.
 - Whether an artifact is optional in the result is not compared.
 - A system dependency without a path fails in the model builder (priority 4).
 

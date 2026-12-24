@@ -1,0 +1,8 @@
+[
+{"name": "cycle-survives-resolution",
+ "why": "Found as rich-3-74 and minimized. A conflict id whose winner is null keeps all its nodes (State.loser). Here d:1 keeps its own cycle node, the resolved graph is cyclic, and JavaDependencyContextRefiner recurses until the stack overflows. Seen in 3.10.3 with bf.",
+ "direct": ["b:1 scope=compile", "e:1 scope=compile"], "poms": {"b:1": ["e:[1,3)"], "b:2": [], "b:3": {"moved": "g:c:2"}, "c:2": ["f:2 type=test-jar"], "d:1": ["d:[1,2]"], "d:2": ["b:[2,3]"], "d:3": [], "e:1": ["b:[2,3]"], "e:2": ["d:[2,3]"], "f:2": ["d:[1,2]", "f:1 type=test-jar"]}},
+{"name": "range-answer-race",
+ "why": "range-leaks-into-plain-version with one step less, so that the plain x:2 is requested right after the range. A worker thread stores the answer for x:2 before or after that. In 3.10.3 the default mode gives x-1 or x-2 for the same project.",
+ "direct": ["p:2", "a:1", "x:1", "b:1"], "poms": {"a:1": ["p:1"], "p:1": ["x:[2,3]"], "b:1": ["q:1"], "q:1": ["x:2"], "x:1": [], "x:2": [], "x:3": []}}
+]

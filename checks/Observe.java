@@ -82,6 +82,9 @@ public final class Observe extends AbstractMojo {
             getLog().info("TRAIL " + String.join(" ", a.getDependencyTrail()));
             getLog().info("OBSERVED " + a.getGroupId() + ":" + a.getArtifactId()
                     + ":" + a.getVersion() + ":" + a.getScope());
+            getLog().info("ARTIFACT " + String.join("|", a.getGroupId(), a.getArtifactId(), a.getVersion(),
+                    a.getArtifactHandler().getExtension(), a.getClassifier() == null ? "" : a.getClassifier(),
+                    a.getScope(), String.join(" ", a.getDependencyTrail())));
         }
         getLog().info("END " + project.getGroupId());
     }

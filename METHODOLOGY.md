@@ -59,6 +59,11 @@ collected graph before conflict resolution, taken from a second collection
 with the transformer removed. This shows whether a difference starts in
 collection or in transformation.
 
+Maven is not always deterministic. Where a version range is involved, the
+model computes three orders of the worker threads. If they lead to different
+results, the comparison is counted as timing-dependent and passes if Maven
+gave one of them. Such a pass is weaker than the others.
+
 ## Reading the numbers
 
 - **Worlds** count input assignments. MC_exhaustive uses seven POM choices
