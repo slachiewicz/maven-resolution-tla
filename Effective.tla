@@ -200,6 +200,24 @@ LOCAL Pooled(session, w, id) ==
 
 LOCAL IsImport(d) == d.type = "pom" /\ d.scope = "import"
 
+\* The BOMs that the projects of the build import, directly or through others.
+\* importDependencyManagement keeps the management of a BOM in the cache of the
+\* session. In 3.9.16 all builds use the tag ModelCacheTag.IMPORT, and projects
+\* are built first, so descriptors get what was built for a project. In 3.10.3
+\* projects use IMPORT_WITH_LOCATIONS and descriptors build their own.
+RECURSIVE Reached(_, _, _, _)
+Reached(session, w, ids, seen) ==
+    LET new == {id \in ids \ seen : Known(w, id)}
+        bom(id) == Interpolate(session, w, Assemble(session, w, Lookup(w, id), "import"), "import")
+    IN IF new = {} THEN seen
+       ELSE Reached(session, w, UNION {{Id(d) : d \in {x \in Set(bom(id).managed) : IsImport(x)}} : id \in new}, seen \cup new)
+
+LOCAL Cached(session, w) ==
+    LET project(pom) == Interpolate(session, w, Assemble(session, w, pom, "project"), "project")
+        poms == {w.app} \cup {w.modules[id] : id \in DOMAIN w.modules}
+    IN IF session.resolver = 2 THEN {}
+       ELSE Reached(session, w, UNION {{Id(d) : d \in {x \in Set(project(p).managed) : IsImport(x)}} : p \in poms}, {})
+
 \* Managed dependencies after imports, and errors. The POM's own entries win
 \* over imported ones, and an earlier import wins over a later one.
 RECURSIVE Imported(_, _, _, _, _), Collect(_, _, _, _, _)
@@ -212,7 +230,7 @@ Imported(session, w, m, kind, chain) ==
 Collect(session, w, boms, kind, chain) ==
     IF boms = <<>> THEN [managed |-> <<>>, errors |-> {}, lists |-> 0]
     ELSE LET id     == Id(Head(boms))
-             inner  == IF kind = "descriptor" THEN "descriptor" ELSE "import"
+             inner  == IF kind = "descriptor" /\ id \notin Cached(session, w) THEN "descriptor" ELSE "import"
              bom    == Interpolate(session, w, Assemble(session, w, Pooled(session, w, id), inner), inner)
              one    == IF id \in chain THEN [managed |-> <<>>, errors |-> {"import-cycle"}]
                        ELSE IF ~Known(w, id) THEN [managed |-> <<>>, errors |-> {"import"}]
