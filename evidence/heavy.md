@@ -344,3 +344,81 @@ STATUSES {'ok': 1400}
 EXIT 0
 WALL 105s EXIT_CODE 0
 ```
+
+## 3. MC_exhaustive
+
+This checks the safety invariants of `MavenResolution.tla` only. It says nothing
+about `Resolver.tla`, `Effective.tla` or Maven itself.
+
+### TLC
+
+Commit `b62c31cf0cd73741b1b728f837091eb51a14bd89`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
+
+```
+$ java -XX:+UseParallelGC -Xmx4g -cp $TLA_JAR tlc2.TLC -workers 2 -metadir DIR -config MC_exhaustive.cfg MC_exhaustive.tla
+TLC2 Version 2026.12.24.010009 (rev: 8650790)
+Running breadth-first search Model-Checking with fp 110 and seed 8341884387930782361 with 2 workers on 2 cores with 3641MB heap and 64MB offheap memory [pid: 16850] (Linux 6.18.44-fc-v5705 amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/claude/wp/heavy/MC_exhaustive.tla
+Parsing file /home/claude/wp/heavy/MavenResolution.tla
+Parsing file /tmp/tlc-13604911219613698569/_TLCTrace.tla (jar:file:/opt/dl/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /tmp/tlc-13604911219613698569/Naturals.tla (jar:file:/opt/dl/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-13604911219613698569/Sequences.tla (jar:file:/opt/dl/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-13604911219613698569/FiniteSets.tla (jar:file:/opt/dl/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-13604911219613698569/TLC.tla (jar:file:/opt/dl/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-13604911219613698569/TLCExt.tla (jar:file:/opt/dl/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /tmp/tlc-13604911219613698569/Integers.tla (jar:file:/opt/dl/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module MavenResolution
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module MC_exhaustive
+Linting of module MavenResolution
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module MC_exhaustive
+Starting... (2026-12-24 09:25:46)
+Computing initial states...
+Computed 2 initial states...
+Computed 4 initial states...
+Computed 8 initial states...
+Computed 16 initial states...
+Computed 32 initial states...
+Computed 64 initial states...
+Computed 128 initial states...
+Computed 256 initial states...
+Computed 512 initial states...
+Computed 1024 initial states...
+Computed 2048 initial states...
+Computed 4096 initial states...
+Computed 8192 initial states...
+Computed 16384 initial states...
+Computed 32768 initial states...
+Computed 65536 initial states...
+Computed 131072 initial states...
+Computed 262144 initial states...
+Computed 524288 initial states...
+Computed 1048576 initial states...
+Computed 2097152 initial states...
+Computed 4194304 initial states...
+Finished computing initial states: 5647152 distinct states generated at 2026-12-24 09:26:55.
+Progress(2) at 2026-12-24 09:26:58: 5,859,771 states generated (5,859,771 s/min), 5,859,770 distinct states found (5,859,770 ds/min), 5,647,150 states left on queue.
+Progress(3) at 2026-12-24 09:27:58: 11,939,315 states generated (6,079,544 s/min), 11,939,312 distinct states found (6,079,542 ds/min), 5,647,150 states left on queue.
+Progress(4) at 2026-12-24 09:28:58: 17,100,695 states generated (5,161,380 s/min), 17,092,629 distinct states found (5,153,317 ds/min), 5,639,086 states left on queue.
+Progress(4) at 2026-12-24 09:29:58: 21,787,371 states generated (4,686,676 s/min), 21,588,583 distinct states found (4,495,954 ds/min), 5,448,361 states left on queue.
+Progress(5) at 2026-12-24 09:30:58: 26,314,774 states generated (4,527,403 s/min), 25,062,838 distinct states found (3,474,255 ds/min), 4,395,214 states left on queue.
+Progress(6) at 2026-12-24 09:31:58: 31,600,424 states generated (5,285,650 s/min), 27,553,008 distinct states found (2,490,170 ds/min), 1,599,735 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.5E-6
+  based on the actual fingerprints:  val = 5.8E-5
+33339600 states generated, 27692448 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 1 and the 95th percentile is 1).
+Finished in 06min 23s at (2026-12-24 09:32:09)
+WALL 384s EXIT_CODE 0
+```
