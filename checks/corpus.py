@@ -345,11 +345,16 @@ def workspace(worlds, home, work, alone=()):
     return base
 
 
+# Exceptions that DependencyResolutionException lists, with the artifact.
 FAILURES = [
-    ("no-version", re.compile(r"No versions available")),
-    ("version-conflict", re.compile(r"Could not resolve version conflict")),
-    ("bad-descriptor", re.compile(r"Failed to read artifact descriptor")),
-    ("missing", re.compile(r"Cannot access central \(\S+\) in offline mode and the artifact")),
+    ("no-version", re.compile(r"(?:\S+Exception: )?No versions available for (.+) within specified range$")),
+    ("version-conflict", re.compile(r"(?:.+; )?Could not resolve version conflict among \[(.*)\]$")),
+    ("bad-descriptor", re.compile(r"Failed to read artifact descriptor for (\S+)$")),
+    ("bad-descriptor", re.compile(r"Artifact descriptor resolution of (\S+) already failed in this session")),
+]
+# Reasons why one listed dependency was not resolved.
+UNRESOLVED = [
+    ("missing", re.compile(r"Cannot access central \(\S+\) in offline mode and the artifact \S+ has not been downloaded")),
     ("unresolved", re.compile(r"Could not find artifact \S+ at specified path")),
 ]
 
@@ -398,6 +403,43 @@ def model_error(causes):
     return "model-error/" + ",".join(sorted(causes))
 
 
+def own_name(text, world):
+    """Coordinates with the group as the fixture has it. Those of another
+    world stay as they are, so that they match nothing."""
+    group, colon, rest = text.partition(":")
+    owner, _, inner = group.partition(".")
+    return (inner or GROUP) + colon + rest if owner == f"w{world}" else text
+
+
+def failures(lines, world):
+    """What went wrong with which artifact, as cause/coordinates."""
+    found, waiting, cause = set(), None, False
+    for line in lines:
+        if line.startswith("\t") and waiting:
+            reason = next((name for name, known in UNRESOLVED if known.search(line)), "unknown")
+            found.add(f"{reason}/{own_name(waiting, world)}")
+            waiting, cause = None, True
+            continue
+        listed = re.match(r"dependency: (.+) \(\w*\??\)$", line)
+        name, match = next(((n, m) for n, known in FAILURES if (m := known.match(line))), (None, None))
+        if listed or match:
+            cause = False
+        if listed:
+            waiting = listed[1]
+        elif name == "version-conflict":
+            # Each path ends in a version constraint, which has no colon.
+            found |= {f"{name}/{own_name(path.split(' -> ')[-1].rpartition(':')[0], world)}"
+                      for path in re.split(r", (?=w\d+[.:])", match[1])}
+        elif match:
+            found.add(f"{name}/{own_name(match[1], world)}")
+        elif line.startswith("\t"):
+            # The cause of the exception above can have several lines.
+            cause = True
+        elif line.strip() and not cause:
+            found.add(f"unknown/{line}")
+    return " ".join(sorted(found)) or "unknown failure"
+
+
 def parse(log, count):
     """Return one observation per world, keyed like the model's output."""
     seen, current, failed = {}, None, None
@@ -405,24 +447,26 @@ def parse(log, count):
         line = re.sub(r"^\[\w+\] ", "", line)
         tag, _, rest = line.partition(" ")
         failure = re.match(r"Failed to execute goal on project app: .*?w(\d+):app:jar:1", line)
-        if tag == "BEGIN":
+        if tag in ("MODEL", "BEGIN"):
+            group, name = rest.split(":")
             current = {"status": "incomplete", "dirty": [], "artifacts": [], "effective": [], "management": [],
                        **{k: [] for k in KINDS}}
-            group, name = rest.split(":")
             if name == "app":
-                seen[int(group[1:])] = current
+                current = seen.setdefault(int(group[1:]), current)
+        elif tag == "MODEL_END":
+            current = None
         elif tag == "END":
             current["status"] = "ok"
             current = None
         elif failure:
-            failed = seen[int(failure[1])] = {"message": line}
-        elif failed:
-            # The cause follows on its own lines, up to the help reference.
-            failed["message"] += " " + line.strip()
-            failed["status"] = next((s for s, pattern in FAILURES if pattern.search(failed["message"])),
-                                    "unknown failure")
+            failed = int(failure[1])
+            lines = []
+        elif failed is not None:
+            # The causes follow on their own lines, up to the help reference.
             if "[Help" in line:
+                seen.setdefault(failed, {"effective": [], "management": []})["status"] = failures(lines, failed)
                 failed = None
+            lines.append(line)
         elif current is None:
             continue
         elif tag == "CP":
@@ -446,14 +490,14 @@ def read(log, count, members):
     """The observations of one Maven run with these worlds."""
     result = dict(enumerate(parse(log, count)))
     if len(members) == 1 and "java.lang.StackOverflowError" in log:
-        result[members[0]] = {"status": "endless"}
+        result[members[0]] = {**result[members[0]], "status": "endless"}
     elif "Some problems were encountered while processing the POMs" in log or "ProjectBuildingException" in log:
         result.update({n: {"status": model_error(model_errors(log, n))}
                        for n in members if result[n]["status"] == "not observed"})
     return result
 
 
-def maven(base, home, mode, item, target):
+def maven(base, home, mode, item, target, goal="tree"):
     collector, skipper = mode.split("/")
     env = dict(os.environ, MAVEN_OPTS="-Xmx1500m")
     active = item["on"] + ["!" + i for i in item["off"]]
@@ -462,40 +506,54 @@ def maven(base, home, mode, item, target):
          *[f"-D{k}={v}" for k, v in item["user"].items()], *(["-P" + ",".join(active)] if active else []),
          f"-Dmaven.repo.local={base / 'repo'}",
          f"-Daether.dependencyCollector.impl={collector}",
-         f"-Daether.dependencyCollector.bf.skipper={skipper}", "fixture:observe:1:tree"],
+         f"-Daether.dependencyCollector.bf.skipper={skipper}", f"fixture:observe:1:{goal}"],
         cwd=base, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=TIMEOUT)
     with open(base / f"maven-{collector}-{skipper}.log", "a") as log:
         log.write(p.stdout)
     return p.stdout
 
 
-def observe(base, home, mode, worlds, alone=()):
+def observe(base, home, mode, worlds, alone=(), declared=None):
     """Run worlds with the same command line in one reactor. A world runs on
-    its own if it has a reactor itself, or if it would stop the others."""
+    its own if it has a reactor itself, or if it would stop the others.
+    Maven resolves a project before its first goal, so the effective model of
+    a world that fails there comes from another run without resolution. It does
+    not depend on the mode, and declared keeps it between calls."""
     seen = [{"status": "not observed"}] * len(worlds)
-    batches = {}
-    for n, item in enumerate(worlds):
-        key = n if n in alone else json.dumps([item["user"], item["on"], item["off"]])
-        batches.setdefault(key, []).append(n)
-    for members in batches.values():
-        single = members[0] in alone
-        target = ["-f", f"w{members[0]}/pom.xml"] if single else ["-pl", ",".join(f"w{n}" for n in members)]
-        try:
-            log = maven(base, home, mode, worlds[members[0]], target)
-        except subprocess.TimeoutExpired:
-            result = {n: {"status": "timeout"} for n in members}
-        else:
-            result = read(log, len(worlds), members)
+    declared = {} if declared is None else declared
+
+    def run(members, goal):
+        batches = {}
         for n in members:
-            seen[n] = result[n]
+            key = n if n in alone else json.dumps([worlds[n]["user"], worlds[n]["on"], worlds[n]["off"]])
+            batches.setdefault(key, []).append(n)
+        for batch in batches.values():
+            single = batch[0] in alone
+            target = ["-f", f"w{batch[0]}/pom.xml"] if single else ["-pl", ",".join(f"w{n}" for n in batch)]
+            try:
+                result = read(maven(base, home, mode, worlds[batch[0]], target, goal), len(worlds), batch)
+            except subprocess.TimeoutExpired:
+                result = {n: {"status": "timeout"} for n in batch}
+            for n in batch:
+                yield n, result[n]
+
+    for n, observation in run(range(len(worlds)), "tree"):
+        seen[n] = observation
+    failed = [n for n, o in enumerate(seen) if o["status"] not in ("ok", "timeout") and not o["status"].startswith("model-error")]
+    declared.update(run([n for n in failed if n not in declared], "model"))
+    for n in failed:
+        seen[n] = {**seen[n], **{k: declared[n].get(k, "not observed") for k in ("effective", "management")}}
     return seen
 
 
 # -- comparison -----------------------------------------------------------------
 
 def status(prediction):
-    """A model error includes its causes, like model-error/duplicate,parent."""
-    return model_error(prediction["errors"]) if prediction["status"] == "model-error" else prediction["status"]
+    """A failure includes its causes, like model-error/duplicate,parent or
+    missing/g:x:jar:1 unresolved/g:y:jar:2."""
+    if prediction["status"] == "model-error":
+        return model_error(prediction["errors"])
+    return " ".join(sorted("/".join(cause) for cause in prediction["causes"])) or prediction["status"]
 
 
 def normalize(prediction):
@@ -513,9 +571,11 @@ def normalize(prediction):
 
 def differences(model, actual, fields=("effective", "management", "dirty", "artifacts", *KINDS)):
     if model["status"] != actual["status"]:
-        return [f"status: model {model['status']}, Maven {actual['status']} {actual.get('message', '')}"]
-    if model["status"] != "ok":
+        return [f"status: model {model['status']}, Maven {actual['status']}"]
+    if model["status"].startswith("model-error"):
         return []
+    if model["status"] != "ok":
+        fields = [f for f in fields if f in ("effective", "management")]
     return [f"{f}: model {model[f]}, Maven {actual[f]}"
             for f in fields if model[f] != actual[f]]
 
@@ -597,15 +657,16 @@ def main():
             problems += unexpected(fixtures, predictions)
             print(f"{sum('expected' in f for f in fixtures)} hand-derived expectations checked against the model")
             for fixture in fixtures:
-                if "model-error" in [fixture.get("expected"), *fixture.get("overrides", {}).values()]:
-                    problems.append(f"{fixture['name']}: the expected model-error states no cause")
+                for value in [fixture.get("expected"), *fixture.get("overrides", {}).values()]:
+                    if isinstance(value, str) and "/" not in value and value != "endless":
+                        problems.append(f"{fixture['name']}: the expected {value} states no cause or artifact")
         for version, (home, _, modes) in {} if args.model_only else VERSIONS.items():
             crash = {n for n, p in enumerate(predictions) for m in modes for t in TIMINGS
                      if p[version, m, t]["status"] in ("endless", "model-error")}
             alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
-            base = workspace(worlds, home, work, alone)
+            base, declared = workspace(worlds, home, work, alone), {}
             for mode in list(modes)[:None if args.modes == "all" else 1]:
-                actual = observe(base, home, mode, worlds, alone)
+                actual = observe(base, home, mode, worlds, alone, declared)
                 bad = 0
                 for fixture, prediction, seen in zip(fixtures, predictions, actual):
                     label = f"{fixture['name']} {version} {mode}"

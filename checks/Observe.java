@@ -26,6 +26,8 @@ public final class Observe extends AbstractMojo {
     private MavenProject project;
     private RepositorySystemSession session;
     private RepositorySystem repoSystem;
+    /** Set for the goal without resolution, which also reports projects that cannot be resolved. */
+    private boolean declarations;
 
     private void report(String kind, List<String> entries) {
         for (String entry : entries) {
@@ -86,11 +88,16 @@ public final class Observe extends AbstractMojo {
     }
 
     public void execute() throws MojoExecutionException {
-        getLog().info("BEGIN " + project.getGroupId() + ":" + project.getArtifactId());
+        getLog().info("MODEL " + project.getGroupId() + ":" + project.getArtifactId());
         model("EFFECTIVE", project.getDependencies());
         if (project.getDependencyManagement() != null) {
             model("MANAGEMENT", project.getDependencyManagement().getDependencies());
         }
+        getLog().info("MODEL_END " + project.getGroupId());
+        if (declarations) {
+            return;
+        }
+        getLog().info("BEGIN " + project.getGroupId() + ":" + project.getArtifactId());
         try {
             report("compile", project.getCompileClasspathElements());
             report("runtime", project.getRuntimeClasspathElements());

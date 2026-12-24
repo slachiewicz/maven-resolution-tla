@@ -87,6 +87,12 @@ RESOLVER_FAULTS = [
      "relocation-joins-conflict-groups"),
     ("1.9.27 continues after a relocated version", "IN IF moves /\\ session.resolver = 1 THEN next",
      "IN IF FALSE THEN next", "range-with-relocated-version"),
+    ("failure of another version", "@ \\cup {<<why, Label(d)>>}", '@ \\cup {<<why, Name(d) \\o ":1">>}',
+     "range-without-match"),
+    ("conflict among other artifacts", "THEN {} ELSE {Name(nodes[items[i].node].d) : i \\in DOMAIN items}",
+     "THEN {} ELSE {Name(nodes[i].d) : i \\in DOMAIN nodes}", "contradicting-constraints"),
+    ("system file blamed on every artifact", '{<<"unresolved", Label(arts[n])>> : n \\in lost}',
+     '{<<"unresolved", Label(arts[n])>> : n \\in DOMAIN arts}', "system-file-missing"),
 ]
 
 # The same for Effective.tla.
@@ -179,6 +185,17 @@ def invalid_pom(message, world=0):
                       "[ERROR] ", "[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch."))
 
 
+def missing_file(artifact="d", version="1"):
+    """The log of system-file-missing as world 0, with a chosen artifact in
+    the failure and a chosen version of a in the effective model."""
+    return "\n".join(("[INFO] MODEL w0:app", f"[INFO] EFFECTIVE w0|a|jar||{version}|compile||",
+                      "[INFO] EFFECTIVE w0|d|jar||1|system|gone.jar|", "[INFO] MODEL_END w0",
+                      "[ERROR] Failed to execute goal on project app: Could not resolve dependencies for project w0:app:jar:1",
+                      f"[ERROR] dependency: w0:{artifact}:jar:1 (system)",
+                      f"[ERROR] \tCould not find artifact w0:{artifact}:jar:1 at specified path /files/w0/gone.jar",
+                      "[ERROR] -> [Help 1]"))
+
+
 # label, fixture, log of the control, log that must be reported
 HARNESS_FAULTS = [
     ("another model error", "version-missing",
@@ -192,6 +209,8 @@ HARNESS_FAULTS = [
     ("an error about an artifact of another world", "import-missing",
      invalid_pom("Non-resolvable import POM: w0:m:pom:1 (absent)"),
      invalid_pom("Non-resolvable import POM: w7:m:pom:1 (absent)")),
+    ("another missing artifact", "system-file-missing", missing_file(), missing_file("zzz")),
+    ("another effective model of a failed world", "system-file-missing", missing_file(), missing_file(version="2")),
 ]
 
 

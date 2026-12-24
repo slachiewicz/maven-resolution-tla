@@ -26,13 +26,13 @@ Flat(session, w, project) ==
      items |-> w.items, ranges |-> w.ranges,
      poms |-> [id \in DOMAIN w.poms \cup DOMAIN w.modules |-> Descriptor(session, w, id)]]
 
-ModelError == [status |-> "model-error", dirty |-> <<>>, artifacts |-> <<>>, compile |-> <<>>, runtime |-> <<>>,
+ModelError == [status |-> "model-error", causes |-> {}, dirty |-> <<>>, artifacts |-> <<>>, compile |-> <<>>, runtime |-> <<>>,
                test |-> <<>>]
 
 Whole(session, w) ==
     LET project == Effective(session, w, w.app, "project")
         result  == IF project.errors # {} THEN ModelError ELSE Resolve(session, Flat(session, w, project))
-    IN [status |-> result.status, dirty |-> result.dirty, artifacts |-> result.artifacts,
+    IN [status |-> result.status, causes |-> result.causes, dirty |-> result.dirty, artifacts |-> result.artifacts,
         compile |-> result.compile, runtime |-> result.runtime, test |-> result.test,
         errors |-> project.errors, effective |-> project.deps, management |-> project.managed]
 
