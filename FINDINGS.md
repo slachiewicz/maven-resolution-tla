@@ -2,6 +2,46 @@
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the comparison rules and how to interpret failures.
 
+## Verification gate, 2026-12-24
+
+The models of priorities 1 to 4 were checked again before further work. Details are in the evidence folder.
+
+| Check | Result | Evidence |
+|---|---|---|
+| CI, three pull requests, default modes | passed, 0 mismatches | [G0](evidence/G0.md) |
+| Rerun from a fresh clone: compare.py, mutations.py, versions.py | 8 of 8 configurations agree, 48 of 48 mutations detected and 4 of 4 refuted, 8,816 version checks without a mismatch | [heavy](evidence/heavy.md) |
+| 120 fixtures and 1,600 generated worlds with unused seeds, 7 modes | 12,040 comparisons, 0 mismatches, 0 timeouts | heavy |
+| MC_exhaustive | no violation in 27,692,448 states, same counts from TLC and everystate | heavy |
+| Blind derivation from the sources | 36 of 36 agree | [V4](evidence/V4.md) |
+| Sabotaged expectation, observer and model | all three detected | [V5](evidence/V5.md) |
+| Timing-dependent worlds, 10 runs on 7 modes | 350 of 350 match a result that the model allows | [V6](evidence/V6.md) |
+
+### What is weak
+
+- **Failures are hardly compared.** 160 of the 12,040 comparisons only check that both sides fail with the same
+  status. Any model-building error equals any other, and the artifact that failed is not compared. V5 broke an app POM
+  on purpose and four error fixtures still passed. The error rules of Effective.tla therefore rest on source reading.
+  The held-out raw worlds do not help, since none of them fails.
+- **The harness has blind spots.** V5 lists 14, and none is fixed. Timing-dependent worlds skip the effective model and
+  the graph, a leak between worlds of one reactor would not show, classpaths are compared by file name, an empty
+  selection of worlds passes, and the collected graph comes from a second collection.
+- **The certificate covers little.** It certified 80 of 120 fixtures and 494 of 1,600 generated worlds. 298 of these
+  are layered. Of the plain, rich and raw worlds it covers 196 of 1,300. Elsewhere only Maven itself confirms the
+  model, and nothing independent says that the result is the intended one.
+- **The blind test is not independent.** The agent is of the same model family as the authors and read the same sources.
+  A shared misreading would not show. It covered 18 fixtures and the default modes.
+- **MC_exhaustive concerns MavenResolution.tla only.** It says nothing about Resolver.tla, Effective.tla or Maven.
+- **Timing is only partly confirmed.** Maven never showed the `last` order on its own. One collector thread is no
+  stable reference: bf of 3.9.16 rejects the value, and 3.10.3 fails for some projects with "Recursive update". The
+  model does not describe this setting.
+
+### Decision: go
+
+There is no unexplained mismatch. The failures with one thread are explained by the Resolver sources and need a
+setting outside the modelled modes. The gate supports successful resolutions within the stated bounds. It does not
+support claims about which error Maven reports. Fixes 1 to 5 of V5 should come first, because new error, reactor or
+timing cases would otherwise pass without being tested. A mismatch that they uncover reopens this decision.
+
 ## Priority 3: identity, ranges and relocations, 2026-12-24
 
 Same tags and flags as priority 2. Bounds: numbers below ten digits in
