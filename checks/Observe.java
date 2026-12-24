@@ -6,9 +6,11 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.apache.maven.RepositoryUtils;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DependencyResolutionRequiredException;
+import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.project.MavenProject;
@@ -32,6 +34,24 @@ public final class Observe extends AbstractMojo {
             }
         }
         getLog().info("CP_END " + kind);
+    }
+
+    private static String text(String value) {
+        return value == null ? "" : value;
+    }
+
+    /** What the model builder hands over, with groups of one world shortened to its own names. */
+    private void model(String tag, List<Dependency> dependencies) {
+        String own = project.getGroupId();
+        for (Dependency d : dependencies) {
+            String excluded = d.getExclusions().stream()
+                    .map(e -> (e.getGroupId().equals(own) ? "g" : e.getGroupId().replace(own + ".", ""))
+                            + ":" + e.getArtifactId())
+                    .sorted().collect(Collectors.joining(","));
+            getLog().info(tag + " " + String.join("|", d.getGroupId(), d.getArtifactId(), d.getType(),
+                    text(d.getClassifier()), text(d.getVersion()), text(d.getScope()),
+                    d.getSystemPath() == null ? "" : new File(d.getSystemPath()).getName(), excluded));
+        }
     }
 
     /** The collected graph before any transformer runs, in preorder, cut where a child list repeats. */
@@ -66,7 +86,11 @@ public final class Observe extends AbstractMojo {
     }
 
     public void execute() throws MojoExecutionException {
-        getLog().info("BEGIN " + project.getGroupId());
+        getLog().info("BEGIN " + project.getGroupId() + ":" + project.getArtifactId());
+        model("EFFECTIVE", project.getDependencies());
+        if (project.getDependencyManagement() != null) {
+            model("MANAGEMENT", project.getDependencyManagement().getDependencies());
+        }
         try {
             report("compile", project.getCompileClasspathElements());
             report("runtime", project.getRuntimeClasspathElements());

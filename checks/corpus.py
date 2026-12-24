@@ -77,45 +77,62 @@ def dependency(text):
     return row
 
 
+def raw_pom(value, group, name, version):
+    """The declarations of one POM. A list is short for its dependencies."""
+    value = value if isinstance(value, dict) else {"deps": value}
+    place = lambda text: [dict(zip(("g", "a", "ver"), coordinates(text)))] if text else []
+    rows = lambda key, source: [dependency(i) for i in source.get(key, [])]
+    profiles = []
+    for profile in value.get("profiles", []):
+        test, _, wanted = profile.get("property", "").partition("=")
+        profiles.append({"id": profile["id"], "default": profile.get("default", False),
+                         "property": [{"name": test, "value": wanted}] if test else [],
+                         "deps": rows("deps", profile), "managed": rows("managed", profile),
+                         "props": profile.get("props", {})})
+    return {"g": group, "a": name, "ver": value.get("version", version), "parent": place(value.get("parent")),
+            "props": value.get("props", {}), "deps": rows("deps", value), "managed": rows("managed", value),
+            "moved": place(value.get("moved")), "profiles": profiles}
+
+
 def world(fixture):
-    """The model input. It holds no expectation."""
-    rows = lambda items: [dependency(i) for i in items]
-    poms = {}
-    for key, value in fixture.get("poms", {}).items():
-        value = value if isinstance(value, dict) else {"deps": value}
-        moved = value.get("moved")
-        if moved is not None:
-            moved = dict(zip("ga", coordinates(moved)[:2]), ver=coordinates(moved)[2])
-        poms[":".join(coordinates(key))] = {"deps": rows(value.get("deps", [])),
-                                            "managed": rows(value.get("managed", [])),
-                                            "moved": [moved] if moved else []}
-    result = {"direct": rows(fixture["direct"]), "managed": rows(fixture.get("managed", [])),
-              "poms": poms, "files": fixture.get("files", [])}
-    # Every fixed version mentioned gets a POM, so that no case fails by
+    """The model input: raw POMs and the command line, without expectation."""
+    def table(key):
+        return {":".join(coordinates(k)): raw_pom(v, *coordinates(k)) for k, v in fixture.get(key, {}).items()}
+
+    poms, modules = table("poms"), table("modules")
+    app = raw_pom({**fixture.get("app", {}), "deps": fixture["direct"], "managed": fixture.get("managed", [])},
+                  GROUP, "app", "1")
+    active = fixture.get("activate", [])
+    result = {"app": app, "poms": poms, "modules": modules, "files": fixture.get("files", []),
+              "user": fixture.get("user", {}), "on": [i for i in active if i[0] != "!"],
+              "off": [i[1:] for i in active if i[0] == "!"]}
+    every = [d for p in [app, *poms.values(), *modules.values()] for part in [p, *p["profiles"]]
+             for d in part["deps"] + part["managed"]]
+    # Every literal version mentioned gets a POM, so that no case fails by
     # omission. So does the version of an exact range like [1]. Other ranges
-    # only find what the fixture lists.
+    # and versions with expressions only find what the fixture lists.
     managed = {}
-    for row in result["managed"]:
+    for row in app["managed"]:
         managed.setdefault((row["g"], row["a"]), set()).add(row["ver"])
-    every = result["direct"] + result["managed"] + [d for p in poms.values() for d in p["deps"] + p["managed"]]
-    empty = {"deps": [], "managed": [], "moved": []}
-    for row in every:
-        for version in {row["ver"]} | managed.get((row["g"], row["a"]), set()):
-            ranges = versions.constraint(version)
-            if ranges and len(ranges) == 1 and ranges[0]["low"] == ranges[0]["high"] != []:
-                version, ranges = ranges[0]["text"], None
-            if version and ranges is None:
-                poms.setdefault(f"{row['g']}:{row['a']}:{version}", empty)
-    for value in list(poms.values()):
-        for to in value["moved"]:
-            if to["ver"]:
-                poms.setdefault(f"{to['g']}:{to['a']}:{to['ver']}", empty)
+    mentioned = [(d["g"], d["a"], v) for d in every for v in {d["ver"]} | managed.get((d["g"], d["a"]), set())]
+    mentioned += [(t["g"], t["a"], t["ver"]) for p in [app, *poms.values()] for t in p["moved"] + p["parent"]]
+    for group, name, version in mentioned:
+        ranges = versions.constraint(version)
+        if ranges and len(ranges) == 1 and ranges[0]["low"] == ranges[0]["high"] != []:
+            version, ranges = ranges[0]["text"], None
+        key = f"{group}:{name}:{version}"
+        if version and ranges is None and "${" not in key and key not in modules:
+            poms.setdefault(key, raw_pom([], group, name, version))
+    for key in fixture.get("absent", []):
+        poms.pop(":".join(coordinates(key)), None)
     available = {}
     for key in poms:
         group, name, version = key.split(":")
         available.setdefault(f"{group}:{name}", []).append(version)
     result["available"] = {k: fixture.get("metadata", {}).get(k.split(":")[1], v) for k, v in available.items()}
-    texts = {row["ver"] for row in every if row["ver"]} | {k.split(":")[2] for k in poms}
+    values = {v for p in [app, *poms.values()] for part in [p, *p["profiles"]] for v in part["props"].values()}
+    texts = {d["ver"] for d in every} | {k.split(":")[2] for k in [*poms, *modules]} | values
+    texts = {t for t in texts | set(result["user"].values()) if t and "${" not in t}
     result["ranges"] = {t: versions.constraint(t) for t in texts if versions.constraint(t) is not None}
     exact = {r["text"] for c in result["ranges"].values() for r in c if r["text"]}
     result["items"] = {t: versions.items(t) for t in (texts | exact) - set(result["ranges"])}
@@ -126,7 +143,7 @@ def world(fixture):
 
 def predict_part(worlds, engine, work, changed):
     folder = Path(tempfile.mkdtemp(prefix="model-", dir=work))
-    for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", ROOT / "Certificate.tla", HERE / "Predict.tla"):
+    for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", ROOT / "Certificate.tla", ROOT / "Effective.tla", HERE / "Predict.tla"):
         (folder / source.name).write_text((changed or {}).get(source.name, source.read_text()))
     (folder / "Predict.cfg").write_text("INIT Init\nNEXT Next\n")
     (folder / "worlds.json").write_text(json.dumps({"worlds": worlds, "sessions": list(SESSIONS.values())}))
@@ -191,21 +208,51 @@ def add_dependencies(parent, rows, group, files):
                 add(exclusion, "artifactId", item["a"])
 
 
-def pom(group, name, version, deps, managed, files, own="g", moved=()):
+def pom(world_id, raw, files, packaging="", parent_path=""):
     project = ET.Element("project")
     add(project, "modelVersion", "4.0.0")
-    add(project, "groupId", group_id(group, own))
-    add(project, "artifactId", name)
-    add(project, "version", version)
-    for to in moved:
+    for to in raw["parent"]:
+        parent = add(project, "parent")
+        add(parent, "groupId", group_id(world_id, to["g"]))
+        add(parent, "artifactId", to["a"])
+        add(parent, "version", to["ver"])
+        add(parent, "relativePath", parent_path)
+    add(project, "groupId", group_id(world_id, raw["g"]))
+    add(project, "artifactId", raw["a"])
+    if raw["ver"]:
+        add(project, "version", raw["ver"])
+    if packaging:
+        add(project, "packaging", packaging)
+    for to in raw["moved"]:
         relocation = add(add(project, "distributionManagement"), "relocation")
-        add(relocation, "groupId", group_id(group, to["g"]))
+        add(relocation, "groupId", group_id(world_id, to["g"]))
         for tag, key in (("artifactId", "a"), ("version", "ver")):
             if to[key]:
                 add(relocation, tag, to[key])
-    if managed:
-        add_dependencies(add(project, "dependencyManagement"), managed, group, files)
-    add_dependencies(project, deps, group, files)
+
+    def content(node, part):
+        if part["props"]:
+            properties = add(node, "properties")
+            for name, value in part["props"].items():
+                add(properties, name, value)
+        if part["managed"]:
+            add_dependencies(add(node, "dependencyManagement"), part["managed"], world_id, files)
+        add_dependencies(node, part["deps"], world_id, files)
+
+    content(project, raw)
+    profiles = add(project, "profiles") if raw["profiles"] else None
+    for item in raw["profiles"]:
+        profile = add(profiles, "profile")
+        add(profile, "id", item["id"])
+        activation = add(profile, "activation")
+        if item["default"]:
+            add(activation, "activeByDefault", "true")
+        for test in item["property"]:
+            node = add(activation, "property")
+            add(node, "name", test["name"])
+            if test["value"]:
+                add(node, "value", test["value"])
+        content(profile, item)
     return ET.tostring(project)
 
 
@@ -223,15 +270,20 @@ def install(repo, group, name, version, content, variants=()):
 
 def publish(repo, group, item, files):
     """The repository of one world, with metadata for its version ranges."""
+    raws = [item["app"], *item["poms"].values(), *item["modules"].values()]
     variants = set()
-    for row in item["direct"] + item["managed"] + [d for p in item["poms"].values() for d in p["deps"] + p["managed"]]:
+    for row in [d for p in raws for part in [p, *p["profiles"]] for d in part["deps"] + part["managed"]]:
         extension, classifier = TYPES.get(row["type"], (row["type"] or "jar", ""))
         variants.add((extension, row["cls"] or classifier))
+    parents = {f"{t['g']}:{t['a']}:{t['ver']}" for p in raws for t in p["parent"]}
     for key, value in item["poms"].items():
         own, name, version = key.split(":")
         install(repo, group_id(group, own), name, version,
-                pom(group, name, version, value["deps"], value["managed"], files, own, value["moved"]),
-                variants).close()
+                pom(group, value, files, "pom" if key in parents else ""), variants).close()
+    # The jars of reactor modules. Their POMs come from the reactor.
+    for key, value in item["modules"].items():
+        own, name, version = key.split(":")
+        install(repo, group_id(group, own), name, version, b"", variants).close()
     for key, known in item["available"].items():
         own, name = key.split(":")
         metadata = ET.Element("metadata")
@@ -244,7 +296,7 @@ def publish(repo, group, item, files):
         (folder / "maven-metadata-local.xml").write_bytes(ET.tostring(metadata))
 
 
-def workspace(worlds, home, work):
+def workspace(worlds, home, work, alone=()):
     """Write a repository, the observer plugin and one module per world."""
     base = Path(tempfile.mkdtemp(prefix="maven-", dir=work))
     repo = base / "repo"
@@ -253,13 +305,12 @@ def workspace(worlds, home, work):
     classes.mkdir()
     subprocess.run(["javac", "-proc:none", "-nowarn", "-cp", classpath, "-d", classes, HERE / "Observe.java"],
                    check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    with install(repo, "fixture", "observe", "1", pom("fixture", "observe", "1", [], [], base)) as jar:
+    with install(repo, "fixture", "observe", "1", pom("fixture", raw_pom([], GROUP, "observe", "1"), base)) as jar:
         for source in classes.rglob("*.class"):
             jar.write(source, source.relative_to(classes))
         jar.write(HERE / "plugin.xml", "META-INF/maven/plugin.xml")
     (base / "settings.xml").write_text("<settings/>")
-    root = ET.fromstring(pom("corpus", "all", "1", [], [], base))
-    add(root, "packaging", "pom")
+    root = ET.fromstring(pom("corpus", raw_pom([], GROUP, "all", "1"), base, "pom"))
     modules = add(root, "modules")
     for number, item in enumerate(worlds):
         group = f"w{number}"
@@ -270,8 +321,19 @@ def workspace(worlds, home, work):
         publish(repo, group, item, files)
         module = base / group
         module.mkdir()
-        (module / "pom.xml").write_bytes(pom(group, "app", "1", item["direct"], item["managed"], files))
-        add(modules, "module", group)
+        content = pom(group, item["app"], files)
+        if item["modules"]:
+            reactor = ET.fromstring(pom(group, raw_pom([], GROUP, "reactor", "1"), files, "pom"))
+            children = add(reactor, "modules")
+            for name, text in [("app", content)] + [
+                    (raw["a"], pom(group, raw, files)) for raw in item["modules"].values()]:
+                add(children, "module", name)
+                (module / name).mkdir()
+                (module / name / "pom.xml").write_bytes(text)
+            content = ET.tostring(reactor)
+        (module / "pom.xml").write_bytes(content)
+        if number not in alone:
+            add(modules, "module", group)
     (base / "pom.xml").write_bytes(ET.tostring(root))
     return base
 
@@ -279,8 +341,9 @@ def workspace(worlds, home, work):
 FAILURES = [
     ("no-version", re.compile(r"No versions available")),
     ("version-conflict", re.compile(r"Could not resolve version conflict")),
+    ("bad-descriptor", re.compile(r"Failed to read artifact descriptor")),
+    ("missing", re.compile(r"Cannot access central \(\S+\) in offline mode and the artifact")),
     ("unresolved", re.compile(r"Could not find artifact \S+ at specified path")),
-    ("model-error", re.compile(r"The build could not read|Some problems were encountered while processing the POMs")),
 ]
 
 
@@ -292,9 +355,11 @@ def parse(log, count):
         tag, _, rest = line.partition(" ")
         failure = re.match(r"Failed to execute goal on project app: .*?w(\d+):app:jar:1", line)
         if tag == "BEGIN":
-            current = {"status": "incomplete", "dirty": [], "artifacts": [], **{k: [] for k in KINDS}}
-            if rest != "corpus":
-                seen[int(rest[1:])] = current
+            current = {"status": "incomplete", "dirty": [], "artifacts": [], "effective": [], "management": [],
+                       **{k: [] for k in KINDS}}
+            group, name = rest.split(":")
+            if name == "app":
+                seen[int(group[1:])] = current
         elif tag == "END":
             current["status"] = "ok"
             current = None
@@ -312,6 +377,9 @@ def parse(log, count):
         elif tag == "CP":
             kind, name = rest.split(" ", 1)
             current[kind].append(name)
+        elif tag in ("EFFECTIVE", "MANAGEMENT"):
+            world_id, *fields = rest.split("|")
+            current[tag.lower()].append([world_id.partition(".")[2] or GROUP, *fields])
         elif tag == "DIRTY":
             path, scope, loop = rest.split()
             current["dirty"].append([path, scope, loop == "true"])
@@ -323,11 +391,13 @@ def parse(log, count):
     return [seen.get(n, {"status": "not observed"}) for n in range(count)]
 
 
-def maven(base, home, mode, modules):
+def maven(base, home, mode, item, target):
     collector, skipper = mode.split("/")
     env = dict(os.environ, MAVEN_OPTS="-Xmx1500m")
+    active = item["on"] + ["!" + i for i in item["off"]]
     p = subprocess.run(
-        [home / "bin/mvn", "-B", "-o", "-fae", "-s", "settings.xml", "-gs", "settings.xml", "-pl", ",".join(modules),
+        [home / "bin/mvn", "-B", "-o", "-fae", "-s", "settings.xml", "-gs", "settings.xml", *target,
+         *[f"-D{k}={v}" for k, v in item["user"].items()], *(["-P" + ",".join(active)] if active else []),
          f"-Dmaven.repo.local={base / 'repo'}",
          f"-Daether.dependencyCollector.impl={collector}",
          f"-Daether.dependencyCollector.bf.skipper={skipper}", "fixture:observe:1:tree"],
@@ -337,19 +407,30 @@ def maven(base, home, mode, modules):
     return p.stdout
 
 
-def observe(base, home, mode, count, alone=()):
-    """Run all worlds in one reactor, except those that would crash Maven."""
-    together = [f"w{n}" for n in range(count) if n not in alone]
-    try:
-        seen = parse(maven(base, home, mode, together), count) if together else [None] * count
-    except subprocess.TimeoutExpired:
-        seen = [{"status": "timeout"}] * count
-    for n in alone:
+def observe(base, home, mode, worlds, alone=()):
+    """Run worlds with the same command line in one reactor. A world runs on
+    its own if it has a reactor itself, or if it would stop the others."""
+    seen = [{"status": "not observed"}] * len(worlds)
+    batches = {}
+    for n, item in enumerate(worlds):
+        key = n if n in alone else json.dumps([item["user"], item["on"], item["off"]])
+        batches.setdefault(key, []).append(n)
+    for members in batches.values():
+        single = members[0] in alone
+        target = ["-f", f"w{members[0]}/pom.xml"] if single else ["-pl", ",".join(f"w{n}" for n in members)]
         try:
-            log = maven(base, home, mode, [f"w{n}"])
-            seen[n] = {"status": "endless"} if "java.lang.StackOverflowError" in log else parse(log, count)[n]
+            log = maven(base, home, mode, worlds[members[0]], target)
         except subprocess.TimeoutExpired:
-            seen[n] = {"status": "timeout"}
+            result = {n: {"status": "timeout"} for n in members}
+        else:
+            result = dict(enumerate(parse(log, len(worlds))))
+            if single and "java.lang.StackOverflowError" in log:
+                result[members[0]] = {"status": "endless"}
+            elif "Some problems were encountered while processing the POMs" in log or "ProjectBuildingException" in log:
+                result.update({n: {"status": "model-error", "message": log[-1500:]} for n in members
+                               if result[n]["status"] == "not observed"})
+        for n in members:
+            seen[n] = result[n]
     return seen
 
 
@@ -358,13 +439,17 @@ def observe(base, home, mode, count, alone=()):
 def normalize(prediction):
     """Bring a model record into the shape of an observation."""
     dirty = [[">".join(row["path"]), row["scope"], row["loop"]] for row in prediction["dirty"]]
+    entry = lambda d: [d["g"], d["a"], d["type"] or "jar", d["cls"], d["ver"], d["scope"], Path(d["path"]).name,
+                       ",".join(sorted(f"{x['g']}:{x['a']}" for x in d["excl"]))]
     return {"status": prediction["status"], "dirty": dirty,
+            "effective": [entry(d) for d in prediction["effective"]],
+            "management": [entry(d) for d in prediction["management"]],
             "artifacts": [[a[k] for k in ("g", "a", "ver", "ext", "cls", "scope", "trail")]
                           for a in prediction["artifacts"]],
             **{k: prediction[k] for k in KINDS}}
 
 
-def differences(model, actual, fields=("dirty", "artifacts", *KINDS)):
+def differences(model, actual, fields=("effective", "management", "dirty", "artifacts", *KINDS)):
     if model["status"] != actual["status"]:
         return [f"status: model {model['status']}, Maven {actual['status']} {actual.get('message', '')}"]
     if model["status"] != "ok":
@@ -449,11 +534,12 @@ def main():
             problems += unexpected(fixtures, predictions)
             print(f"{sum('expected' in f for f in fixtures)} hand-derived expectations checked against the model")
         for version, (home, _, modes) in {} if args.model_only else VERSIONS.items():
-            base = workspace(worlds, home, work)
+            crash = {n for n, p in enumerate(predictions) for m in modes for t in TIMINGS
+                     if p[version, m, t]["status"] in ("endless", "model-error")}
+            alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
+            base = workspace(worlds, home, work, alone)
             for mode in list(modes)[:None if args.modes == "all" else 1]:
-                alone = [n for n, p in enumerate(predictions)
-                         if any(p[version, mode, t]["status"] == "endless" for t in TIMINGS)]
-                actual = observe(base, home, mode, len(worlds), alone)
+                actual = observe(base, home, mode, worlds, alone)
                 bad = 0
                 for fixture, prediction, seen in zip(fixtures, predictions, actual):
                     label = f"{fixture['name']} {version} {mode}"

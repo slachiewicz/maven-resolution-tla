@@ -1,0 +1,227 @@
+------------------------------ MODULE Effective ------------------------------
+(***************************************************************************)
+(* The part of maven-model-builder that decides which declarations reach   *)
+(* the Resolver: DefaultModelBuilder with profile selection and injection, *)
+(* inheritance, interpolation, import of managed dependencies, injection   *)
+(* of management and defaults, and validation. It does not depend on       *)
+(* Resolver.tla.                                                           *)
+(*                                                                         *)
+(* A raw POM is a record                                                   *)
+(*   g, a, ver : own coordinates, "" if inherited                          *)
+(*   parent    : a sequence with at most one [g, a, ver]                   *)
+(*   props     : [name -> value]                                           *)
+(*   deps, managed : dependencies as in Resolver.tla, with raw strings     *)
+(*   moved     : as in Resolver.tla                                        *)
+(*   profiles  : a sequence of [id, default, property, deps, managed,      *)
+(*               props]. property is a sequence with at most one           *)
+(*               [name, value], which may start with "!"                   *)
+(* The world holds app (the project), poms (the repository), modules (POMs *)
+(* of the same reactor), user (properties from -D), and on and off         *)
+(* (profile ids from -P). A session has resolver 1 for Maven 3.9.16 and 2  *)
+(* for Maven 3.10.3.                                                       *)
+(*                                                                         *)
+(* kind says for whom a model is built, because it changes what -D and -P  *)
+(* can do:                                                                 *)
+(*   "project"    the build's own POM and its parents                      *)
+(*   "import"     a BOM that a project imports                             *)
+(*   "descriptor" a POM that the Resolver reads, with its parents and BOMs *)
+(***************************************************************************)
+LOCAL INSTANCE Naturals
+LOCAL INSTANCE Sequences
+LOCAL INSTANCE FiniteSets
+
+LOCAL Id(x) == x.g \o ":" \o x.a \o ":" \o x.ver
+LOCAL Set(s) == {s[i] : i \in DOMAIN s}
+LOCAL Over(low, high) == [k \in DOMAIN low \cup DOMAIN high |-> IF k \in DOMAIN high THEN high[k] ELSE low[k]]
+
+\* Dependency.getManagementKey: the raw type and classifier. It differs from
+\* the Resolver's key, where test-jar means jar with classifier tests.
+ManagementKey(d) == <<d.g, d.a, IF d.type = "" THEN "jar" ELSE d.type, d.cls>>
+
+-----------------------------------------------------------------------------
+(* Merging lists: ModelMerger.MergingList and DefaultModelNormalizer *)
+
+LOCAL At(list, d) == {i \in DOMAIN list : ManagementKey(list[i]) = ManagementKey(d)}
+
+\* Adds src to a list with unique keys. An existing entry keeps its place and
+\* is replaced only if src is dominant.
+RECURSIVE AddAll(_, _, _)
+AddAll(list, src, dominant) ==
+    IF src = <<>> THEN list
+    ELSE LET d == Head(src) old == At(list, d)
+         IN AddAll(IF old = {} THEN Append(list, d)
+                   ELSE IF dominant THEN [i \in DOMAIN list |-> IF i \in old THEN d ELSE list[i]] ELSE list,
+                   Tail(src), dominant)
+
+\* Of duplicates the last one wins at the place of the first one.
+Unique(list) == AddAll(<<>>, list, TRUE)
+\* An empty source leaves the target alone, even with duplicates.
+MergeLists(target, src, dominant) == IF src = <<>> THEN target ELSE AddAll(Unique(target), src, dominant)
+
+-----------------------------------------------------------------------------
+(* Profiles: DefaultProfileSelector and PropertyProfileActivator *)
+
+LOCAL StartsWith(s, p) == Len(s) >= Len(p) /\ SubSeq(s, 1, Len(p)) = p
+LOCAL Rest(s, n) == SubSeq(s, n + 1, Len(s))
+
+\* The build's -D values reach a descriptor as system properties, so that
+\* they activate profiles there. Maven 3.10.3 hides them from the profiles of
+\* an imported BOM. -P reaches neither.
+ByProperty(session, w, p, kind) ==
+    /\ p.property # <<>>
+    /\ LET name  == p.property[1].name
+           value == p.property[1].value
+           plain == IF StartsWith(name, "!") THEN Rest(name, 1) ELSE name
+           given == IF plain \in DOMAIN w.user /\ ~(kind = "import" /\ session.resolver = 2)
+                    THEN w.user[plain] ELSE ""
+       IN IF value # ""
+          THEN IF StartsWith(value, "!") THEN Rest(value, 1) # given ELSE value = given
+          ELSE (given # "") # StartsWith(name, "!")
+
+\* Profiles that are active by default count only if no other profile of the
+\* same POM is active.
+ActiveProfiles(session, w, pom, kind) ==
+    LET on  == IF kind = "project" THEN Set(w.on) ELSE {}
+        off == IF kind = "project" THEN Set(w.off) ELSE {}
+        chosen(p)  == p.id \notin off /\ (p.id \in on \/ ByProperty(session, w, p, kind))
+        picked     == SelectSeq(pom.profiles, chosen)
+    IN IF picked # <<>> THEN picked ELSE SelectSeq(pom.profiles, LAMBDA p : p.default /\ p.id \notin off)
+
+RECURSIVE Inject(_, _)
+Inject(m, profiles) ==
+    IF profiles = <<>> THEN m
+    ELSE LET p == Head(profiles)
+         IN Inject([m EXCEPT !.deps = MergeLists(@, p.deps, TRUE), !.managed = MergeLists(@, p.managed, TRUE),
+                             !.props = Over(@, p.props)], Tail(profiles))
+
+-----------------------------------------------------------------------------
+(* Inheritance: DefaultModelBuilder.build and DefaultInheritanceAssembler. *)
+(* The parent's entries follow the child's.                                *)
+
+LOCAL Known(w, id) == id \in DOMAIN w.modules \/ id \in DOMAIN w.poms
+LOCAL Lookup(w, id) == IF id \in DOMAIN w.modules THEN w.modules[id] ELSE w.poms[id]
+
+RECURSIVE Assemble(_, _, _, _)
+Assemble(session, w, pom, kind) ==
+    LET own  == Inject([g |-> pom.g, a |-> pom.a, ver |-> pom.ver, parent |-> pom.parent, props |-> pom.props,
+                        deps |-> Unique(pom.deps), managed |-> pom.managed, moved |-> pom.moved, errors |-> {}],
+                       ActiveProfiles(session, w, pom, kind))
+        up   == Assemble(session, w, Lookup(w, Id(pom.parent[1])), kind)
+    IN IF pom.parent = <<>> THEN own
+       ELSE IF ~Known(w, Id(pom.parent[1])) THEN [own EXCEPT !.errors = {"parent"}]
+       ELSE [own EXCEPT !.g = IF @ = "" THEN up.g ELSE @, !.ver = IF @ = "" THEN up.ver ELSE @,
+                        !.props = Over(up.props, @), !.errors = up.errors,
+                        !.deps = MergeLists(@, up.deps, FALSE), !.managed = MergeLists(@, up.managed, FALSE)]
+
+-----------------------------------------------------------------------------
+(* Interpolation: AbstractStringBasedModelInterpolator.createValueSources. *)
+(* Cyclic expressions and environment variables are out of bounds.         *)
+
+\* Maven 3.10.3 lets only these names through to a POM from the repository.
+LOCAL Safe(name) == name \in {"revision", "changelist", "sha1"} \/ StartsWith(name, "java.")
+                    \/ StartsWith(name, "os.") \/ StartsWith(name, "maven.")
+
+\* The value of an expression as a sequence of zero or one string.
+Value(session, w, m, kind, name) ==
+    LET own(field) == CASE field = "version" -> <<m.ver>>
+                        [] field = "groupId" -> <<m.g>>
+                        [] field = "artifactId" -> <<m.a>>
+                        [] field = "parent.version" /\ m.parent # <<>> -> <<m.parent[1].ver>>
+                        [] OTHER -> <<>>
+        bare    == IF StartsWith(name, "project.") THEN Rest(name, 8)
+                   ELSE IF StartsWith(name, "pom.") THEN Rest(name, 4) ELSE ""
+        visible == name \in DOMAIN w.user /\ (kind = "project" \/ session.resolver = 1 \/ Safe(name))
+    IN IF bare # "" /\ own(bare) # <<>> THEN own(bare)
+       \* User properties come before those of the model. A descriptor gets
+       \* them as system properties, which come after.
+       ELSE IF visible /\ kind # "descriptor" THEN <<w.user[name]>>
+       ELSE IF name \in DOMAIN m.props THEN <<m.props[name]>>
+       ELSE IF visible THEN <<w.user[name]>>
+       ELSE own(name)
+
+LOCAL Find(s, p, from) ==
+    LET hits == {i \in from..(Len(s) - Len(p) + 1) : SubSeq(s, i, i + Len(p) - 1) = p}
+    IN IF hits = {} THEN 0 ELSE CHOOSE i \in hits : \A j \in hits : i <= j
+
+RECURSIVE Expand(_, _, _, _, _)
+Expand(session, w, m, kind, s) ==
+    LET open  == Find(s, "${", 1)
+        close == IF open = 0 THEN 0 ELSE Find(s, "}", open)
+        name  == SubSeq(s, open + 2, close - 1)
+        value == Value(session, w, m, kind, name)
+    IN IF close = 0 THEN s
+       ELSE SubSeq(s, 1, open - 1)
+            \o (IF value = <<>> THEN SubSeq(s, open, close) ELSE Expand(session, w, m, kind, value[1]))
+            \o Expand(session, w, m, kind, Rest(s, close))
+
+LOCAL ExpandAll(session, w, m, kind, list) ==
+    LET e(s) == Expand(session, w, m, kind, s)
+    IN [i \in DOMAIN list |-> [list[i] EXCEPT !.g = e(@), !.a = e(@), !.ver = e(@), !.type = e(@), !.cls = e(@),
+                                              !.scope = e(@)]]
+
+Interpolate(session, w, m, kind) ==
+    LET e(s) == Expand(session, w, m, kind, s)
+        \* The own version may use properties, and project.version follows it.
+        n    == [m EXCEPT !.ver = e(@), !.g = e(@)]
+    IN [n EXCEPT !.deps = ExpandAll(session, w, n, kind, @), !.managed = ExpandAll(session, w, n, kind, @),
+                 !.moved = [i \in DOMAIN @ |-> [@[i] EXCEPT !.g = Expand(session, w, n, kind, @),
+                                                            !.a = Expand(session, w, n, kind, @),
+                                                            !.ver = Expand(session, w, n, kind, @)]]]
+
+-----------------------------------------------------------------------------
+(* Management: importDependencyManagement, DefaultDependencyManagement-    *)
+(* Importer and -Injector, and injectDefaultValues.                        *)
+
+LOCAL IsImport(d) == d.type = "pom" /\ d.scope = "import"
+
+\* Managed dependencies after imports, and errors. The POM's own entries win
+\* over imported ones, and an earlier import wins over a later one.
+RECURSIVE Imported(_, _, _, _, _), Collect(_, _, _, _, _)
+Imported(session, w, m, kind, chain) ==
+    LET boms == SelectSeq(m.managed, IsImport)
+        own  == SelectSeq(m.managed, LAMBDA d : ~IsImport(d))
+        got  == Collect(session, w, boms, kind, chain \cup {Id(m)})
+    IN [managed |-> IF got.lists = 0 THEN own ELSE AddAll(Unique(own), got.managed, FALSE), errors |-> got.errors]
+
+Collect(session, w, boms, kind, chain) ==
+    IF boms = <<>> THEN [managed |-> <<>>, errors |-> {}, lists |-> 0]
+    ELSE LET id     == Id(Head(boms))
+             inner  == IF kind = "descriptor" THEN "descriptor" ELSE "import"
+             bom    == Interpolate(session, w, Assemble(session, w, Lookup(w, id), inner), inner)
+             one    == IF id \in chain THEN [managed |-> <<>>, errors |-> {"import-cycle"}]
+                       ELSE IF ~Known(w, id) THEN [managed |-> <<>>, errors |-> {"import"}]
+                       ELSE LET r == Imported(session, w, bom, inner, chain) IN [r EXCEPT !.errors = @ \cup bom.errors]
+             others == Collect(session, w, Tail(boms), kind, chain)
+         IN [managed |-> one.managed \o others.managed, errors |-> one.errors \cup others.errors,
+             lists |-> others.lists + (IF one.errors = {} THEN 1 ELSE 0)]
+
+\* mergeDependency with the managed entry as recessive source. optional is not
+\* injected, and exclusions only if the dependency has none.
+RECURSIVE Fill(_, _)
+Fill(d, managed) ==
+    IF managed = <<>> THEN d
+    ELSE LET x == Head(managed)
+         IN Fill(IF ManagementKey(x) # ManagementKey(d) THEN d
+                 ELSE [d EXCEPT !.ver = IF @ = "" THEN x.ver ELSE @, !.scope = IF @ = "" THEN x.scope ELSE @,
+                                !.path = IF @ = "" THEN x.path ELSE @, !.excl = IF @ = <<>> THEN x.excl ELSE @],
+                 Tail(managed))
+
+\* DefaultModelValidator.validateEffectiveModel. A project must have resolved
+\* versions, a descriptor is checked at the minimal level.
+BadPath(d) == (d.scope = "system") # (d.path # "")
+Invalid(d, kind) ==
+    \/ d.ver = ""
+    \/ BadPath(d)
+    \/ kind = "project" /\ Find(d.ver, "${", 1) # 0
+
+\* The effective model. errors is empty, or names what went wrong.
+Effective(session, w, pom, kind) ==
+    LET m    == Interpolate(session, w, Assemble(session, w, pom, kind), kind)
+        got  == Imported(session, w, m, kind, {})
+        full == [i \in DOMAIN m.deps |->
+                    LET d == Fill(m.deps[i], got.managed) IN [d EXCEPT !.scope = IF @ = "" THEN "compile" ELSE @]]
+        bad  == {i \in DOMAIN full : Invalid(full[i], kind)}
+                \cup {i \in DOMAIN got.managed : BadPath(got.managed[i])}
+    IN [deps |-> full, managed |-> got.managed, moved |-> m.moved, ver |-> m.ver,
+        errors |-> m.errors \cup got.errors \cup (IF bad = {} THEN {} ELSE {"invalid"})]
+=============================================================================

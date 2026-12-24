@@ -11,7 +11,8 @@
 (*                                                                         *)
 (* A world is a record                                                     *)
 (*   direct, managed : sequences of dependencies of the project            *)
-(*   poms      : [id -> [deps, managed, moved]], id = "group:artifact:ver" *)
+(*   poms      : [id -> [deps, managed, moved, broken]] with               *)
+(*               id = "group:artifact:ver". broken: cannot be read.        *)
 (*               moved is a sequence with at most one relocation [g, a,    *)
 (*               ver], where "" keeps the value                            *)
 (*   files     : the system paths that exist                               *)
@@ -117,14 +118,15 @@ Candidates(session, w, d) ==
             ELSE IF ga \notin DOMAIN w.available THEN <<>>
             ELSE Ascend(session, w, {v \in Elems(w.available[ga]) : Allows(session.resolver, c, w.items[v])})
 
+NoPom == [deps |-> <<>>, managed |-> <<>>, moved |-> <<>>, broken |-> FALSE]
 \* loadPom. Cyclic relocations are outside the bound. The result has the
 \* final coordinates in d and the keys that were left behind in from.
 RECURSIVE Follow(_, _, _)
 Follow(w, d, from) ==
-    LET pom   == IF PomId(d) \in DOMAIN w.poms THEN w.poms[PomId(d)] ELSE [deps |-> <<>>, managed |-> <<>>, moved |-> <<>>]
+    LET pom   == IF PomId(d) \in DOMAIN w.poms THEN w.poms[PomId(d)] ELSE NoPom
         to    == pom.moved[1]
         there == [d EXCEPT !.g = Or(to.g, @), !.a = Or(to.a, @), !.ver = Or(to.ver, @)]
-    IN IF pom.moved = <<>> \/ there = d THEN [d |-> d, from |-> from, deps |-> pom.deps]
+    IN IF pom.moved = <<>> \/ there = d THEN [d |-> d, from |-> from, deps |-> pom.deps, broken |-> pom.broken]
        ELSE Follow(w, there, from \cup {Key(d)})
 
 -----------------------------------------------------------------------------
@@ -170,7 +172,7 @@ DfVersions(session, w, m, ctx, from, versions, st) ==
     IF versions = <<>> THEN st
     ELSE LET asked == [m.d EXCEPT !.ver = Head(versions)]
              leaf  == m.d.path # ""
-             found == IF leaf THEN [d |-> asked, from |-> {}, deps |-> <<>>] ELSE Follow(w, asked, {})
+             found == IF leaf THEN [d |-> asked, from |-> {}, deps |-> <<>>, broken |-> FALSE] ELSE Follow(w, asked, {})
              d     == found.d
              range == IF IsRange(w, m.d.ver) THEN w.ranges[m.d.ver] ELSE <<>>
              node  == Node(ctx, st, m, d, asked.ver, range, from)
@@ -178,7 +180,8 @@ DfVersions(session, w, m, ctx, from, versions, st) ==
              deps  == IF Handler(d.type).fat THEN <<>> ELSE found.deps
              hit   == deps # <<>> /\ key \in DOMAIN st.pool
              next  ==
-                IF Repeats(ctx, d) # {} THEN [st EXCEPT !.nodes = Append(@, node)]
+                IF found.broken THEN Failed([st EXCEPT !.nodes = Append(@, node)], "bad-descriptor")
+                ELSE IF Repeats(ctx, d) # {} THEN [st EXCEPT !.nodes = Append(@, node)]
                 ELSE IF found.from # {}
                      THEN DfOne(session, w, d, ctx, found.from, d.g = asked.g /\ d.a = asked.a, st)
                 ELSE IF hit THEN [st EXCEPT !.nodes = Append(@, [node EXCEPT !.list = st.pool[key]])]
@@ -271,7 +274,7 @@ BfVersions(session, w, m, ctx, from, versions, st) ==
     IF versions = <<>> THEN st
     ELSE LET answer == st.asked[AskId(m.d, m.d.ver)]
              asked  == [m.d EXCEPT !.ver = versions[Len(versions)], !.path = answer.path, !.type = answer.type]
-             found  == IF answer.path # "" THEN [d |-> asked, from |-> {}, deps |-> <<>>] ELSE Follow(w, asked, {})
+             found  == IF answer.path # "" THEN [d |-> asked, from |-> {}, deps |-> <<>>, broken |-> FALSE] ELSE Follow(w, asked, {})
              d      == found.d
              node   == Node(ctx, st, m, d, asked.ver, answer.range, from)
              key    == PoolKey(ctx, d)
@@ -283,7 +286,8 @@ BfVersions(session, w, m, ctx, from, versions, st) ==
              skip   == Skip(session, st.sk, node)
              here   == [st EXCEPT !.nodes = Append(@, node)]
              next   ==
-                IF Repeats(ctx, d) # {} THEN here
+                IF found.broken THEN Failed(here, "bad-descriptor")
+                ELSE IF Repeats(ctx, d) # {} THEN here
                 ELSE IF moves
                      THEN IF ~Selects(ctx, d) THEN st
                           ELSE LET c == Candidates(session, w, again.d)
@@ -642,6 +646,8 @@ Resolve(session, w) ==
         \* A cycle that is still in the resolved graph sends the next recursive
         \* visitor, JavaDependencyContextRefiner, into a StackOverflowError.
         \* DefaultArtifactResolver fails if a local path is not a file.
+        \* An artifact without a POM is not in the repository at all.
+        absent == {n \in DOMAIN arts : arts[n].file = "" /\ PomId(arts[n]) \notin DOMAIN w.poms}
         lost   == {n \in DOMAIN arts : arts[n].file # "" /\ arts[n].file \notin Elems(w.files)}
         dirty  == [i \in DOMAIN rows |->
                       [path  |-> [k \in DOMAIN rows[i].path |->
@@ -649,10 +655,12 @@ Resolve(session, w) ==
                        scope |-> nodes[rows[i].node].scope, loop |-> rows[i].loop]]
         failed(why) == [status |-> why, dirty |-> dirty, artifacts |-> <<>>,
                         compile |-> <<>>, runtime |-> <<>>, test |-> <<>>]
-    IN IF found.errors # {} THEN failed("no-version")
+    IN IF "bad-descriptor" \in found.errors THEN failed("bad-descriptor")
+       ELSE IF found.errors # {} THEN failed("no-version")
        ELSE IF final.stuck THEN failed("version-conflict")
        ELSE IF \E n \in DOMAIN alive : alive[n].loop THEN failed("endless")
        ELSE IF lost # {} THEN failed("unresolved")
+       ELSE IF absent # {} THEN failed("missing")
        ELSE [status |-> "ok", dirty |-> dirty, artifacts |-> arts,
              compile |-> path("compile"), runtime |-> path("runtime"), test |-> path("test")]
 =============================================================================
