@@ -2,7 +2,9 @@
 
 Every pair of the version list and every constraint with every version is
 evaluated by the model, on TLC and everystate, and by the Resolver jar of
-each Maven distribution.
+each Maven distribution. Of the real projects, real/versions.json has every
+version string. There each artifact's versions are compared with each other and
+with its ranges, and every string with its neighbours in the alphabet.
 """
 import json
 import os
@@ -92,6 +94,82 @@ public class Table {
 """
 
 
+PAIRS = r"""---- MODULE Pairs ----
+EXTENDS Naturals, Integers, Sequences, Json, Versions
+VARIABLE done
+D == JsonDeserialize("in.json")
+ASSUME JsonSerialize("out.json", [r \in {1, 2} |->
+    [order |-> [i \in DOMAIN D.p |-> CompareVersions(r, D.v[D.p[i][1]], D.v[D.p[i][2]])],
+     inside |-> [i \in DOMAIN D.q |-> Allows(r, D.c[D.q[i][1]], D.v[D.q[i][2]])]]])
+Init == done = TRUE
+Next == UNCHANGED done
+====
+"""
+PAIRS_JAVA = """import java.nio.file.*;
+import org.eclipse.aether.util.version.GenericVersionScheme;
+import org.eclipse.aether.version.*;
+public class Pairs {
+    public static void main(String[] a) throws Exception {
+        VersionScheme s = new GenericVersionScheme();
+        for (String line : Files.readAllLines(Path.of(a[0]))) {
+            String[] f = line.split("\t");
+            System.out.println(f[0] + " " + (f[0].equals("V")
+                    ? "" + Integer.signum(s.parseVersion(f[1]).compareTo(s.parseVersion(f[2])))
+                    : "" + s.parseVersionConstraint(f[1]).containsVersion(s.parseVersion(f[2]))));
+        }
+    }
+}
+"""
+NEIGHBOURS = 15
+
+
+def real(corpus, work):
+    """Returns whether a string of the real projects is ordered differently."""
+    file = corpus.ROOT / "real/versions.json"
+    if not file.exists():
+        return False
+    known, strings, beyond = json.loads(file.read_text()), {}, []
+    for text in sorted({v for row in known.values() for v in row["versions"]}):
+        try:
+            strings[text] = items(text)
+        except ValueError:
+            beyond.append(text)
+    number = {v: n + 1 for n, v in enumerate(strings)}
+    listed = list(strings)
+    pairs = {(v, w) for n, v in enumerate(listed) for w in listed[n + 1:n + 1 + NEIGHBOURS]}
+    pairs |= {(v, w) for row in known.values() for v in row["versions"] for w in row["versions"] if v < w and {v, w} <= strings.keys()}
+    pairs = sorted(pairs)
+    ranges = sorted({c for row in known.values() for c in row["ranges"]})
+    inside = sorted({(c, v) for row in known.values() for c in row["ranges"] for v in row["versions"] if v in strings})
+    (work / "Pairs.tla").write_text(PAIRS)
+    (work / "Pairs.cfg").write_text("INIT Init\nNEXT Next\n")
+    (work / "Pairs.java").write_text(PAIRS_JAVA)
+    (work / "in.json").write_text(json.dumps({
+        "v": list(strings.values()), "c": [constraint(c) for c in ranges], "p": [[number[v], number[w]] for v, w in pairs],
+        "q": [[ranges.index(c) + 1, number[v]] for c, v in inside]}))
+    (work / "pairs.txt").write_text("".join(f"V\t{v}\t{w}\n" for v, w in pairs) + "".join(f"C\t{c}\t{v}\n" for c, v in inside))
+    p = subprocess.run(["java", "-Xss64m", "-cp", corpus.TLA, "tlc2.TLC", "Pairs.tla"], cwd=work, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True)
+    if p.returncode:
+        raise RuntimeError(p.stdout[-6000:])
+    failed = False
+    for table, (version, (home, *_)) in zip(json.loads((work / "out.json").read_text()), corpus.VERSIONS.items()):
+        jars = os.pathsep.join(map(str, (home / "lib").glob("*.jar")))
+        lines = subprocess.run(["java", "-cp", jars, "Pairs.java", "pairs.txt"], cwd=work, check=True, stdout=subprocess.PIPE,
+                               text=True).stdout.splitlines()
+        seen = [int(x[2:]) if x[0] == "V" else x[2:] == "true" for x in lines if x[:2] in ("V ", "C ")]
+        wrong = [f"{x} and {y}: model {a}, Resolver {b}" for (x, y), a, b in zip(pairs + inside, table["order"] + table["inside"], seen, strict=True)
+                 if a != b]
+        print(f"Real projects, Resolver of Maven {version}: {len(strings)} versions, {len(pairs)} orderings, {len(inside)} memberships,"
+              f" {len(wrong)} mismatches, {len(beyond)} versions out of bounds")
+        for line in wrong[:40]:
+            print("MISMATCH", line)
+        failed |= bool(wrong)
+    if beyond:
+        print("Out of bounds:", ", ".join(beyond))
+    return failed
+
+
 def main():
     import corpus
     failed = False
@@ -129,6 +207,7 @@ def main():
             for line in wrong[:40]:
                 print("MISMATCH", line)
             failed |= bool(wrong)
+        failed |= real(corpus, work)
     sys.exit(failed)
 
 

@@ -18,6 +18,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -26,6 +27,8 @@ import traceback
 
 import corpus
 import generate
+import real
+import real_export
 
 COVERAGE = corpus.ROOT / "coverage"
 # kind, count and seed of each run. The fixtures have neither count nor seed.
@@ -34,12 +37,20 @@ SUITES = {
                          ("managed", 150, 1)]),
     "full": ("all", [("corpus", 0, 0), ("plain", 1500, 2), ("rich", 500, 3), ("layered", 500, 1), ("raw", 500, 1),
                      ("managed", 500, 1)]),
+    # Projects from Central, see checks/real.py. Not in CI, because their POMs are not in the repository. The hold-out is
+    # run once.
+    "real": ("default", [("real", 0, 0)]),
+    "hold-out": ("default", [("hold-out", 0, 0)]),
 }
+REAL = {"real": "run", "hold-out": "hold-out"}
 # What decides an outcome. This file is not among them: the reports themselves
 # show another partition or suite.
-SOURCES = ["Resolver.tla", "Versions.tla", "Certificate.tla", "Effective.tla", "checks/Predict.tla", "checks/corpus.py",
+SOURCES = ["Resolver.tla", "Versions.tla", "Certificate.tla", "Effective.tla", "checks/Predict.tla", "checks/Lookups.tla",
+           "checks/corpus.py",
            "checks/generate.py", "checks/versions.py", "checks/Observe.java", "checks/Harness.java",
            "checks/plugin.xml"]
+# And of the real projects. They do not change the environment of the other suites.
+REAL_SOURCES = ["checks/real.py", "checks/real_export.py", "real/selection.json", "real/limits.json"]
 
 
 def shard_of(name, total):
@@ -57,13 +68,19 @@ def title(kind, count, seed):
 
 
 def load(kind, count, seed):
+    if kind in REAL:
+        return real.fixtures(REAL[kind])
     return generate.named(count, seed, kind) if count else corpus.load()
+
+
+def names(modes, kind):
+    return (real.SESSIONS if kind in REAL else []) + corpus.sessions(modes)
 
 
 def plan(suite):
     """What the suite must cover: worlds with digests and sessions per run."""
     modes, runs = SUITES[suite]
-    return {title(*run): {"worlds": {f["name"]: digest(f) for f in load(*run)}, "sessions": corpus.sessions(modes)}
+    return {title(*run): {"worlds": {f["name"]: digest(f) for f in load(*run)}, "sessions": names(modes, run[0])}
             for run in runs}
 
 
@@ -71,11 +88,11 @@ def file_hash(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def environment():
+def environment(suite="fast"):
     """What all shards must have in common. The sources are hashed, not the
     commit, so that a commit of prose changes nothing."""
     fixtures = sorted(str(p.relative_to(corpus.ROOT)) for p in (corpus.ROOT / "corpus").glob("*.json"))
-    sources = "".join(file_hash(corpus.ROOT / name) for name in SOURCES + fixtures)
+    sources = "".join(file_hash(corpus.ROOT / name) for name in SOURCES + (REAL_SOURCES if suite in REAL else []) + fixtures)
     java = subprocess.run(["java", "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=True).stdout
     return {"sources": hashlib.sha256(sources.encode()).hexdigest(), "tla2tools": file_hash(corpus.TLA),
             "everystate": file_hash(corpus.EVERYSTATE), "java": next(line for line in java.splitlines() if " version " in line),
@@ -86,7 +103,7 @@ def environment():
 def run(suite, folder, index, total):
     folder.mkdir(parents=True, exist_ok=True)
     modes, runs = SUITES[suite]
-    known, bad = environment(), False
+    known, bad = environment(suite), False
     for item in runs:
         name = title(*item)
         fixtures = [f for f in load(*item) if shard_of(f["name"], total) == index]
@@ -94,15 +111,19 @@ def run(suite, folder, index, total):
         target = folder / f"{suite}-{name}-{index}-of-{total}.json"
         target.unlink(missing_ok=True)
         try:
-            with tempfile.TemporaryDirectory() as work:
-                results, standalone = corpus.check(fixtures, modes, Path(work), bool(item[1]))
-            bad |= corpus.report(fixtures, modes, results, standalone)
+            if item[0] in REAL:
+                store = real_export.Store(os.environ["REAL_CACHE"])
+                results, standalone = real.check_all(fixtures, modes, store, folder / f"{item[0]}-worlds", known), {}
+            else:
+                with tempfile.TemporaryDirectory() as work:
+                    results, standalone = corpus.check(fixtures, modes, Path(work), bool(item[1]))
+            bad |= corpus.report(fixtures, modes, results, standalone, names(modes, item[0]))
         except Exception:
             # Without a report the reconciliation fails. The other runs go on.
             traceback.print_exc()
             bad = True
             continue
-        cases = {session: results.cases.get(session, {}) for session in corpus.sessions(modes)}
+        cases = {session: results.cases.get(session, {}) for session in names(modes, item[0])}
         target.write_text(json.dumps({"suite": suite, "run": name, "shard": index, "of": total, "environment": known,
                                       "worlds": {f["name"]: digest(f) for f in fixtures}, "cases": cases}))
     return bad
@@ -174,8 +195,8 @@ def coverage(wanted, merged, known):
             groups.setdefault((outcome, reason, tuple(sorted(worlds))), []).append(session)
         everything = json.dumps(sorted(part["worlds"].items()))
         # The title of a generated run implies its IDs.
-        names = {} if name != "corpus" else {"names": sorted(part["worlds"])}
-        runs[name] = {"worlds": len(part["worlds"]), **names, "digest": hashlib.sha256(everything.encode()).hexdigest(),
+        listed = {} if name != "corpus" and name not in REAL else {"names": sorted(part["worlds"])}
+        runs[name] = {"worlds": len(part["worlds"]), **listed, "digest": hashlib.sha256(everything.encode()).hexdigest(),
                       "sessions": {s: dict(Counter(row[0] for row in cases.values())) for s, cases in merged[name].items()},
                       "other": [{"outcome": o, **({"reason": reason} if reason else {}), "sessions": sessions,
                                  "worlds": "all" if len(worlds) == len(part["worlds"]) else list(worlds)}
@@ -209,7 +230,7 @@ def judge(suite, folder, record):
     faults, merged = reconcile(suite, wanted, reports)
     everything = Counter()
     for name, sessions in merged.items():
-        for source in ("everystate", "certificate", "expectation", "maven", "harness"):
+        for source in dict.fromkeys(s.split()[0] for s in sessions):
             count = Counter(row[0] for s, rows in sessions.items() if s.split()[0] == source for row in rows.values())
             everything += count
             print(f"{name} {source}: {corpus.summary(count)}")
