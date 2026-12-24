@@ -120,6 +120,8 @@ RESOLVER_FAULTS = [
     ("children managed after a version relocation", "raw, keep)\n         IN Enqueue", "raw, FALSE)\n         IN Enqueue",
      "version-relocation-hides-management"),
     ("version relocation reaches grandchildren", "q.ctx, {}, FALSE, c, s)", "q.ctx, {}, TRUE, c, s)", "version-relocation-below"),
+    ("managed winner keeps its former scope", "~target /\\ r.key", "~target /\\ ~r.mscope /\\ r.key",
+     "managed-scope-widened-through-relocation"),
     ("managed optional ignored", "!.optional = @ \\/ (far", "!.optional = @ \\/ (FALSE", "managed-optional-relocated"),
 ]
 

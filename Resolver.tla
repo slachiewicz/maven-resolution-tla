@@ -626,14 +626,16 @@ DeriveScope(parent, child) ==
 \* appear in several rows.
 Last(r) == r.path[Len(r.path)]
 
-\* State.deriveScope: managed scopes and those of resolved ids are final. A
-\* processed id without a winner keeps the declared scope.
+\* State.deriveScope: managed scopes and those of resolved ids are final. It
+\* reads the scope that the node has now, so a winner has the one that setScope
+\* gave it, managed or not. A processed id without a winner keeps the declared
+\* scope.
 RECURSIVE PathScope(_, _, _, _)
 PathScope(nodes, st, path, target) ==
     LET r == nodes[path[Len(path)]]
-    IN IF r.mscope THEN r.scope
-       ELSE IF ~target /\ r.key \in DOMAIN st.won
-            THEN IF st.won[r.key] = 0 THEN r.scope ELSE st.scope[r.key]
+    IN IF ~target /\ r.key \in DOMAIN st.won
+       THEN IF st.won[r.key] = 0 THEN r.scope ELSE st.scope[r.key]
+       ELSE IF r.mscope THEN r.scope
        ELSE IF Len(path) = 1 THEN r.scope
        ELSE DeriveScope(PathScope(nodes, st, Front(path), FALSE), r.scope)
 

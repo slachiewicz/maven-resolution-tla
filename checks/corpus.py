@@ -891,11 +891,16 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         work = args.keep.resolve() if args.keep else Path(scratch)
         predictions = predict(worlds, "tlc", work)
-        # everystate is slower than TLC on this kind of evaluation.
-        shared = worlds[:100] if args.generated else worlds
-        if predict(shared, "everystate", work) != predictions[:len(shared)]:
+        # everystate is slower than TLC on this kind of evaluation, and far too
+        # slow for large graphs. The transitive manager of 1.9.27 has its depth
+        # in equals, so without a skipper it hardly shares lists.
+        size = lambda p: max(len(r["dirty"]) for k, r in p.items() if k != "certificate")
+        small = [n for n, p in enumerate(predictions) if not args.generated or size(p) <= 100]
+        shared = small[:100] if args.generated else small
+        if predict([worlds[n] for n in shared], "everystate", work) != [predictions[n] for n in shared]:
             problems.append("TLC and everystate predict different results")
-        print(f"{len(worlds)} worlds predicted by TLC, {len(shared)} of them also by everystate")
+        print(f"{len(worlds)} worlds predicted by TLC, {len(shared)} of them also by everystate"
+              + (f", {len(worlds) - len(small)} graphs are too large for it" if len(small) < len(worlds) else ""))
         certified = [p["certificate"] for p in predictions]
         print(f"Reference: {certified.count('certified')} certified, {certified.count('refuted')} refuted,"
               f" {certified.count('not covered')} not covered")
