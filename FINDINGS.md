@@ -46,6 +46,33 @@ timing cases would otherwise pass without being tested. A mismatch that they unc
 Update: the fixes are in (P4a). The mismatches that followed are explained and corrected in the model (P4a, P4b, P4e),
 except that 3.9.16 can lose one of two broken descriptors. There the model states both, and no fixture covers it.
 
+## Priority 5: management and the standalone harness, in progress
+
+Maven 3.9.16 with Resolver 1.9.27 and Maven 3.10.3 with Resolver 2.0.27. Maven 4 is excluded: neither its Resolver
+version nor its model builder is covered here. Progress and predictions: [P5](evidence/P5.md).
+
+Both Maven versions set ClassicDependencyManager. Only 3.10.3 can replace it, with
+`-Dmaven.resolver.dependencyManagerTransitivity=true`. The key is read in
+`DefaultRepositorySystemSessionFactory.newRepositorySessionBuilder` of maven-core 3.10.3. No jar of 3.9.16 contains it, so
+the transitive manager of 1.9.27 is reachable only outside Maven.
+
+"Level" is the depth of the POM that states a rule, 0 for the project.
+
+| Rule | 1.9.27 | 2.0.27 | Source | Fixtures |
+|---|---|---|---|---|
+| Classic: rules of the project only | same | same | ClassicDependencyManager.deriveChildManager | every fixture without `transitive` |
+| Classic and transitive: version, scope, path and optional from depth 2, exclusions from depth 1 | same | same | manageDependency, isApplied | managed-scope-leaves-direct-alone, exclusions-from-both |
+| Transitive: rules of every POM on the path, the one nearest to the root wins | same | same | TransitiveDependencyManager.deriveChildManager, AbstractDependencyManager.deriveChildManager | intermediate-management*, root-management-beats-intermediate, outer- and inner-intermediate-* |
+| Version rules for the POM's own dependencies | applied | not applied | manageDependency; getManagedVersion | intermediate-management-of-own-dependency |
+| Scope and optional rules below the root | applied, and final | ignored | deriveChildManager; TransitiveDependencyManager.isInheritedDerived | intermediate-scope, intermediate-compile-below-test, intermediate-system-scope |
+| Exclusions add up over all levels, own level included | same | same | manageDependency; getManagedExclusions | intermediate-exclusion*, managed-exclusions-of-two-levels |
+| A lower level adds exclusions to the set of a higher one | yes, so siblings see them | no | deriveChildManager (computeIfAbsent on a copied map); Holder | managed-exclusion-after-sibling and controls |
+| Paths of system dependencies from any level, own level included | same | same | manageDependency; getManagedLocalPath | intermediate-system-path* |
+| Child lists are shared if the managers are equal | equal includes the depth | a manager without new rules is reused | equals; deriveChildManager | cycle-child-list-with-both-managers |
+| bf asks for a child list with the parent's manager first | no | yes | BfDependencyCollector.doRecurse, speculativeKey | shared-list-with-other-manager |
+| After a relocation to another version bf does not manage the versions of the children | yes | yes | BfDependencyCollector.processDependency, doRecurse | version-relocation-* |
+| The selector sees the managed scope and optional after a relocation | same | same | processDependency of both collectors | managed-optional-relocated, managed-provided-relocated |
+
 ## Priority 4: effective inputs, 2026-12-24
 
 Effective.tla builds the effective model from raw POMs, without using Resolver.tla. Sources: maven-model-builder,
