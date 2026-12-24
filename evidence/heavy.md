@@ -536,3 +536,7 @@ the download no longer matched the pin and CI on main failed. New sha256:
 TLC and everystate agree on exit code, violated property and state counts.
 Not run with this build: MC_exhaustive, matrix.sh and the full suite. The
 sections above and coverage/*.json were recorded with the earlier build.
+
+The build changed again the same day (2026-12-24 20:11 UTC, rev cc8aa01). The
+tested jar is now kept at checks/vendor/tla2tools-2026.12.24.191811.jar, with
+the sha256 above, and checks/fetch-tools.sh copies it instead of downloading.
