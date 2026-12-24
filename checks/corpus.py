@@ -364,13 +364,13 @@ def normalize(prediction):
             **{k: prediction[k] for k in KINDS}}
 
 
-def differences(model, actual):
+def differences(model, actual, fields=("dirty", "artifacts", *KINDS)):
     if model["status"] != actual["status"]:
         return [f"status: model {model['status']}, Maven {actual['status']} {actual.get('message', '')}"]
     if model["status"] != "ok":
         return []
     return [f"{f}: model {model[f]}, Maven {actual[f]}"
-            for f in ("dirty", "artifacts", *KINDS) if model[f] != actual[f]]
+            for f in fields if model[f] != actual[f]]
 
 
 def expectation(fixture, version, mode):
@@ -436,9 +436,11 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         work = args.keep.resolve() if args.keep else Path(scratch)
         predictions = predict(worlds, "tlc", work)
-        if predict(worlds, "everystate", work) != predictions:
+        # everystate is slower than TLC on this kind of evaluation.
+        shared = worlds[:100] if args.generated else worlds
+        if predict(shared, "everystate", work) != predictions[:len(shared)]:
             problems.append("TLC and everystate predict different results")
-        print(f"{len(worlds)} worlds predicted by TLC and everystate")
+        print(f"{len(worlds)} worlds predicted by TLC, {len(shared)} of them also by everystate")
         certified = [p["certificate"] for p in predictions]
         print(f"Reference: {certified.count('certified')} certified, {certified.count('refuted')} refuted,"
               f" {certified.count('not covered')} not covered")
@@ -462,9 +464,10 @@ def main():
                     allowed = [normalize(prediction[version, mode, t]) for t in TIMINGS]
                     found = differences(allowed[0], seen)
                     if any(a != allowed[0] for a in allowed):
-                        # Maven gives one of several results, depending on timing.
+                        # Maven gives one of several results, depending on timing. The
+                        # collected graph can mix them, so only the results count.
                         timing.append(label)
-                        if any(not differences(a, seen) for a in allowed):
+                        if any(not differences(a, seen, ("artifacts", *KINDS)) for a in allowed):
                             found = []
                     if "expected" in fixture and seen["status"] == "ok":
                         wanted = expectation(fixture, version, mode)

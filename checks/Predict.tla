@@ -22,7 +22,7 @@ Reference == [resolver |-> 2, collector |-> "df", skipper |-> "none", timing |->
 ASSUME JsonSerialize("certificates.json",
     [i \in DOMAIN Input.worlds |->
         LET r == Resolve(Reference, Input.worlds[i])
-        IN IF r.status # "ok" THEN "not covered"
+        IN IF r.status # "ok" \/ \E n \in DOMAIN r.dirty : r.dirty[n].loop THEN "not covered"
            ELSE Certified(Input.worlds[i], {r.artifacts[n].labels : n \in DOMAIN r.artifacts})])
 
 Init == done = TRUE

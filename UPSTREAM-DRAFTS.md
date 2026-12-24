@@ -57,3 +57,38 @@ Fixture: `cycle-hides-wider-scope`.
 b belongs on the compile classpath and is missing there. If f:1 is declared
 before b:1, it is present. This may only need a note or a backport of the
 `ConflictIdSorter` change.
+
+## 4. The result can depend on thread timing when a version range is involved
+
+Affects Maven 3.10.3 with Resolver 2.0.27 and default settings. 1.9.27 shows
+it with `aether.dependencyCollector.bf.skipper=false`. Fixtures:
+`range-answer-race` and `range-leaks-into-plain-version`.
+
+    app -> p:2, app -> a:1 -> p:1 -> x:[2,3]     p:1 loses to p:2
+    app -> x:1
+    app -> b:1 -> q:1 -> x:2
+
+x:1 is a direct dependency and should win. 200 copies of this project in one
+build gave x:1 in 172 cases and x:2 in 28. With one more step, b -> q -> r ->
+x:2, all 200 copies gave x:2.
+
+`ParallelDescriptorResolver.cacheVersionRangeDescriptor` stores the result
+for [2,3] also under x:2 and x:3, on a worker thread. If the plain x:2 is
+looked up after that, `createDependencyNode` gives it the version constraint
+[2,3]. This hard constraint then rules out x:1 for the whole conflict group.
+Two overlapping ranges can also race with each other. One such project
+failed with a version conflict in 74 of 120 copies and resolved in 46.
+
+A possible fix is to store the extra results with a constraint of their own
+version, or to keep them apart from plain requests.
+
+## 5. StackOverflowError after conflict resolution
+
+Affects Maven 3.10.3 with Resolver 2.0.27 and bf in all skipper modes. Fixture:
+`cycle-survives-resolution`. It needs a range, a relocation and a cycle.
+
+If a conflict id is processed while none of its nodes is reachable, its winner
+is null. `ClassicConflictResolver.State.loser` is false for a null winner, so
+nodes that become reachable later all stay, including one that closes a
+cycle. `JavaDependencyContextRefiner.transformGraph` then recurses without
+end, and the error terminates the whole build.
