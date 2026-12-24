@@ -139,6 +139,13 @@ EFFECTIVE_FAULTS = [
      "parent-missing-after-duplicate"),
     ("missing parent of a BOM stops the project", "ELSE m.errors \\cup got.errors \\cup (IF bad = {} THEN",
      'ELSE m.errors \\cup got.errors \\cup (IF bad = {} \\/ "parent" \\in got.errors THEN', "import-parent-missing"),
+    ("other modules ignored", "found(n) == LET e ==", "found(n) == LET e == {} \\cap", "reactor-sibling-invalid"),
+    ("other modules ignored after a missing parent", 'IN IF repeats(n) THEN e ELSE e \\ {"duplicate"}',
+     'IN IF repeats(n) THEN e ELSE e \\ {"duplicate", "parent"}', "reactor-sibling-parent-missing"),
+    ("parent validated for every child", "(Ancestors(w, pom(n)) \\ read(n))", "Ancestors(w, pom(n))", "reactor-parent-read-once"),
+    ("parent validated for no child", "(Ancestors(w, pom(n)) \\ read(n))", "{}", "reactor-parent-read-once"),
+    ("import finds a module without parent", "\\/ ~Stopped(Assemble(session, w, w.modules[id], \"project\"))", "\\/ TRUE",
+     "reactor-bom-with-missing-parent"),
     ("repository wins over the reactor", "IF id \\in DOMAIN w.modules THEN w.modules[id] ELSE w.poms[id]",
      "IF id \\in DOMAIN w.poms THEN w.poms[id] ELSE w.modules[id]", "import-of-reactor-module"),
 ]
@@ -185,12 +192,16 @@ def check_resolver_faults():
             print(f"Refuted {label} ({refuted} fixtures)")
 
 
-def invalid_pom(message, world=0):
+def invalid_pom(message, world=0, module="app"):
     """The end of a Maven log for a world with one model error."""
     return "\n".join(("[ERROR] [ERROR] Some problems were encountered while processing the POMs:",
                       f"[ERROR] {message} @ ", "[ERROR] The build could not read 1 project -> [Help 1]", "[ERROR] ",
-                      f"[ERROR]   The project w{world}:app:1 (/w{world}/pom.xml) has 1 error", f"[ERROR]     {message} @ ",
+                      f"[ERROR]   The project w{world}:{module}:1 (/w{world}/pom.xml) has 1 error", f"[ERROR]     {message} @ ",
                       "[ERROR] ", "[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch."))
+
+
+NO_VERSION = "'dependencies.dependency.version' for w0:x:jar is missing."
+NO_BOM = "Non-resolvable import POM: w0:m:pom:1 (absent)"
 
 
 def missing_file(artifact="d", version="1"):
@@ -229,6 +240,10 @@ HARNESS_FAULTS = [
     ("an error about an artifact of another world", "import-missing",
      invalid_pom("Non-resolvable import POM: w0:m:pom:1 (absent)"),
      invalid_pom("Non-resolvable import POM: w7:m:pom:1 (absent)")),
+    ("another cause in a module", "reactor-sibling-invalid", invalid_pom(NO_VERSION, module="s"), invalid_pom(NO_BOM, module="s")),
+    ("the cause in another module", "reactor-sibling-invalid", invalid_pom(NO_VERSION, module="s"), invalid_pom(NO_VERSION, module="t")),
+    ("a lost cause of a module", "reactor-app-and-sibling-invalid",
+     invalid_pom(NO_VERSION) + "\n" + invalid_pom(NO_BOM, module="s"), invalid_pom(NO_VERSION)),
     ("another missing artifact", "system-file-missing", missing_file(), missing_file("zzz")),
     ("another effective model of a failed world", "system-file-missing", missing_file(), missing_file(version="2")),
     ("a declaration of another world", "duplicate-in-external-parent", duplicated(), duplicated(effective="w7")),

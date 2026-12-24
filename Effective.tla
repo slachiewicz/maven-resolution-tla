@@ -16,9 +16,9 @@
 (*               props]. property is a sequence with at most one           *)
 (*               [name, value], which may start with "!"                   *)
 (* The world holds app (the project), poms (the repository), modules (POMs *)
-(* of the same reactor), user (properties from -D), and on and off         *)
-(* (profile ids from -P). A session has resolver 1 for Maven 3.9.16 and 2  *)
-(* for Maven 3.10.3.                                                       *)
+(* of the same reactor), order (their ids as the aggregator lists them),   *)
+(* user (properties from -D), and on and off (profile ids from -P).        *)
+(* A session has resolver 1 for Maven 3.9.16 and 2 for Maven 3.10.3.       *)
 (*                                                                         *)
 (* kind says for whom a model is built, because it changes what -D and -P  *)
 (* can do:                                                                 *)
@@ -189,6 +189,15 @@ Interpolate(session, w, m, kind) ==
 \* that were read before stay.
 LOCAL Stopped(m) == "parent" \in m.errors
 
+\* The POM behind an import. DefaultProjectBuilder.populateReactorModelPool has
+\* only the modules that passed the first phase. For the others the published
+\* POM is used, which the harness writes without content if poms has none.
+LOCAL Pooled(session, w, id) ==
+    IF id \notin DOMAIN w.modules \/ ~Stopped(Assemble(session, w, w.modules[id], "project")) THEN Lookup(w, id)
+    ELSE IF id \in DOMAIN w.poms THEN w.poms[id]
+    ELSE [w.modules[id] EXCEPT !.parent = <<>>, !.props = <<>>, !.deps = <<>>, !.managed = <<>>, !.moved = <<>>,
+                               !.profiles = <<>>]
+
 LOCAL IsImport(d) == d.type = "pom" /\ d.scope = "import"
 
 \* Managed dependencies after imports, and errors. The POM's own entries win
@@ -204,7 +213,7 @@ Collect(session, w, boms, kind, chain) ==
     IF boms = <<>> THEN [managed |-> <<>>, errors |-> {}, lists |-> 0]
     ELSE LET id     == Id(Head(boms))
              inner  == IF kind = "descriptor" THEN "descriptor" ELSE "import"
-             bom    == Interpolate(session, w, Assemble(session, w, Lookup(w, id), inner), inner)
+             bom    == Interpolate(session, w, Assemble(session, w, Pooled(session, w, id), inner), inner)
              one    == IF id \in chain THEN [managed |-> <<>>, errors |-> {"import-cycle"}]
                        ELSE IF ~Known(w, id) THEN [managed |-> <<>>, errors |-> {"import"}]
                        ELSE IF Stopped(bom) THEN [managed |-> <<>>, errors |-> bom.errors]
@@ -243,4 +252,28 @@ Effective(session, w, pom, kind) ==
     IN [deps |-> full, managed |-> got.managed, moved |-> m.moved, ver |-> m.ver,
         errors |-> IF Stopped(m) THEN m.errors
                    ELSE m.errors \cup got.errors \cup (IF bad = {} THEN {} ELSE {"invalid"})]
+
+-----------------------------------------------------------------------------
+(* The other modules: DefaultProjectBuilder.build                          *)
+
+\* The reactor modules that are read as parents of a POM.
+RECURSIVE Ancestors(_, _)
+Ancestors(w, pom) ==
+    IF pom.parent = <<>> \/ ~Known(w, Id(pom.parent[1])) THEN {}
+    ELSE LET id == Id(pom.parent[1])
+         IN ({id} \cap DOMAIN w.modules) \cup Ancestors(w, Lookup(w, id))
+
+\* The errors of the modules as pairs of cause and module. Both phases go on
+\* with the next module after an error, and one error fails the build. The
+\* models are read in the order of w.order, after the project. readParent keeps
+\* the raw model of a parent in the cache, so only its first reader gets the
+\* problems of validateRawModel. The module's own POM is always read again.
+ModuleErrors(session, w) ==
+    LET pom(n)  == w.modules[w.order[n]]
+        read(n) == Ancestors(w, w.app) \cup UNION {Ancestors(w, pom(i)) : i \in 1..(n - 1)}
+        repeats(n) == \E id \in {w.order[n]} \cup (Ancestors(w, pom(n)) \ read(n)) :
+                          Rejected(session, w, w.modules[id], "project")
+        found(n) == LET e == Effective(session, w, pom(n), "project").errors
+                    IN IF repeats(n) THEN e ELSE e \ {"duplicate"}
+    IN UNION {{<<cause, w.order[n]>> : cause \in found(n)} : n \in DOMAIN w.order}
 =============================================================================

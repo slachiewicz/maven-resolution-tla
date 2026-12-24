@@ -103,7 +103,7 @@ def world(fixture):
     app = raw_pom({**fixture.get("app", {}), "deps": fixture["direct"], "managed": fixture.get("managed", [])},
                   GROUP, "app", "1")
     active = fixture.get("activate", [])
-    result = {"app": app, "poms": poms, "modules": modules, "files": fixture.get("files", []),
+    result = {"app": app, "poms": poms, "modules": modules, "order": list(modules), "files": fixture.get("files", []),
               "user": fixture.get("user", {}), "on": [i for i in active if i[0] != "!"],
               "off": [i[1:] for i in active if i[0] == "!"]}
     every = [d for p in [app, *poms.values(), *modules.values()] for part in [p, *p["profiles"]]
@@ -376,31 +376,40 @@ WORLD = re.compile(r"(?<![\w-])w(\d+)(?=[:./])")
 
 
 def model_errors(log, world):
-    """The causes for the app of one world, from the summary that ends a build
-    with invalid POMs. Maven reads the model of every module, so one invalid
-    POM fails all worlds of a reactor. A cause counts only if the project, its
-    file and every artifact in the message belong to this world. The model
-    does not predict errors of other modules of the world."""
-    causes, blamed, own = set(), set(), False
+    """The causes for the app of one world and those for its other modules,
+    from the summary that ends a build with invalid POMs. Maven reads the model
+    of every module, so one invalid POM fails all worlds of a reactor. A cause
+    counts only if the project, its file and every artifact in the message
+    belong to this world. The second list has pairs of cause and module."""
+    causes, siblings, blamed, own = set(), set(), set(), ""
     for line in log.splitlines():
         line = re.sub(r"^\[\w+\] ", "", line)
         if re.match(r"  The project \S+ \(.*\) has \d+ errors?$", line):
             worlds = {int(n) for n in WORLD.findall(line)}
-            own = worlds == {world} and re.match(rf"  The project w{world}:app:", line)
+            own = line.split()[2] if worlds == {world} else ""
             if not own:
                 blamed.add(line.split()[2])
         elif not line.startswith("    "):
-            own = False
+            own = ""
         elif own:
             message = line.strip()
             foreign = {int(n) for n in WORLD.findall(message)} - {world}
-            causes.add(f"foreign ({message})" if foreign else
-                       next((name for name, known in CAUSES if known.match(message)), f"unknown ({message})"))
-    return causes or {"none of its own, but " + " ".join(sorted(blamed))}
+            cause = (f"foreign ({message})" if foreign else
+                     next((name for name, known in CAUSES if known.match(message)), f"unknown ({message})"))
+            if own.startswith(f"w{world}:app:"):
+                causes.add(cause)
+            else:
+                siblings.add((cause, own_name(own, world)))
+    if not causes and not siblings:
+        causes = {"none of its own, but " + " ".join(sorted(blamed))}
+    return causes, siblings
 
 
-def model_error(causes):
-    return "model-error/" + ",".join(sorted(causes))
+def model_error(causes, siblings):
+    """The status names the causes of the app, or else those of the modules.
+    siblings are compared on their own too, so none is ignored."""
+    names = sorted(causes) or sorted(f"{cause} in {module}" for cause, module in siblings)
+    return {"status": "model-error/" + ",".join(names), "siblings": sorted(map(list, siblings))}
 
 
 def own_name(text, world):
@@ -493,7 +502,7 @@ def read(log, count, members):
     if len(members) == 1 and "java.lang.StackOverflowError" in log:
         result[members[0]] = {**result[members[0]], "status": "endless"}
     elif "Some problems were encountered while processing the POMs" in log or "ProjectBuildingException" in log:
-        result.update({n: {"status": model_error(model_errors(log, n))}
+        result.update({n: model_error(*model_errors(log, n))
                        for n in members if result[n]["status"] == "not observed"})
     return result
 
@@ -550,10 +559,10 @@ def observe(base, home, mode, worlds, alone=(), declared=None):
 # -- comparison -----------------------------------------------------------------
 
 def status(prediction):
-    """A failure includes its causes, like model-error/duplicate,parent or
-    missing/g:x:jar:1 unresolved/g:y:jar:2."""
+    """A failure includes its causes, like model-error/duplicate,parent,
+    model-error/invalid in g:s:1 or missing/g:x:jar:1 unresolved/g:y:jar:2."""
     if prediction["status"] == "model-error":
-        return model_error(prediction["errors"])
+        return model_error(prediction["errors"], prediction["siblings"])["status"]
     return " ".join(sorted("/".join(cause) for cause in prediction["causes"])) or prediction["status"]
 
 
@@ -562,7 +571,7 @@ def normalize(prediction):
     dirty = [[">".join(row["path"]), row["scope"], row["loop"]] for row in prediction["dirty"]]
     entry = lambda d: [d["g"], d["a"], d["type"] or "jar", d["cls"], d["ver"], d["scope"], Path(d["path"]).name,
                        ",".join(sorted(f"{x['g']}:{x['a']}" for x in d["excl"]))]
-    return {"status": status(prediction), "dirty": dirty,
+    return {"status": status(prediction), "siblings": sorted(prediction["siblings"]), "dirty": dirty,
             "effective": [entry(d) for d in prediction["effective"]],
             "management": [entry(d) for d in prediction["management"]],
             "artifacts": [[a[k] for k in ("g", "a", "ver", "ext", "cls", "scope", "trail")]
@@ -574,8 +583,8 @@ def differences(model, actual, fields=("effective", "management", "dirty", "arti
     if model["status"] != actual["status"]:
         return [f"status: model {model['status']}, Maven {actual['status']}"]
     if model["status"].startswith("model-error"):
-        return []
-    if model["status"] != "ok":
+        fields = ("siblings",)
+    elif model["status"] != "ok":
         fields = [f for f in fields if f in ("effective", "management")]
     return [f"{f}: model {model[f]}, Maven {actual[f]}"
             for f in fields if model[f] != actual[f]]

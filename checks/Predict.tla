@@ -31,10 +31,11 @@ ModelError == [status |-> "model-error", causes |-> {}, dirty |-> <<>>, artifact
 
 Whole(session, w) ==
     LET project == Effective(session, w, w.app, "project")
-        result  == IF project.errors # {} THEN ModelError ELSE Resolve(session, Flat(session, w, project))
+        siblings == ModuleErrors(session, w)
+        result  == IF project.errors # {} \/ siblings # {} THEN ModelError ELSE Resolve(session, Flat(session, w, project))
     IN [status |-> result.status, causes |-> result.causes, dirty |-> result.dirty, artifacts |-> result.artifacts,
         compile |-> result.compile, runtime |-> result.runtime, test |-> result.test,
-        errors |-> project.errors, effective |-> project.deps, management |-> project.managed]
+        errors |-> project.errors, siblings |-> siblings, effective |-> project.deps, management |-> project.managed]
 
 ASSUME JsonSerialize("predictions.json",
     [i \in DOMAIN Input.worlds |->
@@ -51,7 +52,7 @@ ASSUME JsonSerialize("certificates.json",
             project == Effective(Reference, w, w.app, "project")
             flat    == Flat(Reference, w, project)
             r       == Resolve(Reference, flat)
-        IN IF project.errors # {} THEN "not covered"
+        IN IF project.errors # {} \/ ModuleErrors(Reference, w) # {} THEN "not covered"
            ELSE IF r.status # "ok" \/ \E n \in DOMAIN r.dirty : r.dirty[n].loop THEN "not covered"
            ELSE Certified(flat, {r.artifacts[n].labels : n \in DOMAIN r.artifacts})])
 
