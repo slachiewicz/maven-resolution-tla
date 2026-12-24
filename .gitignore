@@ -4,3 +4,5 @@ states/
 *.bin
 *.log
 __pycache__/
+
+tools/
