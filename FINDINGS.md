@@ -2,6 +2,14 @@
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the comparison rules and how to interpret failures.
 
+## Progress
+
+Priority 3 in progress on 2026-12-24. Verified: Versions.tla against both
+Resolver jars (8,816 checks, 0 mismatches), 63 fixtures on 7 modes (441
+comparisons, 0 mismatches). Open: generated world rich-3-74 crashes Maven
+3.10.3 with a StackOverflowError that the model does not predict. Not yet
+written: mutations, findings and drafts for priority 3.
+
 ## Priority 2: scopes, system files and cycles, 2026-12-24
 
 Sources: maven-resolver-impl and maven-resolver-util 1.9.27 and 2.0.27,
