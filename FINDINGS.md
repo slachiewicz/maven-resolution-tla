@@ -69,6 +69,10 @@ Same versions and models as priority 5. No rule and no expectation changed. How 
 The mismatches in this table all come from the two wrong expectations of priority 5, corrected afterwards (b53b206). matrix.sh and
 MC_exhaustive passed as well.
 
+Since then a wrong expectation counts only for the session `expectation`, not for Maven and the harness as in this table. The
+fast suite was run and recorded again after that: 9,050 agreed, 16 timing-dependent, 0 mismatched. coverage/full.json is still
+the run in the table.
+
 ## Priority 5: management and the standalone harness, 2026-12-24
 
 Maven 3.9.16 with Resolver 1.9.27 and Maven 3.10.3 with Resolver 2.0.27. Maven 4 is excluded: neither its Resolver
