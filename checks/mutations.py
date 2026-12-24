@@ -263,6 +263,16 @@ def check_harness_faults():
             raise RuntimeError(f"Harness and {label}: control {found[0]}, fault {found[1]}")
         print(f"Harness reports {label} in {name}")
     check_timing_faults(predictions["range-answer-race"])
+    for label, worlds, only in (("an unknown name", [{"name": "a"}], "a,no-such-world"), ("an empty selection", [], None)):
+        try:
+            corpus.select(worlds, only)
+        except SystemExit:
+            print(f"Harness reports {label}")
+        else:
+            raise RuntimeError(f"Harness and {label}: accepted")
+    if corpus.shortfall(2, 2) or not corpus.shortfall(1, 2):
+        raise RuntimeError("Harness and a missing comparison: accepted")
+    print("Harness reports a missing comparison")
 
 
 if __name__ == "__main__":

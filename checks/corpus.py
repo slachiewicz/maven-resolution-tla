@@ -628,11 +628,23 @@ def load(only=None):
     names = [f["name"] for f in fixtures]
     if len(set(names)) != len(names):
         raise SystemExit("Fixture names are not unique")
-    if only:
-        fixtures = [f for f in fixtures if f["name"] in only.split(",")]
-        if not fixtures:
-            raise SystemExit("Unknown fixture")
-    return fixtures
+    return select(fixtures, only)
+
+
+def select(fixtures, only):
+    """The worlds with these names. Every name must exist."""
+    names = {f["name"] for f in fixtures}
+    wanted = set(only.split(",")) if only else names
+    if wanted - names:
+        raise SystemExit(f"Unknown world: {', '.join(sorted(wanted - names))}")
+    if not wanted:
+        raise SystemExit("No world selected")
+    return [f for f in fixtures if f["name"] in wanted]
+
+
+def shortfall(compared, requested):
+    """A run that compared less than requested must not pass."""
+    return [] if compared == requested else [f"compared {compared} of {requested} requested results"]
 
 
 def main():
@@ -648,12 +660,11 @@ def main():
     if args.generated:
         fixtures = [dict(w, name=f"{args.kind}-{args.seed}-{n}") for n, w in
                     enumerate(generate.worlds(args.generated, args.seed, args.kind))]
-        if args.only:
-            fixtures = [f for f in fixtures if f["name"] in args.only.split(",")]
+        fixtures = select(fixtures, args.only)
     else:
         fixtures = load(args.only)
     worlds = [world(f) for f in fixtures]
-    problems, timeouts, timing, compared = [], [], [], 0
+    problems, timeouts, timing, compared, requested = [], [], [], 0, 0
     with tempfile.TemporaryDirectory() as scratch:
         work = args.keep.resolve() if args.keep else Path(scratch)
         predictions = predict(worlds, "tlc", work)
@@ -679,6 +690,7 @@ def main():
             alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
             base, declared = workspace(worlds, home, work, alone), {}
             for mode in list(modes)[:None if args.modes == "all" else 1]:
+                requested += len(worlds)
                 actual = observe(base, home, mode, worlds, alone, declared)
                 bad = 0
                 for fixture, prediction, seen in zip(fixtures, predictions, actual):
@@ -698,6 +710,7 @@ def main():
                     bad += bool(found)
                     problems += [f"{label}: {f}" for f in found]
                 print(f"Maven {version} {mode}: {len(worlds)} worlds, {bad} differ")
+    problems += shortfall(compared + len(timeouts), requested)
     print(f"Compared {compared}, timing-dependent {len(timing)}, timeouts {len(timeouts)},"
           f" mismatches {len(problems)}")
     # Maven gave one of the results that the model allows for these.
