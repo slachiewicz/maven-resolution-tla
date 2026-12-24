@@ -214,11 +214,32 @@ HARNESS_FAULTS = [
 ]
 
 
+def check_timing_faults(prediction):
+    """The world has several allowed results. Everything that does not depend
+    on timing must still be compared."""
+    allowed = [corpus.normalize(prediction["3.10.3", "bf/versioned", t]) for t in corpus.TIMINGS]
+    if all(a == allowed[0] for a in allowed):
+        raise RuntimeError("range-answer-race does not depend on timing")
+    wrong = lambda rows: [[*r[:4], r[4] + "-WRONG", *r[5:]] for r in rows]
+    seen = allowed[-1]
+    unknown = [["x:0", "compile", False]]
+    for label, observation, expected in (
+            ("control", seen, (False, False)),
+            ("another effective model", {**seen, "effective": wrong(seen["effective"])}, (True, False)),
+            ("another management", {**seen, "management": [*seen["management"], ["g", "x"]]}, (True, False)),
+            ("another collected graph", {**seen, "dirty": unknown}, (False, True))):
+        found, mixed = corpus.judge(allowed, observation)
+        if (bool(found), mixed) != expected:
+            raise RuntimeError(f"Harness and {label} in range-answer-race: {found}, {mixed}")
+        if label != "control":
+            print(f"Harness reports {label} in range-answer-race")
+
+
 def check_harness_faults():
     fixtures = {f["name"]: f for f in corpus.load()}
     version, mode = "3.9.16", "bf/true"
     with tempfile.TemporaryDirectory() as work:
-        names = sorted({name for _, name, *_ in HARNESS_FAULTS})
+        names = sorted({"range-answer-race"} | {name for _, name, *_ in HARNESS_FAULTS})
         predictions = dict(zip(names, corpus.predict([corpus.world(fixtures[n]) for n in names], "tlc", work)))
     for label, name, control, faulty in HARNESS_FAULTS:
         model = corpus.normalize(predictions[name][version, mode, "late"])
@@ -226,6 +247,7 @@ def check_harness_faults():
         if found[0] or not found[1]:
             raise RuntimeError(f"Harness and {label}: control {found[0]}, fault {found[1]}")
         print(f"Harness reports {label} in {name}")
+    check_timing_faults(predictions["range-answer-race"])
 
 
 if __name__ == "__main__":

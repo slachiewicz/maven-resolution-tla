@@ -580,6 +580,18 @@ def differences(model, actual, fields=("effective", "management", "dirty", "arti
             for f in fields if model[f] != actual[f]]
 
 
+def judge(allowed, seen):
+    """Compare a world with the results that the model allows. Returns the
+    differences, and separately whether only the collected graph is unknown.
+    With several results Maven gives one of them, depending on timing. The
+    effective model never depends on it. The graph comes from a second
+    collection and can mix the results, so it alone is no difference."""
+    strict = ("effective", "management", "artifacts", *KINDS)
+    if all(a == allowed[0] for a in allowed) or all(differences(a, seen, strict) for a in allowed):
+        return differences(allowed[0], seen), False
+    return [], seen["status"] == "ok" and all(a.get("dirty") != seen["dirty"] for a in allowed)
+
+
 def expectation(fixture, version, mode):
     """'expected', or the last override whose words all describe the session."""
     expected = fixture["expected"]
@@ -675,13 +687,9 @@ def main():
                         continue
                     compared += 1
                     allowed = [normalize(prediction[version, mode, t]) for t in TIMINGS]
-                    found = differences(allowed[0], seen)
+                    found, mixed = judge(allowed, seen)
                     if any(a != allowed[0] for a in allowed):
-                        # Maven gives one of several results, depending on timing. The
-                        # collected graph can mix them, so only the results count.
-                        timing.append(label)
-                        if any(not differences(a, seen, ("artifacts", *KINDS)) for a in allowed):
-                            found = []
+                        timing.append(label + (" with a graph of no single timing" if mixed else ""))
                     if "expected" in fixture and seen["status"] == "ok":
                         wanted = expectation(fixture, version, mode)
                         found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
