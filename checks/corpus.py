@@ -379,6 +379,12 @@ CAUSES = [
 WORLD = re.compile(r"(?<![\w-])w(\d+)(?=[:./])")
 
 
+def invalid(log):
+    """The numbers of the worlds with a project that Maven could not build."""
+    named = re.findall(r"^\[ERROR\]   The project (\S+) \(.*\) has \d+ errors?$", log, re.M)
+    return {int(n) for name in named for n in WORLD.findall(name)}
+
+
 def model_errors(log, world):
     """The causes for the app of one world and those for its other modules,
     from the summary that ends a build with invalid POMs. Maven reads the model
@@ -534,9 +540,23 @@ def maven(base, home, mode, item, target, goal="tree"):
     return p.stdout
 
 
-def observe(base, home, mode, worlds, alone=(), declared=None):
+def withdraw(base, numbers):
+    """Take worlds out of the shared reactor. They still run with -f."""
+    root = ET.parse(base / "pom.xml")
+    modules = root.find("modules")
+    for module in list(modules):
+        if module.text in {f"w{n}" for n in numbers}:
+            modules.remove(module)
+    root.write(base / "pom.xml")
+
+
+def observe(base, home, mode, worlds, alone, declared=None):
     """Run worlds with the same command line in one reactor. A world runs on
-    its own if it has a reactor itself, or if it would stop the others.
+    its own if it has a reactor itself, or if it would stop the others. alone
+    starts with those that the model expects to. If Maven rejects another one,
+    it is withdrawn, added to alone, and the batch runs again. So neither a
+    wrong prediction nor a POM that is invalid without its own command line
+    hides the results of the other worlds.
     Maven resolves a project before its first goal, so the effective models of
     a world that fails there come from another run without resolution. They do
     not depend on the mode, and declared keeps it between calls."""
@@ -548,11 +568,26 @@ def observe(base, home, mode, worlds, alone=(), declared=None):
         for n in members:
             key = n if n in alone else json.dumps([worlds[n]["user"], worlds[n]["on"], worlds[n]["off"]])
             batches.setdefault(key, []).append(n)
-        for batch in batches.values():
-            single = batch[0] in alone
+        queue = list(batches.values())
+        while queue:
+            batch = queue.pop(0)
+            split = [n for n in batch if n in alone]
+            if split and len(batch) > 1:
+                # Withdrawn by an earlier batch.
+                queue += [[n] for n in split] + [b for b in [[n for n in batch if n not in alone]] if b]
+                continue
+            single = bool(split)
             target = ["-f", f"w{batch[0]}/pom.xml"] if single else ["-pl", ",".join(f"w{n}" for n in batch)]
             try:
-                result = read(maven(base, home, mode, worlds[batch[0]], target, goal), len(worlds), batch)
+                log = maven(base, home, mode, worlds[batch[0]], target, goal)
+                stopped = set() if single else invalid(log) - alone
+                if stopped:
+                    print(f"Not predicted as invalid, run alone from now on: {' '.join(f'w{n}' for n in sorted(stopped))}")
+                    withdraw(base, stopped)
+                    alone.update(stopped)
+                    queue.append(batch)
+                    continue
+                result = read(log, len(worlds), batch)
             except subprocess.TimeoutExpired:
                 result = {n: {"status": "timeout"} for n in batch}
             for n in batch:

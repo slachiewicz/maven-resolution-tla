@@ -319,6 +319,32 @@ def check_timing_faults(prediction):
             print(f"Harness reports {label} in range-answer-race")
 
 
+def check_isolation():
+    """An invalid POM that nobody predicted must not hide the other worlds of
+    its reactor, whether it is part of the run or not. Maven is replaced by a
+    function that rejects a reactor with w1."""
+    def maven(base, home, mode, item, target, goal="tree"):
+        if target[0] == "-f":
+            return invalid_pom(NO_VERSION.replace("w0", "w1"), 1)
+        if "<module>w1</module>" in (base / "pom.xml").read_text():
+            return invalid_pom(NO_VERSION.replace("w0", "w1"), 1)
+        return "\n".join(f"[INFO] {tag} {name}:app" for name in target[1].split(",") for tag in ("BEGIN", "END"))
+
+    original, corpus.maven = corpus.maven, maven
+    try:
+        for users in (({}, {}, {}), ({}, {"v": "1"}, {}), ({}, {"v": "1"}, {"v": "1"})):
+            with tempfile.TemporaryDirectory() as work:
+                Path(work, "pom.xml").write_text(
+                    "<project><modules>" + "".join(f"<module>w{n}</module>" for n in range(3)) + "</modules></project>")
+                worlds = [{"user": user, "on": [], "off": []} for user in users]
+                seen = [o["status"] for o in corpus.observe(Path(work), None, "bf/true", worlds, set())]
+            if seen != ["ok", "model-error/invalid", "ok"]:
+                raise RuntimeError(f"Harness and an unexpected invalid POM: {seen}")
+    finally:
+        corpus.maven = original
+    print("Harness isolates an unexpected invalid POM")
+
+
 def check_harness_faults():
     fixtures = {f["name"]: f for f in corpus.load()}
     version, mode = "3.9.16", "bf/true"
@@ -332,6 +358,7 @@ def check_harness_faults():
             raise RuntimeError(f"Harness and {label}: control {found[0]}, fault {found[1]}")
         print(f"Harness reports {label} in {name}")
     check_timing_faults(predictions["range-answer-race"])
+    check_isolation()
     for label, worlds, only in (("an unknown name", [{"name": "a"}], "a,no-such-world"), ("an empty selection", [], None)):
         try:
             corpus.select(worlds, only)
