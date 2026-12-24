@@ -20,9 +20,22 @@
           <required>true</required>
           <editable>false</editable>
         </parameter>
+        <parameter>
+          <name>session</name>
+          <type>org.eclipse.aether.RepositorySystemSession</type>
+          <required>true</required>
+          <editable>false</editable>
+        </parameter>
       </parameters>
+      <requirements>
+        <requirement>
+          <role>org.eclipse.aether.RepositorySystem</role>
+          <field-name>repoSystem</field-name>
+        </requirement>
+      </requirements>
       <configuration>
         <project implementation="org.apache.maven.project.MavenProject">${project}</project>
+        <session implementation="org.eclipse.aether.RepositorySystemSession">${repositorySystemSession}</session>
       </configuration>
     </mojo>
   </mojos>
