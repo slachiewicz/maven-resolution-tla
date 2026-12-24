@@ -1,10 +1,29 @@
 # Drafts for upstream reports
 
-Nothing here has been reported. The behavior was reproduced on released
-versions only. Before reporting, search the issue tracker, reproduce on the
-current maven-resolver branch and add a failing unit test there.
+Nothing here has been reported. On 2026-12-24 every fixture was run against
+maven-resolver `master` at 4814d72b (2.0.28-SNAPSHOT) and `maven-resolver-1.9.x`
+at fbb9f64d. Commands and results are in [evidence/F2.md](evidence/F2.md).
+
+"Reproduced" means that the behavior was seen on `master`, not that a maintainer
+agrees it is a bug. "Unconfirmed" marks a draft that does not reproduce on
+`master`, or whose expected result is open. No draft has a failing unit test in
+maven-resolver yet. Add one, and repeat the search for duplicates, before reporting.
+
+| Draft | On `master` | Label | Already reported |
+|---|---|---|---|
+| 1. System dependency replaces an artifact | reproduces | Reproduced | no report found |
+| 2. `df` adds an undeclared artifact | reproduces | Reproduced | no report found |
+| 3. Wider scope lost with a cycle | does not | Unconfirmed, 1.9.x only | #2325, probably the same cause |
+| 4. Result depends on timing with a range | reproduces | Reproduced | no report found |
+| 5. StackOverflowError | reproduces | Reproduced | open: maybe #839 |
+| 6. Management ignored after a relocation | reproduces | Unconfirmed, intent open | no report found |
+| 7. Child list of another manager reused | reproduces | Reproduced | no report found |
+| 8. Managed exclusions leak | does not | Unconfirmed, 1.9.x only | no report found |
 
 ## 1. A system dependency below a losing node replaces a repository artifact
+
+Reproduced on `master` with the default skipper, and with `false`. No sign that it is intended: `df` and `versionless`
+give the expected result.
 
 Affects Maven 3.10.3 with Resolver 2.0.27 and default settings. Resolver
 1.9.27 has the same code, but its default skipper hides it. With
@@ -31,6 +50,8 @@ A possible fix is to include the local path in the key.
 
 ## 2. The df collector adds an artifact that no selected POM declares
 
+Reproduced on `master` with `df`. No sign that it is intended: `bf` gives the expected result.
+
 Affects both versions with `aether.dependencyCollector.impl=df`, which is not
 the default. Fixture: `cycle-child-list-shared`.
 
@@ -47,6 +68,11 @@ valid if no cycle node in the list points above c:1.
 
 ## 3. 1.9.27 loses a wider scope when a cycle is present
 
+Unconfirmed: it does not reproduce on `master`, in any mode. It still does on `maven-resolver-1.9.x`. It is probably the
+sorting problem of https://github.com/apache/maven-resolver/issues/2325, fixed by
+https://github.com/apache/maven-resolver/pull/2352, which is not on 1.9.x. The fix was not tried on 1.9.x. If so, this is a
+case for the backport, not a new issue.
+
 Affects Maven 3.9.16 with Resolver 1.9.27 and default settings. Resolver
 2.0.27 orders strongly connected components and does not show it.
 Fixture: `cycle-hides-wider-scope`.
@@ -59,6 +85,10 @@ before b:1, it is present. This may only need a note or a backport of the
 `ConflictIdSorter` change.
 
 ## 4. The result can depend on thread timing when a version range is involved
+
+Reproduced on `master` with the default skipper. x:2 won in 46 and in 50 of 200 copies, and in all 200 with the extra step.
+`versionless` and `df` gave x:1 in all 200. A result that changes between equal projects cannot be intended. The case of two
+overlapping ranges at the end was not run again.
 
 Affects Maven 3.10.3 with Resolver 2.0.27 and default settings. 1.9.27 shows
 it with `aether.dependencyCollector.bf.skipper=false`. Fixtures:
@@ -85,6 +115,9 @@ version, or to keep them apart from plain requests.
 
 ## 5. StackOverflowError after conflict resolution
 
+Reproduced on `master` with bf in all skipper modes. `df` resolves the project. A crash is not intended. Whether it is the
+problem of https://github.com/apache/maven-resolver/issues/839 (closed) is open, see [evidence/U1.md](evidence/U1.md).
+
 Affects Maven 3.10.3 with Resolver 2.0.27 and bf in all skipper modes. Fixture:
 `cycle-survives-resolution`. It needs a range, a relocation and a cycle.
 
@@ -96,7 +129,9 @@ end, and the error terminates the whole build.
 
 ## 6. bf ignores managed versions below a node that moved to another version
 
-Unconfirmed. Affects 1.9.27 and 2.0.27 with the default collector and every skipper mode, in Maven 3.9.16 and 3.10.3.
+Unconfirmed: the difference reproduces on `master`, but which collector is right is open.
+
+Affects 1.9.27 and 2.0.27 with the default collector and every skipper mode, in Maven 3.9.16 and 3.10.3.
 Fixtures: `version-relocation-hides-management`, controls `relocation-to-other-artifact-keeps-management` and
 `version-relocation-below`.
 
@@ -114,7 +149,10 @@ It is open whether bf or df is intended. That the two collectors differ is certa
 
 ## 7. A child list collected under another manager is reused
 
-Unconfirmed. Affects 2.0.27 with the transitive manager and bf, skipper `versioned` (the default) or `false`. In Maven
+Reproduced on `master` with the transitive manager and bf, skipper `versioned` and `false`. `versionless` and `df` give x:2. The
+lookup came with commit 5f48e3ca as an optimization, first released in 2.0.22, so a changed result is not its purpose.
+
+Affects 2.0.27 with the transitive manager and bf, skipper `versioned` (the default) or `false`. In Maven
 3.10.3 it needs `-Dmaven.resolver.dependencyManagerTransitivity=true`. Fixture: `shared-list-with-other-manager`, control
 `single-list-with-other-manager`.
 
@@ -134,7 +172,10 @@ Whether Maven 4 is affected was not examined.
 
 ## 8. Managed exclusions leak to siblings in the transitive manager of 1.9.27
 
-Unconfirmed, and not reachable in Maven 3.9.16, which always uses the classic manager. Seen with the standalone harness.
+Unconfirmed: it does not reproduce on `master`, with either manager. It still does on `maven-resolver-1.9.x` with the transitive
+manager.
+
+Not reachable in Maven 3.9.16, which always uses the classic manager. Seen with the standalone harness.
 Fixture: `managed-exclusion-after-sibling`, controls `managed-exclusion-before-sibling` and
 `managed-exclusion-without-root-entry`.
 
