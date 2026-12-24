@@ -154,11 +154,15 @@ def predict_part(worlds, engine, work, changed):
         raise RuntimeError(f"{engine} failed\n{p.stdout[-6000:]}")
     predictions = []
     certificates = json.loads((folder / "certificates.json").read_text())
-    for row, certificate in zip(json.loads((folder / "predictions.json").read_text()), certificates):
+    descriptors = json.loads((folder / "descriptors.json").read_text())
+    for row, read, certificate in zip(json.loads((folder / "predictions.json").read_text()), descriptors, certificates):
         results = dict(zip(SESSIONS, row))
         for version, mode, timing in SESSIONS:
             if not results[version, mode, timing]:
                 results[version, mode, timing] = results[version, mode, "late"]
+            else:
+                # A world without POMs has no table, but an empty list.
+                results[version, mode, timing]["descriptors"] = dict(read[VERSIONS[version][1] - 1])
         results["certificate"] = certificate
         predictions.append(results)
     return predictions
@@ -451,19 +455,19 @@ def failures(lines, world):
 
 def parse(log, count):
     """Return one observation per world, keyed like the model's output."""
-    seen, current, failed = {}, None, None
+    seen, current, failed, row = {}, None, None, None
     for line in log.splitlines():
         line = re.sub(r"^\[\w+\] ", "", line)
         tag, _, rest = line.partition(" ")
         failure = re.match(r"Failed to execute goal on project app: .*?w(\d+):app:jar:1", line)
-        if tag in ("MODEL", "BEGIN"):
+        if tag in ("MODEL", "BEGIN", "DESCRIPTORS"):
             group, name = rest.split(":")
             world = int(re.match(r"w(\d+)", group)[1])
             current = {"status": "incomplete", "dirty": [], "artifacts": [], "effective": [], "management": [],
-                       **{k: [] for k in KINDS}}
+                       "descriptors": {}, **{k: [] for k in KINDS}}
             if name == "app":
                 current = seen.setdefault(world, current)
-        elif tag == "MODEL_END":
+        elif tag in ("MODEL_END", "DESCRIPTORS_END"):
             current = None
         elif tag == "END":
             current["status"] = "ok"
@@ -474,7 +478,7 @@ def parse(log, count):
         elif failed is not None:
             # The causes follow on their own lines, up to the help reference.
             if "[Help" in line:
-                seen.setdefault(failed, {"effective": [], "management": []})["status"] = failures(lines, failed)
+                seen.setdefault(failed, {"effective": [], "management": [], "descriptors": {}})["status"] = failures(lines, failed)
                 failed = None
             lines.append(line)
         elif current is None:
@@ -485,6 +489,13 @@ def parse(log, count):
         elif tag in ("EFFECTIVE", "MANAGEMENT"):
             group, *fields = rest.split("|")
             current[tag.lower()].append([own_name(group, world), *fields])
+        elif tag == "DESCRIPTOR":
+            name, result, *target = rest.split(" ")
+            row = {"status": result, "target": own_name(target[0], world) if target else "", "declared": [], "managed": []}
+            current["descriptors"][own_name(name, world)] = row
+        elif tag in ("DECLARED", "MANAGED"):
+            group, *fields = rest.split("|")
+            row[tag.lower()].append([own_name(group, world), *fields])
         elif tag == "DIRTY":
             path, scope, loop = rest.split()
             current["dirty"].append([path, scope, loop == "true"])
@@ -526,8 +537,8 @@ def maven(base, home, mode, item, target, goal="tree"):
 def observe(base, home, mode, worlds, alone=(), declared=None):
     """Run worlds with the same command line in one reactor. A world runs on
     its own if it has a reactor itself, or if it would stop the others.
-    Maven resolves a project before its first goal, so the effective model of
-    a world that fails there comes from another run without resolution. It does
+    Maven resolves a project before its first goal, so the effective models of
+    a world that fails there come from another run without resolution. They do
     not depend on the mode, and declared keeps it between calls."""
     seen = [{"status": "not observed"}] * len(worlds)
     declared = {} if declared is None else declared
@@ -552,7 +563,7 @@ def observe(base, home, mode, worlds, alone=(), declared=None):
     failed = [n for n, o in enumerate(seen) if o["status"] not in ("ok", "timeout") and not o["status"].startswith("model-error")]
     declared.update(run([n for n in failed if n not in declared], "model"))
     for n in failed:
-        seen[n] = {**seen[n], **{k: declared[n].get(k, "not observed") for k in ("effective", "management")}}
+        seen[n] = {**seen[n], **{k: declared[n].get(k, "not observed") for k in ("effective", "management", "descriptors")}}
     return seen
 
 
@@ -570,24 +581,32 @@ def normalize(prediction):
     """Bring a model record into the shape of an observation."""
     dirty = [[">".join(row["path"]), row["scope"], row["loop"]] for row in prediction["dirty"]]
     entry = lambda d: [d["g"], d["a"], d["type"] or "jar", d["cls"], d["ver"], d["scope"], Path(d["path"]).name,
-                       ",".join(sorted(f"{x['g']}:{x['a']}" for x in d["excl"]))]
+                       ",".join(sorted(f"{x['g']}:{x['a']}" for x in d["excl"])), str(d["optional"]).lower()]
     return {"status": status(prediction), "siblings": sorted(prediction["siblings"]), "dirty": dirty,
             "effective": [entry(d) for d in prediction["effective"]],
             "management": [entry(d) for d in prediction["management"]],
+            "descriptors": {name: {"status": d["status"], "target": d["target"], "declared": [entry(x) for x in d["deps"]],
+                                   "managed": [entry(x) for x in d["managed"]]}
+                            for name, d in prediction["descriptors"].items()},
             "artifacts": [[a[k] for k in ("g", "a", "ver", "ext", "cls", "scope", "trail")]
                           for a in prediction["artifacts"]],
             **{k: prediction[k] for k in KINDS}}
 
 
-def differences(model, actual, fields=("effective", "management", "dirty", "artifacts", *KINDS)):
+def differences(model, actual, fields=("effective", "management", "descriptors", "dirty", "artifacts", *KINDS)):
     if model["status"] != actual["status"]:
         return [f"status: model {model['status']}, Maven {actual['status']}"]
     if model["status"].startswith("model-error"):
         fields = ("siblings",)
     elif model["status"] != "ok":
-        fields = [f for f in fields if f in ("effective", "management")]
-    return [f"{f}: model {model[f]}, Maven {actual[f]}"
-            for f in fields if model[f] != actual[f]]
+        fields = [f for f in fields if f in ("effective", "management", "descriptors")]
+    found = [f"{f}: model {model[f]}, Maven {actual[f]}"
+             for f in fields if f != "descriptors" and model[f] != actual[f]]
+    if "descriptors" in fields:
+        read = actual["descriptors"] if isinstance(actual["descriptors"], dict) else {}
+        found += [f"descriptor {name}: model {model['descriptors'].get(name)}, Maven {read.get(name)}"
+                  for name in sorted({*model["descriptors"], *read}) if model["descriptors"].get(name) != read.get(name)]
+    return found
 
 
 def judge(allowed, seen):
@@ -596,7 +615,7 @@ def judge(allowed, seen):
     With several results Maven gives one of them, depending on timing. The
     effective model never depends on it. The graph comes from a second
     collection and can mix the results, so it alone is no difference."""
-    strict = ("effective", "management", "artifacts", *KINDS)
+    strict = ("effective", "management", "descriptors", "artifacts", *KINDS)
     if all(a == allowed[0] for a in allowed) or all(differences(a, seen, strict) for a in allowed):
         return differences(allowed[0], seen), False
     return [], seen["status"] == "ok" and all(a.get("dirty") != seen["dirty"] for a in allowed)

@@ -1,7 +1,7 @@
 ------------------------------ MODULE Predict ------------------------------
 EXTENDS Naturals, Sequences, Json, Resolver, Certificate, Effective
 
-\* Reads worlds.json, writes predictions.json. One evaluation per world and
+\* Reads worlds.json, writes predictions.json, descriptors.json and certificates.json. One evaluation per world and
 \* session. No state space is explored. Timing matters only for the answers to
 \* version ranges in bf, so the "early" and "last" results of other worlds are left out as <<>>.
 VARIABLE done
@@ -19,7 +19,8 @@ Descriptor(session, w, id) ==
         e == IF reactor THEN Effective(session, w, w.modules[id], "project")
              ELSE Effective(session, w, w.poms[id], "descriptor")
     IN [deps |-> IF e.errors = {} THEN e.deps ELSE <<>>, managed |-> IF e.errors = {} THEN e.managed ELSE <<>>,
-        moved |-> IF e.errors = {} THEN e.moved ELSE <<>>, broken |-> e.errors \cap {"parent", "import"} # {}]
+        moved |-> IF e.errors = {} THEN e.moved ELSE <<>>, valid |-> e.errors = {},
+        broken |-> e.errors \cap {"parent", "import"} # {}]
 
 Flat(session, w, project) ==
     [direct |-> project.deps, managed |-> project.managed, files |-> w.files, available |-> w.available,
@@ -42,6 +43,27 @@ ASSUME JsonSerialize("predictions.json",
         [n \in DOMAIN Input.sessions |->
             IF Same(Input.sessions[n], Input.worlds[i]) THEN <<>>
             ELSE Whole(Input.sessions[n], Input.worlds[i])]])
+
+\* The effective model of every POM as the descriptor reader sees it, for each
+\* Resolver generation. The collector has no influence on it. Of a relocated
+\* POM only the target counts, with the coordinates of the POM where the
+\* relocation leaves them out. It is read before the target can fail.
+Read(session, w, id) ==
+    LET d   == Descriptor(session, w, id)
+        pom == IF id \in DOMAIN w.modules THEN w.modules[id] ELSE w.poms[id]
+        to  == d.moved[1]
+        status == IF d.broken THEN "broken" ELSE IF ~d.valid THEN "invalid" ELSE IF d.moved # <<>> THEN "moved" ELSE "ok"
+    IN [status |-> status, deps |-> IF status = "ok" THEN d.deps ELSE <<>>, managed |-> IF status = "ok" THEN d.managed ELSE <<>>,
+        target |-> IF status # "moved" THEN ""
+                   ELSE (IF to.g = "" THEN pom.g ELSE to.g) \o ":" \o (IF to.a = "" THEN pom.a ELSE to.a)
+                        \o ":" \o (IF to.ver = "" THEN pom.ver ELSE to.ver)]
+
+ASSUME JsonSerialize("descriptors.json",
+    [i \in DOMAIN Input.worlds |->
+        [resolver \in 1..2 |->
+            LET w == Input.worlds[i]
+            IN [id \in DOMAIN w.poms \cup DOMAIN w.modules |->
+                    Read([resolver |-> resolver, collector |-> "df", skipper |-> "none", timing |-> "late"], w, id)]]])
 
 \* The certificate describes the intended result, so it is applied to df of
 \* 2.0.27, which has none of the cache effects of bf.

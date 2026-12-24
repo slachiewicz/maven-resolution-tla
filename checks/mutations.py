@@ -204,27 +204,40 @@ NO_VERSION = "'dependencies.dependency.version' for w0:x:jar is missing."
 NO_BOM = "Non-resolvable import POM: w0:m:pom:1 (absent)"
 
 
-def missing_file(artifact="d", version="1"):
+def descriptors(*poms):
+    """What the observer reports for POMs of world 0, each with the lines of
+    its effective model."""
+    return "\n".join("[INFO] " + line for line in ("DESCRIPTORS w0:app", *poms, "DESCRIPTORS_END w0"))
+
+
+def missing_file(artifact="d", version="1", known="a:1 ok"):
     """The log of system-file-missing as world 0, with a chosen artifact in
-    the failure and a chosen version of a in the effective model."""
-    return "\n".join(("[INFO] MODEL w0:app", f"[INFO] EFFECTIVE w0|a|jar||{version}|compile||",
-                      "[INFO] EFFECTIVE w0|d|jar||1|system|gone.jar|", "[INFO] MODEL_END w0",
+    the failure, a chosen version of a in the effective model and a chosen
+    result for the descriptor of a."""
+    return "\n".join(("[INFO] MODEL w0:app", f"[INFO] EFFECTIVE w0|a|jar||{version}|compile|||false",
+                      "[INFO] EFFECTIVE w0|d|jar||1|system|gone.jar||false", "[INFO] MODEL_END w0",
+                      descriptors(f"DESCRIPTOR w0:{known}", "DESCRIPTOR w0:d:1 ok",
+                                  "DECLARED w0|x|jar||1|compile|||false", "DESCRIPTOR w0:x:1 ok"),
                       "[ERROR] Failed to execute goal on project app: Could not resolve dependencies for project w0:app:jar:1",
                       f"[ERROR] dependency: w0:{artifact}:jar:1 (system)",
                       f"[ERROR] \tCould not find artifact w0:{artifact}:jar:1 at specified path /files/w0/gone.jar",
                       "[ERROR] -> [Help 1]"))
 
 
-def duplicated(effective="w0", artifact="w0", trail="w0"):
-    """The log of duplicate-in-external-parent as world 0. The arguments are
-    the groups printed for x."""
-    lines = ["MODEL w0:app", "EFFECTIVE w0|a|jar||1|compile||", f"EFFECTIVE {effective}|x|jar||2|compile||", "MODEL_END w0",
+def duplicated(effective="w0", artifact="w0", trail="w0", published="w0", version="2", optional="false", unread=()):
+    """The log of duplicate-in-external-parent as world 0. The first arguments
+    are the groups printed for x. published, version and optional describe x
+    in the descriptor of p, which the project does not depend on. The POMs in
+    unread are missing from the log."""
+    lines = ["MODEL w0:app", "EFFECTIVE w0|a|jar||1|compile|||false", f"EFFECTIVE {effective}|x|jar||2|compile|||false", "MODEL_END w0",
              "BEGIN w0:app"]
     lines += [f"CP {kind} {jar}" for kind in corpus.KINDS for jar in ("a-1.jar", "x-2.jar")]
     lines += ["DIRTY a:1 compile false", "DIRTY x:2 compile false",
               "ARTIFACT w0|a|1|jar||compile|w0:app:jar:1 w0:a:jar:1",
               f"ARTIFACT {artifact}|x|2|jar||compile|w0:app:jar:1 {trail}:x:jar:2", "END w0"]
-    return "\n".join("[INFO] " + line for line in lines)
+    poms = [f"DESCRIPTOR w0:{name} ok" for name in ("a:1", "x:1", "x:2") if name not in unread]
+    poms += ["DESCRIPTOR w0:p:1 ok", f"DECLARED {published}|x|jar||{version}|compile|||{optional}"]
+    return "\n".join("[INFO] " + line for line in lines) + "\n" + descriptors(*poms)
 
 
 # label, fixture, log of the control, log that must be reported
@@ -246,6 +259,12 @@ HARNESS_FAULTS = [
      invalid_pom(NO_VERSION) + "\n" + invalid_pom(NO_BOM, module="s"), invalid_pom(NO_VERSION)),
     ("another missing artifact", "system-file-missing", missing_file(), missing_file("zzz")),
     ("another effective model of a failed world", "system-file-missing", missing_file(), missing_file(version="2")),
+    ("another descriptor", "duplicate-in-external-parent", duplicated(), duplicated(version="1")),
+    ("an optional dependency of a descriptor", "duplicate-in-external-parent", duplicated(), duplicated(optional="true")),
+    ("a descriptor with a dependency of another world", "duplicate-in-external-parent", duplicated(), duplicated(published="w7")),
+    ("a descriptor that was not read", "duplicate-in-external-parent", duplicated(), duplicated(unread=["x:1"])),
+    ("a descriptor ignored as invalid", "system-file-missing", missing_file(), missing_file(known="a:1 invalid")),
+    ("a descriptor that is relocated", "system-file-missing", missing_file(), missing_file(known="a:1 moved w0:d:1")),
     ("a declaration of another world", "duplicate-in-external-parent", duplicated(), duplicated(effective="w7")),
     ("an artifact of another world", "duplicate-in-external-parent", duplicated(), duplicated(artifact="w7")),
     ("a path through another world", "duplicate-in-external-parent", duplicated(), duplicated(trail="w7")),
@@ -265,6 +284,7 @@ def check_timing_faults(prediction):
             ("control", seen, (False, False)),
             ("another effective model", {**seen, "effective": wrong(seen["effective"])}, (True, False)),
             ("another management", {**seen, "management": [*seen["management"], ["g", "x"]]}, (True, False)),
+            ("another descriptor", {**seen, "descriptors": {}}, (True, False)),
             ("another collected graph", {**seen, "dirty": unknown}, (False, True))):
         found, mixed = corpus.judge(allowed, observation)
         if (bool(found), mixed) != expected:
