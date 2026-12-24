@@ -19,7 +19,9 @@ Read [METHODOLOGY.md](METHODOLOGY.md) for what each check establishes, how to re
 | Direct system jars are leaves | `DeclsOf`, checked by `SameWinners` and `ScopeAgreement` |
 | Cycles terminate under fair collection | `Termination` in the fair configurations |
 
-Not modelled: version ranges, classifier and type, managed or transitive `system` scope, relocations, management declared below the root, full cyclic scope mediation, and parent POMs or BOM imports (treat them as already flattened into `direct` and `managed`).
+`MavenResolution.tla` does not model version ranges, classifier and type, managed or transitive `system` scope, relocations, management declared below the root, full cyclic scope mediation, and parent POMs or BOM imports (treat them as already flattened into `direct` and `managed`).
+
+`Resolver.tla` is a second model that follows the Resolver classes step by step: collection with the child list pool, the descriptor cache and the skippers, conflict id ordering, conflict resolution and classpath order. It adds managed and transitive `system` scope, missing system files and cyclic conflicts, and it predicts a result per Maven version and collector mode. `MC_pipeline` and `MC_pipeline_conflicts` check that both models agree where their domains overlap.
 
 ## Models
 
@@ -39,6 +41,23 @@ java -cp tla2tools.jar tlc2.TLC -workers auto -config MC_exhaustive.cfg MC_exhau
 ```
 
 To add a case, copy `MC_scenario.tla`, change `MC_Direct`, `MC_Deps` and `MC_Managed`, and record the expected result in `Expected`. Verify it against a real build.
+
+## Verify
+
+```sh
+sh checks/fetch-tools.sh       # once, or set TLA_JAR, EVERYSTATE, MAVEN_3_9 and MAVEN_3_10
+sh checks/verify.sh fast       # also run by CI
+sh checks/verify.sh full
+```
+
+The corpus in [corpus/](corpus) holds fixtures with hand-derived classpaths and the rule each one rests on. `checks/corpus.py` compares expectation, model and Maven. With `--generated COUNT --seed N` it compares the model with Maven on pseudo-random worlds.
+
+| Command | What it does |
+|---|---|
+| `python3 checks/corpus.py` | All fixtures on both distributions in every collector mode |
+| `python3 checks/corpus.py --only NAME --keep DIR` | One fixture, keeping POMs, repository and logs in DIR |
+| `python3 checks/compare.py` | Bounded configurations on TLC and everystate. TLC is the reference. |
+| `python3 checks/mutations.py` | Each rule broken on purpose, with the fixture that must notice |
 
 ## Independent mediation and Maven replay
 

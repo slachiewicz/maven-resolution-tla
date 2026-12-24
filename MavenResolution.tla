@@ -92,12 +92,13 @@ MkChild(parent, i, d) ==
     LET transitive == parent.path # <<>>
         managed    == transitive /\ d.ga \in DOMAIN g.managed
         ver        == IF managed THEN g.managed[d.ga].ver ELSE d.ver
+        \* A managed scope is final. It is not derived from the parent.
         scope      == IF managed /\ g.managed[d.ga].scope # NoScope
-                        THEN g.managed[d.ga].scope ELSE d.scope
+                        THEN g.managed[d.ga].scope ELSE Derive(parent.scope, d.scope)
     IN  [path   |-> Append(parent.path, i),
          ga     |-> d.ga,
          ver    |-> ver,
-         scope  |-> Derive(parent.scope, scope),
+         scope  |-> scope,
          dscope |-> d.scope,
          opt    |-> d.optional,
          excl   |-> parent.excl \cup d.excl]
@@ -153,9 +154,9 @@ ScopeAt(n, seen) ==
     ELSE LET ViaParent(o) ==
                 LET parent == CHOOSE p \in retained :
                                  p.path = SubSeq(o.path, 1, Depth(o) - 1)
-                    child == IF o.ga \in DOMAIN g.managed /\ g.managed[o.ga].scope # NoScope
-                             THEN g.managed[o.ga].scope ELSE o.dscope
-                IN Derive(ScopeAt(parent, seen \cup {n.ga}), child)
+                IN IF o.ga \in DOMAIN g.managed /\ g.managed[o.ga].scope # NoScope
+                   THEN g.managed[o.ga].scope
+                   ELSE Derive(ScopeAt(parent, seen \cup {n.ga}), o.dscope)
          IN Widest({ViaParent(o) : o \in {x \in Occurrences : x.ga = n.ga}})
 
 EffectiveScope(n) == ScopeAt(n, {})
