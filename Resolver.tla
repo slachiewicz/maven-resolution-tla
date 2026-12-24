@@ -22,7 +22,7 @@
 (* "" is unset. excl is a sequence of [g, a] patterns, "*" matches all.    *)
 (* A session is [resolver |-> 1 (1.9.27) or 2 (2.0.27),                    *)
 (*   collector |-> "bf" or "df", skipper |-> "ga", "gav" or "none",        *)
-(*   timing |-> "early" or "late", see Ask].                               *)
+(*   timing |-> "early", "late" or "last", see Ask].                       *)
 (***************************************************************************)
 LOCAL INSTANCE Naturals
 LOCAL INSTANCE Sequences
@@ -197,18 +197,25 @@ DfVersions(session, w, m, ctx, from, versions, st) ==
 \* a plain dependency on such a version gets it as a hard constraint.
 \* A worker thread stores these extra answers at some time between the request
 \* for the range and the processing of its node. "early" and "late" are the
-\* two ends. If they lead to different results, Maven is not deterministic.
+\* two ends. If two ranges answer for the same version, the first one to
+\* finish wins. "last" is early, but the last requested range wins. Different
+\* results for these three mean that Maven is not deterministic. They do not
+\* cover every order of three or more overlapping ranges.
 AskId(d, ver) == <<Key(d), ver>>
 Answer(w, d) == [path |-> d.path, type |-> d.type, range |-> IF IsRange(w, d.ver) THEN w.ranges[d.ver] ELSE <<>>]
 AddAnswers(w, asked, d, ids) ==
     [id \in DOMAIN asked \cup ids |-> IF id \in DOMAIN asked THEN asked[id] ELSE Answer(w, d)]
 Spread(session, w, asked, d) ==
-    LET c == Candidates(session, w, d)
-    IN IF Len(c) > 1 THEN AddAnswers(w, asked, d, {AskId(d, c[i]) : i \in DOMAIN c}) ELSE asked
+    LET c        == Candidates(session, w, d)
+        ids      == {AskId(d, c[i]) : i \in DOMAIN c}
+        \* Plain versions whose answer came from an earlier range.
+        borrowed == IF session.timing # "last" THEN {}
+                    ELSE {id \in ids \cap DOMAIN asked : asked[id].range # <<>>}
+    IN IF Len(c) > 1 THEN AddAnswers(w, [id \in DOMAIN asked \ borrowed |-> asked[id]], d, ids) ELSE asked
 Ask(session, w, asked, d) ==
     IF AskId(d, d.ver) \in DOMAIN asked THEN asked
     ELSE LET own == AddAnswers(w, asked, d, {AskId(d, d.ver)})
-         IN IF session.timing = "early" THEN Spread(session, w, own, d) ELSE own
+         IN IF session.timing = "late" THEN own ELSE Spread(session, w, own, d)
 
 RECURSIVE Enqueue(_, _, _, _, _)
 Enqueue(session, w, ds, ctx, st) ==
@@ -280,7 +287,8 @@ BfVersions(session, w, m, ctx, from, versions, st) ==
                 ELSE IF moves
                      THEN IF ~Selects(ctx, d) THEN st
                           ELSE LET c == Candidates(session, w, again.d)
-                                   s == [st EXCEPT !.asked = Spread(session, w, Ask(session, w, @, again.d), again.d)]
+                                   s == [st EXCEPT !.asked = LET a == Ask(session, w, @, again.d)
+                                                         IN IF session.timing = "late" THEN Spread(session, w, a, again.d) ELSE a]
                                IN IF c = <<>> THEN Failed(s, "no-version")
                                   ELSE BfVersions(session, w, again, ctx, found.from, c, s)
                 ELSE IF hit THEN [st EXCEPT !.nodes = Append(@, [node EXCEPT !.list = st.pool[key]])]
@@ -296,7 +304,7 @@ Bf(session, w, st) ==
     IF st.queue = <<>> THEN st
     ELSE LET q == Head(st.queue)
              c == Candidates(session, w, q.m.d)
-             s == [st EXCEPT !.queue = Tail(@), !.asked = Spread(session, w, @, q.m.d)]
+             s == [st EXCEPT !.queue = Tail(@), !.asked = IF session.timing = "late" THEN Spread(session, w, @, q.m.d) ELSE @]
          IN Bf(session, w, IF c = <<>> THEN Failed(s, "no-version")
                            ELSE BfVersions(session, w, q.m, q.ctx, {}, c, s))
 

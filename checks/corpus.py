@@ -39,9 +39,10 @@ VERSIONS = {
     "3.10.3": (Path(os.environ.get("MAVEN_3_10", ROOT / "tools/apache-maven-3.10.3")).resolve(), 2,
                {"bf/versioned": "gav", "bf/versionless": "ga", "bf/false": "none", "df/false": "none"}),
 }
+TIMINGS = ("late", "early", "last")
 SESSIONS = {(version, mode, timing): {"resolver": resolver, "collector": mode[:2], "skipper": skipper, "timing": timing}
             for version, (_, resolver, modes) in VERSIONS.items() for mode, skipper in modes.items()
-            for timing in ("late", "early")}
+            for timing in TIMINGS}
 GROUP = "g"
 # File names for the types that the fixtures use: extension and classifier.
 TYPES = {"ejb": ("jar", ""), "ejb-client": ("jar", "client"), "test-jar": ("jar", "tests"),
@@ -449,7 +450,7 @@ def main():
             base = workspace(worlds, home, work)
             for mode in list(modes)[:None if args.modes == "all" else 1]:
                 alone = [n for n, p in enumerate(predictions)
-                         if "endless" in (p[version, mode, "late"]["status"], p[version, mode, "early"]["status"])]
+                         if any(p[version, mode, t]["status"] == "endless" for t in TIMINGS)]
                 actual = observe(base, home, mode, len(worlds), alone)
                 bad = 0
                 for fixture, prediction, seen in zip(fixtures, predictions, actual):
@@ -458,12 +459,13 @@ def main():
                         timeouts.append(label)
                         continue
                     compared += 1
-                    late, early = (normalize(prediction[version, mode, t]) for t in ("late", "early"))
-                    found = differences(late, seen)
-                    if late != early:
-                        # Maven gives one of two results, depending on timing.
+                    allowed = [normalize(prediction[version, mode, t]) for t in TIMINGS]
+                    found = differences(allowed[0], seen)
+                    if any(a != allowed[0] for a in allowed):
+                        # Maven gives one of several results, depending on timing.
                         timing.append(label)
-                        found = found and differences(early, seen) and found
+                        if any(not differences(a, seen) for a in allowed):
+                            found = []
                     if "expected" in fixture and seen["status"] == "ok":
                         wanted = expectation(fixture, version, mode)
                         found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
@@ -473,7 +475,7 @@ def main():
                 print(f"Maven {version} {mode}: {len(worlds)} worlds, {bad} differ")
     print(f"Compared {compared}, timing-dependent {len(timing)}, timeouts {len(timeouts)},"
           f" mismatches {len(problems)}")
-    # Maven gave one of the two results that the model allows for these.
+    # Maven gave one of the results that the model allows for these.
     for line in timing:
         print("TIMING", line)
     for line in timeouts:

@@ -3,12 +3,12 @@ EXTENDS Naturals, Sequences, Json, Resolver, Certificate
 
 \* Reads worlds.json, writes predictions.json. One evaluation per world and
 \* session. No state space is explored. Timing matters only for the answers to
-\* version ranges in bf, so other "early" results are left out as <<>>.
+\* version ranges in bf, so the "early" and "last" results of other worlds are left out as <<>>.
 VARIABLE done
 Input == JsonDeserialize("worlds.json")
 
 Same(session, world) ==
-    session.timing = "early" /\ (session.collector = "df" \/ DOMAIN world.ranges = {})
+    session.timing # "late" /\ (session.collector = "df" \/ DOMAIN world.ranges = {})
 
 ASSUME JsonSerialize("predictions.json",
     [i \in DOMAIN Input.worlds |->
