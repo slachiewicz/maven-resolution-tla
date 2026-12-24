@@ -23,6 +23,8 @@ SUITE = [
     ("MC_reference", "MC_reference", 0),
     ("MC_conflicts", "MC_conflicts", 0),
     ("MC_scopes", "MC_scopes", 0),
+    ("MC_pipeline", "MC_pipeline", 0),
+    ("MC_pipeline_conflicts", "MC_pipeline_conflicts", 0),
 ]
 COUNTS = re.compile(r"(\d+) states generated, (\d+) distinct states found, (\d+) states left on queue")
 
