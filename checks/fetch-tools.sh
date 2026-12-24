@@ -49,6 +49,6 @@ tar xzf everystate-0.4.14.tgz -C ../everystate --strip-components=1
 # does, this fails. Then run checks/compare.py with the new build and update
 # the checksum and evidence. A copy with the pinned checksum can be put into
 # tools/dl by hand.
-fetch tla2tools.jar sha256sum 146093074e502bcb04763af8c32bb70d29f7ce7bc1a0f1107b139725385dcf89 \
+fetch tla2tools.jar sha256sum 704bd66f31a55be2ae09fa9cda863360711b1bbbb8b24a843911d2e467205cd0 \
     https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
 cp tla2tools.jar ../tla2tools.jar
