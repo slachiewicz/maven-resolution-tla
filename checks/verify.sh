@@ -1,5 +1,9 @@
 #!/bin/sh
-# Usage: sh checks/verify.sh fast|full
+# Usage: sh checks/verify.sh models|fast|full
+# models checks the models, the version order and the checks themselves. fast
+# adds the fast suite of checks/shards.py, and full the full one, the original
+# matrix and MC_exhaustive. The suites come last, because a mismatch there does
+# not say anything about the other steps. CI runs the same suites in shards.
 # Tools come from checks/fetch-tools.sh or from TLA_JAR, EVERYSTATE,
 # MAVEN_3_9 and MAVEN_3_10.
 set -eu
@@ -9,30 +13,28 @@ export EVERYSTATE="${EVERYSTATE:-$PWD/tools/everystate/native/linux-x64/everysta
 export MAVEN_3_9="${MAVEN_3_9:-$PWD/tools/apache-maven-3.9.16}"
 export MAVEN_3_10="${MAVEN_3_10:-$PWD/tools/apache-maven-3.10.3}"
 unset REPLAY_CASE
+models() {
+    python3 checks/compare.py
+    python3 checks/mutations.py
+    python3 checks/test_shards.py
+    python3 checks/versions.py
+}
+# The reports decide, not the exit code of the run. A run that crashes leaves
+# none.
+suite() {
+    reports=$(mktemp -d)
+    python3 checks/shards.py run "$1" "$reports" || echo "The $1 suite reported a problem, see below"
+    python3 checks/shards.py reconcile "$1" "$reports"
+}
 case "${1:-}" in
-    fast)
-        python3 checks/compare.py
-        python3 checks/mutations.py
-        python3 checks/corpus.py --modes default
-        python3 checks/versions.py
-        python3 checks/corpus.py --modes default --generated 300 --seed 1
-        python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind rich
-        python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind layered
-        python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind raw
-        python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind managed
-        ;;
+    models) models ;;
+    fast) models; suite fast ;;
     full)
-        python3 checks/compare.py
+        models
         sh checks/matrix.sh "$MAVEN_3_9" "$MAVEN_3_10"
-        python3 checks/corpus.py
-        python3 checks/versions.py
-        python3 checks/corpus.py --generated 1500 --seed 2
-        python3 checks/corpus.py --generated 500 --seed 3 --kind rich
-        python3 checks/corpus.py --generated 500 --seed 1 --kind layered
-        python3 checks/corpus.py --generated 500 --seed 1 --kind raw
-        python3 checks/corpus.py --generated 500 --seed 1 --kind managed
         java -XX:+UseParallelGC -Xmx4g -cp "$TLA_JAR" tlc2.TLC -workers auto \
             -config MC_exhaustive.cfg MC_exhaustive.tla
+        suite full
         ;;
-    *) echo "Usage: sh checks/verify.sh fast|full" >&2; exit 2 ;;
+    *) echo "Usage: sh checks/verify.sh models|fast|full" >&2; exit 2 ;;
 esac

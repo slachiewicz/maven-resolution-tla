@@ -3,22 +3,107 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: The suite of checks/shards.py
+        type: choice
+        options: [fast, full]
+        default: full
 permissions:
   contents: read
+env:
+  SUITE: ${{ inputs.suite || 'fast' }}
 jobs:
-  fast:
+  # Downloads once, so that the other jobs do not ask Maven Central again.
+  # checks/fetch-tools.sh verifies the pinned checksums of cached files too.
+  tools:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/cache@v4
+        with:
+          path: tools/dl
+          key: tools-${{ hashFiles('checks/fetch-tools.sh') }}
+      - run: sh checks/fetch-tools.sh
+  models:
+    needs: tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - &java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - uses: actions/setup-python@v5
+      - &python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sh checks/fetch-tools.sh
-      - run: sh checks/verify.sh fast
+      - &cache
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/dl
+          key: tools-${{ hashFiles('checks/fetch-tools.sh') }}
+      - &fetch
+        run: sh checks/fetch-tools.sh
+      - run: sh checks/verify.sh models
+  # The number of entries is the number of shards. checks/shards.py assigns
+  # each world to one of them by its ID.
+  shard:
+    needs: tools
+    strategy:
+      fail-fast: false
+      matrix:
+        index: ${{ fromJSON(inputs.suite == 'full' && '[0,1,2,3,4,5,6,7]' || '[0,1,2,3]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.suite == 'full' && 180 || 30 }}
+    steps:
+      - *checkout
+      - *java
+      - *python
+      - *cache
+      - *fetch
+      - run: python3 checks/shards.py run "$SUITE" reports --shard ${{ matrix.index }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.index }}
+          path: reports
+          if-no-files-found: error
+          overwrite: true
+  # Also after a failed shard, to tell a mismatch from a lost shard or world.
+  reconcile:
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *python
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reports-*
+          path: reports
+          merge-multiple: true
+      - run: python3 checks/shards.py reconcile "$SUITE" reports
+  exhaustive:
+    if: inputs.suite == 'full'
+    needs: tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - *checkout
+      - *java
+      - *python
+      - *cache
+      - *fetch
+      - run: sh checks/matrix.sh tools/apache-maven-3.9.16 tools/apache-maven-3.10.3
+      - run: java -XX:+UseParallelGC -Xmx4g -cp tools/tla2tools.jar tlc2.TLC -workers auto -config MC_exhaustive.cfg MC_exhaustive.tla

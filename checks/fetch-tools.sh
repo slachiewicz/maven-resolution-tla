@@ -1,35 +1,54 @@
 #!/bin/sh
-# Download the pinned tools into tools/ and verify the published checksums.
+# Download the pinned tools into tools/dl, verify them and unpack them into
+# tools/. A download that is already there is verified again and kept, so
+# tools/dl can be cached. The checksums are pinned here and not fetched.
 # Usage: sh checks/fetch-tools.sh
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$root/tools/dl"
 cd "$root/tools/dl"
-central=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven
-get() { curl -sSfL --retry 5 --retry-delay 15 -o "$1" "$2"; }
 
-for version in 3.9.16 3.10.3; do
-    archive=apache-maven-$version-bin.tar.gz
-    test -d "../apache-maven-$version" && continue
-    get "$archive" "$central/$version/$archive"
-    get "$archive.sha512" "$central/$version/$archive.sha512"
-    echo "$(cut -d' ' -f1 "$archive.sha512")  $archive" | sha512sum -c -
-    tar xzf "$archive" -C ..
-done
+# fetch FILE ALGORITHM CHECKSUM URL...: try each URL until one gives the file.
+# curl waits and retries on HTTP 429 and 5xx.
+fetch() {
+    file=$1 sum=$2 expected=$3
+    shift 3
+    test -f "$file" && echo "$expected  $file" | "$sum" -c - && return
+    for url in "$@"; do
+        curl -sSfL --retry 5 --retry-delay 15 -o "$file.part" "$url" || continue
+        if echo "$expected  $file.part" | "$sum" -c -; then
+            mv "$file.part" "$file"
+            return
+        fi
+        echo "$url is not the pinned $file" >&2
+        rm "$file.part"
+    done
+    echo "Could not get the pinned $file" >&2
+    exit 1
+}
 
-# npm pack does not run package scripts. The integrity value is the one that
-# the registry publishes for this version.
-everystate=0.4.14
-integrity=07sRsvgqiZ4KF5SpLXKbVFQG8BtcVTozHFx+lrtWSlVcgeKFBwHvaCiAEKNI2zkCDWHgoaVosLytC+WtxQ5nkQ==
-if ! test -d ../everystate; then
-    npm pack --ignore-scripts "everystate@$everystate" >/dev/null
-    test "$(openssl dgst -sha512 -binary "everystate-$everystate.tgz" | openssl base64 -A)" = "$integrity"
-    mkdir ../everystate
-    tar xzf "everystate-$everystate.tgz" -C ../everystate --strip-components=1
-fi
+maven() {
+    archive=apache-maven-$1-bin.tar.gz
+    fetch "$archive" sha512sum "$2" \
+        "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/$1/$archive" \
+        "https://archive.apache.org/dist/maven/maven-3/$1/binaries/$archive"
+    test -d "../apache-maven-$1" || tar xzf "$archive" -C ..
+}
+maven 3.9.16 831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6
+maven 3.10.3 7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff
 
-# v1.8.0 is a rolling pre-release without a published checksum file. Record
-# what was downloaded so that a result can be tied to a build.
-test -f ../tla2tools.jar || get ../tla2tools.jar \
+# The checksum is the hexadecimal form of the integrity value that the npm
+# registry publishes for this version.
+fetch everystate-0.4.14.tgz sha512sum \
+    d3bb11b2f82a899e0a1794a92d729b545406f01b5c553a331c5c7e96bb564a555c81e2850701ef68288010a348db39020d61e0a1a568b0bcad0be5adc50e6791 \
+    https://registry.npmjs.org/everystate/-/everystate-0.4.14.tgz
+mkdir -p ../everystate
+tar xzf everystate-0.4.14.tgz -C ../everystate --strip-components=1
+
+# v1.8.0 is a rolling pre-release: the file behind this URL changes. When it
+# does, this fails. Then run checks/compare.py with the new build and update
+# the checksum and evidence. A copy with the pinned checksum can be put into
+# tools/dl by hand.
+fetch tla2tools.jar sha256sum 146093074e502bcb04763af8c32bb70d29f7ce7bc1a0f1107b139725385dcf89 \
     https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
-sha256sum ../tla2tools.jar
+cp tla2tools.jar ../tla2tools.jar
