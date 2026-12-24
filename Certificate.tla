@@ -10,7 +10,8 @@
 (*   for each identity, the candidates are the paths whose parent is a     *)
 (*   winner, and all their ranges hold for the winner;                     *)
 (*   the winner is the shallowest candidate that satisfies them, then the  *)
-(*   highest version of one range, then the first declaration;             *)
+(*   highest version among children of one parent, then the first          *)
+(*   declaration;                                                          *)
 (*   an identity with candidates has a winner.                             *)
 (* In a world without cycles this has one solution. Worlds with a cycle,   *)
 (* a relocation or a local path are not covered. No operator of            *)
@@ -76,17 +77,17 @@ Simple(w) ==
 
 Parent(p) == SubSeq(p, 1, Len(p) - 1)
 
-\* q comes before p: shallower, or the higher version of the same range, or
-\* first in declaration order.
+\* q comes before p: shallower, or the higher version below the same parent
+\* (NearestVersionSelector.isNearer), or first in declaration order.
 Before(w, q, p) ==
     LET a == q.path b == p.path n == Len(a)
         fork == CHOOSE k \in 1..n : a[k] # b[k] /\ \A j \in 1..(k - 1) : a[j] = b[j]
     IN \/ Len(a) < Len(b)
        \/ /\ Len(a) = Len(b)
           /\ a # b
-          /\ \/ a[fork][1] < b[fork][1]
-             \/ /\ a[fork][1] = b[fork][1]
-                /\ CompareVersions(2, w.items[a[fork][2]], w.items[b[fork][2]]) > 0
+          /\ LET higher == CompareVersions(2, w.items[a[fork][2]], w.items[b[fork][2]])
+             IN IF q.id = p.id /\ fork = n /\ higher # 0 THEN higher > 0
+                ELSE a[fork][1] < b[fork][1] \/ (a[fork][1] = b[fork][1] /\ higher > 0)
 
 \* won is a set of paths of [id, ver], outermost first.
 Certified(w, won) ==

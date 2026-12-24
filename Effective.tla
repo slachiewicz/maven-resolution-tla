@@ -64,26 +64,25 @@ MergeLists(target, src, dominant) == IF src = <<>> THEN target ELSE AddAll(Uniqu
 LOCAL StartsWith(s, p) == Len(s) >= Len(p) /\ SubSeq(s, 1, Len(p)) = p
 LOCAL Rest(s, n) == SubSeq(s, n + 1, Len(s))
 
-\* The build's -D values reach a descriptor as system properties, so that
-\* they activate profiles there. Maven 3.10.3 hides them from the profiles of
-\* an imported BOM. -P reaches neither.
-ByProperty(session, w, p, kind) ==
+\* MavenCli.populateProperties also copies -D values to the system properties,
+\* so they activate profiles of every kind of model. -P reaches the project
+\* and its parents only.
+ByProperty(w, p) ==
     /\ p.property # <<>>
     /\ LET name  == p.property[1].name
            value == p.property[1].value
            plain == IF StartsWith(name, "!") THEN Rest(name, 1) ELSE name
-           given == IF plain \in DOMAIN w.user /\ ~(kind = "import" /\ session.resolver = 2)
-                    THEN w.user[plain] ELSE ""
+           given == IF plain \in DOMAIN w.user THEN w.user[plain] ELSE ""
        IN IF value # ""
           THEN IF StartsWith(value, "!") THEN Rest(value, 1) # given ELSE value = given
           ELSE (given # "") # StartsWith(name, "!")
 
 \* Profiles that are active by default count only if no other profile of the
 \* same POM is active.
-ActiveProfiles(session, w, pom, kind) ==
+ActiveProfiles(w, pom, kind) ==
     LET on  == IF kind = "project" THEN Set(w.on) ELSE {}
         off == IF kind = "project" THEN Set(w.off) ELSE {}
-        chosen(p)  == p.id \notin off /\ (p.id \in on \/ ByProperty(session, w, p, kind))
+        chosen(p)  == p.id \notin off /\ (p.id \in on \/ ByProperty(w, p))
         picked     == SelectSeq(pom.profiles, chosen)
     IN IF picked # <<>> THEN picked ELSE SelectSeq(pom.profiles, LAMBDA p : p.default /\ p.id \notin off)
 
@@ -101,16 +100,28 @@ Inject(m, profiles) ==
 LOCAL Known(w, id) == id \in DOMAIN w.modules \/ id \in DOMAIN w.poms
 LOCAL Lookup(w, id) == IF id \in DOMAIN w.modules THEN w.modules[id] ELSE w.poms[id]
 
+\* validate20RawDependencies. The strict level is 3.0 in Maven 3.9.16 and 3.1
+\* in 3.10.3, where a duplicate declaration became an error. That holds for
+\* POMs of the build. readParentExternally lowers the level to 2.0 for parents
+\* from a repository, and other POMs are read at the minimal level.
+Repeated(list) == \E i, j \in DOMAIN list : i # j /\ ManagementKey(list[i]) = ManagementKey(list[j])
+Rejected(session, w, pom, kind) ==
+    /\ kind = "project" /\ session.resolver = 2
+    /\ pom = w.app \/ \E id \in DOMAIN w.modules : w.modules[id] = pom
+    /\ \/ Repeated(pom.deps) \/ Repeated(pom.managed)
+       \/ \E p \in Set(pom.profiles) : Repeated(p.deps) \/ Repeated(p.managed)
+
 RECURSIVE Assemble(_, _, _, _)
 Assemble(session, w, pom, kind) ==
-    LET own  == Inject([g |-> pom.g, a |-> pom.a, ver |-> pom.ver, parent |-> pom.parent, props |-> pom.props,
-                        deps |-> Unique(pom.deps), managed |-> pom.managed, moved |-> pom.moved, errors |-> {}],
-                       ActiveProfiles(session, w, pom, kind))
+    LET raw  == IF Rejected(session, w, pom, kind) THEN {"duplicate"} ELSE {}
+        own  == Inject([g |-> pom.g, a |-> pom.a, ver |-> pom.ver, parent |-> pom.parent, props |-> pom.props,
+                        deps |-> Unique(pom.deps), managed |-> pom.managed, moved |-> pom.moved, errors |-> raw],
+                       ActiveProfiles(w, pom, kind))
         up   == Assemble(session, w, Lookup(w, Id(pom.parent[1])), kind)
     IN IF pom.parent = <<>> THEN own
-       ELSE IF ~Known(w, Id(pom.parent[1])) THEN [own EXCEPT !.errors = {"parent"}]
+       ELSE IF ~Known(w, Id(pom.parent[1])) THEN [own EXCEPT !.errors = @ \cup {"parent"}]
        ELSE [own EXCEPT !.g = IF @ = "" THEN up.g ELSE @, !.ver = IF @ = "" THEN up.ver ELSE @,
-                        !.props = Over(up.props, @), !.errors = up.errors,
+                        !.props = Over(up.props, @), !.errors = @ \cup up.errors,
                         !.deps = MergeLists(@, up.deps, FALSE), !.managed = MergeLists(@, up.managed, FALSE)]
 
 -----------------------------------------------------------------------------

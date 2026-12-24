@@ -269,7 +269,8 @@ def install(repo, group, name, version, content, variants=()):
 
 
 def publish(repo, group, item, files):
-    """The repository of one world, with metadata for its version ranges."""
+    """The repository of one world, with metadata for its version ranges.
+    Returns the POMs that are used as parents."""
     raws = [item["app"], *item["poms"].values(), *item["modules"].values()]
     variants = set()
     for row in [d for p in raws for part in [p, *p["profiles"]] for d in part["deps"] + part["managed"]]:
@@ -280,10 +281,11 @@ def publish(repo, group, item, files):
         own, name, version = key.split(":")
         install(repo, group_id(group, own), name, version,
                 pom(group, value, files, "pom" if key in parents else ""), variants).close()
-    # The jars of reactor modules. Their POMs come from the reactor.
-    for key, value in item["modules"].items():
+    # A reactor module needs its jar in the repository, since nothing is built.
+    for key in item["modules"].keys() - item["poms"].keys():
         own, name, version = key.split(":")
-        install(repo, group_id(group, own), name, version, b"", variants).close()
+        install(repo, group_id(group, own), name, version,
+                pom(group, raw_pom([], own, name, version), files), variants).close()
     for key, known in item["available"].items():
         own, name = key.split(":")
         metadata = ET.Element("metadata")
@@ -294,6 +296,7 @@ def publish(repo, group, item, files):
             add(listed, "version", version)
         folder = repo / group_id(group, own).replace(".", "/") / name
         (folder / "maven-metadata-local.xml").write_bytes(ET.tostring(metadata))
+    return parents
 
 
 def workspace(worlds, home, work, alone=()):
@@ -318,15 +321,19 @@ def workspace(worlds, home, work, alone=()):
         files.mkdir(parents=True)
         for name in item["files"]:
             ZipFile(files / name, "w").close()
-        publish(repo, group, item, files)
+        parents = publish(repo, group, item, files)
         module = base / group
         module.mkdir()
-        content = pom(group, item["app"], files)
+        # A parent in the same reactor is found by its path.
+        relative = lambda raw: next((f"../{t['a']}" for t in raw["parent"]
+                                     if f"{t['g']}:{t['a']}:{t['ver']}" in item["modules"]), "")
+        content = pom(group, item["app"], files, parent_path=relative(item["app"]))
         if item["modules"]:
             reactor = ET.fromstring(pom(group, raw_pom([], GROUP, "reactor", "1"), files, "pom"))
             children = add(reactor, "modules")
             for name, text in [("app", content)] + [
-                    (raw["a"], pom(group, raw, files)) for raw in item["modules"].values()]:
+                    (raw["a"], pom(group, raw, files, "pom" if key in parents else "", relative(raw)))
+                    for key, raw in item["modules"].items()]:
                 add(children, "module", name)
                 (module / name).mkdir()
                 (module / name / "pom.xml").write_bytes(text)
