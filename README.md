@@ -23,6 +23,8 @@ Read [METHODOLOGY.md](METHODOLOGY.md) for what each check establishes, how to re
 
 `Resolver.tla` is a second model that follows the Resolver classes step by step: collection with the child list pool, the descriptor cache and the skippers, conflict id ordering, conflict resolution and classpath order. It adds managed and transitive `system` scope, missing system files, cyclic conflicts, extension and classifier, wildcard exclusions, version ranges (`Versions.tla`) and relocations, and it predicts a result per Maven version and collector mode. `MC_pipeline` and `MC_pipeline_conflicts` check that both models agree where their domains overlap. `Certificate.tla` checks winners against an independent definition.
 
+`Effective.tla` comes before both. It builds the effective model of a project and of each descriptor from raw POMs: parents, properties, profiles, BOMs, duplicates, reactor modules and model-building errors. `checks/Predict.tla` passes the result to `Resolver.tla`.
+
 ## Models
 
 | Files | What it checks |
@@ -50,14 +52,14 @@ sh checks/verify.sh fast       # also run by CI
 sh checks/verify.sh full
 ```
 
-The corpus in [corpus/](corpus) holds fixtures with hand-derived classpaths and the rule each one rests on. `checks/corpus.py` compares expectation, model and Maven. With `--generated COUNT --seed N` it compares the model with Maven on pseudo-random worlds.
+The corpus in [corpus/](corpus) holds 181 fixtures. 179 have a hand-derived classpath or error and the rule it rests on, two are regressions without one. `checks/corpus.py` compares expectation, model and Maven, including the effective models. With `--generated COUNT --seed N` it compares the model with Maven on pseudo-random worlds.
 
 | Command | What it does |
 |---|---|
 | `python3 checks/corpus.py` | All fixtures on both distributions in every collector mode |
 | `python3 checks/corpus.py --only NAME --keep DIR` | One fixture, keeping POMs, repository and logs in DIR |
 | `python3 checks/compare.py` | Bounded configurations on TLC and everystate. TLC is the reference. |
-| `python3 checks/corpus.py --generated 500 --seed 1 --kind rich` | Generated worlds: `plain`, `rich` (ranges, types, wildcards, relocations) or `layered` (acyclic) |
+| `python3 checks/corpus.py --generated 500 --seed 1 --kind rich` | Generated worlds: `plain`, `rich` (ranges, types, wildcards, relocations), `layered` (acyclic) or `raw` (parents, properties, profiles, BOMs) |
 | `python3 checks/versions.py` | Version order and ranges against the Resolver classes |
 | `python3 checks/mutations.py` | Each rule broken on purpose, with the fixture that must notice |
 
