@@ -77,7 +77,8 @@ for [2,3] also under x:2 and x:3, on a worker thread. If the plain x:2 is
 looked up after that, `createDependencyNode` gives it the version constraint
 [2,3]. This hard constraint then rules out x:1 for the whole conflict group.
 Two overlapping ranges can also race with each other. One such project
-failed with a version conflict in 74 of 120 copies and resolved in 46.
+failed with a version conflict in 74 of 120 copies and resolved in 46, with
+the skipper off.
 
 A possible fix is to store the extra results with a constraint of their own
 version, or to keep them apart from plain requests.
