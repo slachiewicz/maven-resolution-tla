@@ -1,9 +1,10 @@
 """Prove that the checks detect faults in the models.
 
 The first three mutate MavenResolution.tla and must violate SameWinners. The
-others mutate Resolver.tla and must break the named fixture's hand-derived
+others mutate Resolver.tla or Effective.tla and must break the named fixture's hand-derived
 expectation.
 """
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import shutil
@@ -87,6 +88,46 @@ RESOLVER_FAULTS = [
      "IN IF FALSE THEN next", "range-with-relocated-version"),
 ]
 
+# The same for Effective.tla.
+EFFECTIVE_FAULTS = [
+    ("parent wins over child", "!.deps = MergeLists(@, up.deps, FALSE)", "!.deps = MergeLists(@, up.deps, TRUE)",
+     "child-replaces-inherited"),
+    ("first duplicate wins", "Unique(list) == AddAll(<<>>, list, TRUE)", "Unique(list) == AddAll(<<>>, list, FALSE)",
+     "duplicate-in-descriptor"),
+    ("duplicates allowed in 3.10.3", 'IF Rejected(session, w, pom, kind) THEN {"duplicate"}', 'IF FALSE THEN {"duplicate"}',
+     "duplicate-last-wins"),
+    ("external parents checked strictly", "/\\ pom = w.app \\/ \\E id \\in DOMAIN w.modules : w.modules[id] = pom",
+     "/\\ TRUE", "duplicate-in-external-parent"),
+    ("parent properties win", "!.props = Over(up.props, @), !.errors", "!.props = Over(@, up.props), !.errors",
+     "child-property-in-parent-expression"),
+    ("command line after the POM", 'visible /\\ kind # "descriptor" THEN', "FALSE THEN", "command-line-beats-pom"),
+    ("command line first in descriptors", 'visible /\\ kind # "descriptor" THEN', "visible THEN",
+     "command-line-after-descriptor"),
+    ("3.10.3 fills descriptors from the command line", "\\/ session.resolver = 1 \\/ Safe(name)", "\\/ TRUE",
+     "command-line-fills-descriptor"),
+    ("no name is safe", 'name \\in {"revision", "changelist", "sha1"} \\/', "", "revision-fills-descriptor"),
+    ("later import wins", "[managed |-> one.managed \\o others.managed", "[managed |-> others.managed \\o one.managed",
+     "import-first-wins"),
+    ("import wins over own", "AddAll(Unique(own), got.managed, FALSE)", "AddAll(Unique(own), got.managed, TRUE)",
+     "own-management-beats-import"),
+    ("import never rebuilds the list", "AddAll(Unique(own), got.managed, FALSE)", "AddAll(own, got.managed, FALSE)",
+     "duplicate-management-with-import"),
+    ("import cycle ignored", 'errors |-> {"import-cycle"}', "errors |-> {}", "import-cycle"),
+    ("managed scope not filled in", "!.scope = IF @ = \"\" THEN x.scope ELSE @", "!.scope = @", "management-fills-scope"),
+    ("managed scope overrides", "!.scope = IF @ = \"\" THEN x.scope ELSE @",
+     "!.scope = IF x.scope # \"\" THEN x.scope ELSE @", "management-keeps-scope"),
+    ("missing version accepted", "Invalid(d, kind) ==\n    \\/ d.ver = \"\"", "Invalid(d, kind) ==", "version-missing"),
+    ("system path not checked", "BadPath(d) == (d.scope = \"system\") # (d.path # \"\")", "BadPath(d) == FALSE",
+     "managed-path-on-compile"),
+    ("default profiles always active", "IF picked # <<>> THEN picked ELSE", "picked \\o", "default-profile-displaced"),
+    ("profile is the weaker source", "!.deps = MergeLists(@, p.deps, TRUE)", "!.deps = MergeLists(@, p.deps, FALSE)",
+     "profile-replaces-dependency"),
+    ("profile ids reach descriptors", 'on  == IF kind = "project" THEN', "on  == IF TRUE THEN",
+     "profile-id-does-not-reach-descriptor"),
+    ("repository wins over the reactor", "IF id \\in DOMAIN w.modules THEN w.modules[id] ELSE w.poms[id]",
+     "IF id \\in DOMAIN w.poms THEN w.poms[id] ELSE w.modules[id]", "import-of-reactor-module"),
+]
+
 # The same for Certificate.tla, which must refute a wrong set of winners.
 CERTIFICATE_FAULTS = [
     ("later declaration wins a tie", "IN Choose(session, w, [i \\in DOMAIN first |->",
@@ -97,25 +138,32 @@ CERTIFICATE_FAULTS = [
 ]
 
 
-def mutate(model, before, after, label):
+def mutate(module, before, after, label):
+    model = (ROOT / module).read_text()
     if model.count(before) != 1:
         raise RuntimeError(f"Stale mutation: {label}")
-    return {"Resolver.tla": model.replace(before, after)}
+    return {module: model.replace(before, after)}
 
 
 def check_resolver_faults():
-    fixtures = corpus.load()
-    worlds = [corpus.world(f) for f in fixtures]
-    model = (ROOT / "Resolver.tla").read_text()
+    fixtures = {f["name"]: f for f in corpus.load()}
+    faults = [("Resolver.tla", *f) for f in RESOLVER_FAULTS] + [("Effective.tla", *f) for f in EFFECTIVE_FAULTS]
     with tempfile.TemporaryDirectory() as work:
-        for label, before, after, name in RESOLVER_FAULTS:
-            faulty = corpus.predict(worlds, "tlc", work, mutate(model, before, after, label))
-            caught = {p.split()[0] for p in corpus.unexpected(fixtures, faulty)}
-            if name not in caught:
-                raise RuntimeError(f"{name} did not detect: {label}. Caught by {caught}")
-            print(f"Detected {label} ({len(caught)} fixtures)")
+
+        def detected(fault):
+            module, label, before, after, name = fault
+            fixture = fixtures[name]
+            faulty = corpus.predict([corpus.world(fixture)], "tlc", work, mutate(module, before, after, label))
+            return bool(corpus.unexpected([fixture], faulty))
+
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            for (module, label, *_, name), noticed in zip(faults, pool.map(detected, faults)):
+                if not noticed:
+                    raise RuntimeError(f"{name} did not detect: {label}")
+                print(f"Detected {label} in {module} by {name}")
+        worlds = [corpus.world(f) for f in fixtures.values()]
         for label, before, after in CERTIFICATE_FAULTS:
-            faulty = corpus.predict(worlds, "tlc", work, mutate(model, before, after, label))
+            faulty = corpus.predict(worlds, "tlc", work, mutate("Resolver.tla", before, after, label))
             refuted = sum(p["certificate"] == "refuted" for p in faulty)
             if not refuted:
                 raise RuntimeError(f"Certificate.tla did not detect: {label}")

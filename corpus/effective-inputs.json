@@ -219,5 +219,9 @@
 {"name": "reactor-parent",
  "why": "The parent is a module of the same reactor.",
  "app": {"parent": "p:1"}, "modules": {"p:1": {"managed": ["x:2"], "deps": ["y:1"]}}, "direct": ["x"],
- "expected": {"compile": "x-2 y-1", "runtime": "x-2 y-1", "test": "x-2 y-1"}}
+ "expected": {"compile": "x-2 y-1", "runtime": "x-2 y-1", "test": "x-2 y-1"}},
+{"name": "import-of-reactor-module",
+ "why": "ProjectModelResolver.resolveModel looks in the pool of reactor models before the repository.",
+ "managed": ["m:1 type=pom scope=import"], "modules": {"m:1": {"managed": ["x:2"]}}, "poms": {"m:1": {"managed": ["x:1"]}}, "direct": ["x"],
+ "expected": {"compile": "x-2", "runtime": "x-2", "test": "x-2"}}
 ]

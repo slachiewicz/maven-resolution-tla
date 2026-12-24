@@ -6,7 +6,7 @@ agree. Worlds are batched into one reactor per Maven run and are isolated by
 groupId, so that they share nothing but the process.
 
 Usage: python3 checks/corpus.py [--modes default|all] [--only NAME] [--model-only]
-                                [--generated COUNT] [--seed N] [--kind plain|rich|layered]
+                                [--generated COUNT] [--seed N] [--kind plain|rich|layered|raw]
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -512,7 +512,7 @@ def main():
     options.add_argument("--only")
     options.add_argument("--model-only", action="store_true")
     options.add_argument("--generated", type=int, default=0)
-    options.add_argument("--kind", choices=("plain", "rich", "layered"), default="plain")
+    options.add_argument("--kind", choices=("plain", "rich", "layered", "raw"), default="plain")
     options.add_argument("--seed", type=int, default=1)
     options.add_argument("--keep", type=Path, help="existing directory for workspaces and logs")
     args = options.parse_args()
