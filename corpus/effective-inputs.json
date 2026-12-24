@@ -408,5 +408,10 @@
  "why": "a:1 imports n, which nothing has cached, and n imports m, which the module has cached.",
  "user": {"v": "2"}, "modules": {"s:1": {"managed": ["m:1 type=pom scope=import"]}}, "poms": {"a:1": {"managed": ["n:1 type=pom scope=import"], "deps": ["x", "y"]}, "n:1": {"props": {"v": "1"}, "managed": ["m:1 type=pom scope=import", "y:${v}"]}, "m:1": {"props": {"v": "1"}, "managed": ["x:${v}"]}, "x:1": [], "x:2": [], "y:1": [], "y:2": []}, "direct": ["a:1"],
  "expected": {"compile": "a-1 x-1 y-1", "runtime": "a-1 x-1 y-1", "test": "a-1 x-1 y-1"},
- "overrides": {"3.9.16": {"compile": "a-1 x-2 y-1", "runtime": "a-1 x-2 y-1", "test": "a-1 x-2 y-1"}}}
+ "overrides": {"3.9.16": {"compile": "a-1 x-2 y-1", "runtime": "a-1 x-2 y-1", "test": "a-1 x-2 y-1"}}},
+{"name": "bom-cached-with-revision",
+ "why": "As bom-cached-by-module, but with a name that 3.10.3 lets through to a BOM. Its project build of m gives x:2 there too, so only the separate tag keeps x:1 for a:1.",
+ "user": {"revision": "2"}, "modules": {"s:1": {"managed": ["m:1 type=pom scope=import"]}}, "poms": {"a:1": {"managed": ["m:1 type=pom scope=import"], "deps": ["x"]}, "m:1": {"props": {"revision": "1"}, "managed": ["x:${revision}"]}, "x:1": [], "x:2": []}, "direct": ["a:1"],
+ "expected": {"compile": "a-1 x-1", "runtime": "a-1 x-1", "test": "a-1 x-1"},
+ "overrides": {"3.9.16": {"compile": "a-1 x-2", "runtime": "a-1 x-2", "test": "a-1 x-2"}}}
 ]
