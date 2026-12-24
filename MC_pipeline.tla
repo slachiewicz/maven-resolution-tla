@@ -37,7 +37,8 @@ Winners == {<<n.ga, ToString(n.ver), EffectiveScope(n), Trail(n)>> : n \in retai
 SamePipeline ==
     Finished => \A resolver \in {1, 2}, collector \in {"bf", "df"} :
         LET r == Pipeline!Resolve(
-                    [resolver |-> resolver, collector |-> collector, skipper |-> "gav", timing |-> "late"], ToWorld)
+                    [resolver |-> resolver, collector |-> collector, skipper |-> "gav",
+                     manager |-> "classic", timing |-> "late"], ToWorld)
         IN {<<x.a, x.ver, x.scope, x.trail>> : x \in Pipeline!Elems(r.artifacts)} = Winners
 
 \* a -> b -> c with b managed. A managed scope is final: it is not derived

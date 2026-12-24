@@ -64,11 +64,11 @@ ASSUME JsonSerialize("descriptors.json",
         [resolver \in 1..2 |->
             LET w == Input.worlds[i]
             IN [id \in DOMAIN w.poms \cup DOMAIN w.modules |->
-                    Read([resolver |-> resolver, collector |-> "df", skipper |-> "none", timing |-> "late"], w, id)]]])
+                    Read([resolver |-> resolver, collector |-> "df", skipper |-> "none", manager |-> "classic", timing |-> "late"], w, id)]]])
 
 \* The certificate describes the intended result, so it is applied to df of
 \* 2.0.27, which has none of the cache effects of bf.
-Reference == [resolver |-> 2, collector |-> "df", skipper |-> "none", timing |-> "late"]
+Reference == [resolver |-> 2, collector |-> "df", skipper |-> "none", manager |-> "classic", timing |-> "late"]
 ASSUME JsonSerialize("certificates.json",
     [i \in DOMAIN Input.worlds |->
         LET w       == Input.worlds[i]

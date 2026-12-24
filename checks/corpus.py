@@ -32,15 +32,41 @@ KINDS = ("compile", "runtime", "test")
 TIMEOUT = 500
 
 # Per distribution: home, Resolver generation, and the collector settings
-# with the skipper that the model uses. The first mode is the default.
+# with the skipper that the model uses. The first mode is the default. Every
+# mode exists twice, as collector/skipper with the classic dependency manager
+# and as collector/skipper/transitive. See maven_can.
+def managers(modes):
+    return {**modes, **{f"{mode}/transitive": skipper for mode, skipper in modes.items()}}
+
+
 VERSIONS = {
     "3.9.16": (Path(os.environ.get("MAVEN_3_9", ROOT / "tools/apache-maven-3.9.16")).resolve(), 1,
-               {"bf/true": "ga", "bf/false": "none", "df/false": "none"}),
+               managers({"bf/true": "ga", "bf/false": "none", "df/false": "none"})),
     "3.10.3": (Path(os.environ.get("MAVEN_3_10", ROOT / "tools/apache-maven-3.10.3")).resolve(), 2,
-               {"bf/versioned": "gav", "bf/versionless": "ga", "bf/false": "none", "df/false": "none"}),
+               managers({"bf/versioned": "gav", "bf/versionless": "ga", "bf/false": "none", "df/false": "none"})),
 }
 TIMINGS = ("late", "early", "last")
-SESSIONS = {(version, mode, timing): {"resolver": resolver, "collector": mode[:2], "skipper": skipper, "timing": timing}
+# DefaultRepositorySystemSessionFactory of maven-core 3.10.3 reads this. 3.9.16
+# has no such setting and always uses the classic manager.
+TRANSITIVITY = "maven.resolver.dependencyManagerTransitivity"
+
+
+def manager_of(mode):
+    return "transitive" if mode.endswith("/transitive") else "classic"
+
+
+def maven_can(version, mode):
+    return version != "3.9.16" or manager_of(mode) == "classic"
+
+
+def chosen(version, which):
+    """All modes, or the default collector settings with both managers."""
+    modes = list(VERSIONS[version][2])
+    return modes if which == "all" else [modes[0], f"{modes[0]}/transitive"]
+
+
+SESSIONS = {(version, mode, timing): {"resolver": resolver, "collector": mode[:2], "skipper": skipper,
+                                    "manager": manager_of(mode), "timing": timing}
             for version, (_, resolver, modes) in VERSIONS.items() for mode, skipper in modes.items()
             for timing in TIMINGS}
 GROUP = "g"
@@ -525,7 +551,7 @@ def read(log, count, members):
 
 
 def maven(base, home, mode, item, target, goal="tree"):
-    collector, skipper = mode.split("/")
+    collector, skipper = mode.split("/")[:2]
     env = dict(os.environ, MAVEN_OPTS="-Xmx1500m")
     active = item["on"] + ["!" + i for i in item["off"]]
     p = subprocess.run(
@@ -533,9 +559,10 @@ def maven(base, home, mode, item, target, goal="tree"):
          *[f"-D{k}={v}" for k, v in item["user"].items()], *(["-P" + ",".join(active)] if active else []),
          f"-Dmaven.repo.local={base / 'repo'}",
          f"-Daether.dependencyCollector.impl={collector}",
-         f"-Daether.dependencyCollector.bf.skipper={skipper}", f"fixture:observe:1:{goal}"],
+         f"-Daether.dependencyCollector.bf.skipper={skipper}",
+         *([f"-D{TRANSITIVITY}=true"] if manager_of(mode) == "transitive" else []), f"fixture:observe:1:{goal}"],
         cwd=base, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=TIMEOUT)
-    with open(base / f"maven-{collector}-{skipper}.log", "a") as log:
+    with open(base / f"maven-{mode.replace('/', '-')}.log", "a") as log:
         log.write(p.stdout)
     return p.stdout
 
@@ -657,10 +684,17 @@ def judge(allowed, seen):
 
 
 def expectation(fixture, version, mode):
-    """'expected', or the last override whose words all describe the session."""
+    """'expected', or the last override whose words all describe the session.
+    None if the fixture says nothing about it: 'expected' is for the classic
+    manager, 'transitive' for the other one, where "same" means both."""
+    manager = manager_of(mode)
+    if "expected" not in fixture or manager not in ("classic", *fixture):
+        return None
     expected = fixture["expected"]
+    if manager == "transitive" and fixture["transitive"] != "same":
+        expected = fixture["transitive"]
     for words, value in fixture.get("overrides", {}).items():
-        if set(words.split()) <= {version, mode, mode[:2]}:
+        if set(words.split()) <= {version, mode.removesuffix("/transitive"), mode[:2], manager}:
             expected = value
     if isinstance(expected, str):
         return {"status": expected}
@@ -672,10 +706,10 @@ def unexpected(fixtures, predictions):
     """Differences between the model and the hand-derived expectations."""
     problems = []
     for fixture, prediction in zip(fixtures, predictions):
-        if "expected" not in fixture:
-            continue
         for version, mode, timing in SESSIONS:
             wanted, model = expectation(fixture, version, mode), prediction[version, mode, timing]
+            if wanted is None:
+                continue
             model = {**model, "status": status(model)}
             wrong = [k for k in wanted if model[k] != wanted[k]]
             if wrong:
@@ -744,7 +778,8 @@ def main():
             problems += unexpected(fixtures, predictions)
             print(f"{sum('expected' in f for f in fixtures)} hand-derived expectations checked against the model")
             for fixture in fixtures:
-                for value in [fixture.get("expected"), *fixture.get("overrides", {}).values()]:
+                for value in [fixture.get("expected"), *([fixture["transitive"]] if fixture.get("transitive", "same") != "same" else []),
+                              *fixture.get("overrides", {}).values()]:
                     if isinstance(value, str) and "/" not in value and value != "endless":
                         problems.append(f"{fixture['name']}: the expected {value} states no cause or artifact")
         for version, (home, _, modes) in {} if args.model_only else VERSIONS.items():
@@ -752,7 +787,7 @@ def main():
                      if p[version, m, t]["status"] in ("endless", "model-error")}
             alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
             base, declared = workspace(worlds, home, work, alone), {}
-            for mode in list(modes)[:None if args.modes == "all" else 1]:
+            for mode in [m for m in chosen(version, args.modes) if maven_can(version, m)]:
                 requested += len(worlds)
                 actual = observe(base, home, mode, worlds, alone, declared)
                 bad = 0
@@ -766,8 +801,8 @@ def main():
                     found, mixed = judge(allowed, seen)
                     if any(a != allowed[0] for a in allowed):
                         timing.append(label + (" with a graph of no single timing" if mixed else ""))
-                    if "expected" in fixture and seen["status"] == "ok":
-                        wanted = expectation(fixture, version, mode)
+                    wanted = expectation(fixture, version, mode)
+                    if wanted and seen["status"] == "ok":
                         found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
                                   for k in KINDS if k in wanted and wanted[k] != seen[k]]
                     bad += bool(found)
