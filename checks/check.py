@@ -94,7 +94,7 @@ def check_classpaths(log, world, paths):
 
 def replay(world):
     classpath = os.pathsep.join(map(str, (MAVEN / "lib").glob("*.jar")))
-    run("javac", "-proc:none", "-cp", classpath, "-d", ".", HERE / "Observe.java")
+    run("javac", "-proc:none", "-cp", classpath, "-d", ".", HERE / "Observe.java", HERE / "Harness.java")
     with install("observe", 1, []) as jar:
         for compiled in Path("fixture").glob("*.class"):
             jar.write(compiled)

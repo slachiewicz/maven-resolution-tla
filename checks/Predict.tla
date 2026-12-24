@@ -7,8 +7,10 @@ EXTENDS Naturals, Sequences, Json, Resolver, Certificate, Effective
 VARIABLE done
 Input == JsonDeserialize("worlds.json")
 
+\* A Resolver alone differs only in the BOMs that a project leaves in the cache, which needs a command line.
 Same(session, world) ==
-    session.timing # "late" /\ (session.collector = "df" \/ DOMAIN world.ranges = {})
+    \/ session.timing # "late" /\ (session.collector = "df" \/ DOMAIN world.ranges = {})
+    \/ session.alone /\ DOMAIN world.user = {}
 
 \* What the Resolver sees: the project's effective declarations and, for every
 \* POM, those of its descriptor. An invalid descriptor counts as empty
@@ -45,8 +47,12 @@ ASSUME JsonSerialize("predictions.json",
             IF Same(Input.sessions[n], Input.worlds[i]) THEN <<>>
             ELSE Whole(Input.sessions[n], Input.worlds[i])]])
 
+\* The certificate describes the intended result, so it is applied to df of
+\* 2.0.27, which has none of the cache effects of bf.
+Reference == [resolver |-> 2, collector |-> "df", skipper |-> "none", manager |-> "classic", timing |-> "late", alone |-> FALSE]
+
 \* The effective model of every POM as the descriptor reader sees it, for each
-\* Resolver generation. The collector has no influence on it. Of a relocated
+\* Resolver generation and, as the third row, for 1.9.27 without Maven. The collector has no influence on it. Of a relocated
 \* POM only the target counts, with the coordinates of the POM where the
 \* relocation leaves them out. It is read before the target can fail.
 Read(session, w, id) ==
@@ -61,14 +67,11 @@ Read(session, w, id) ==
 
 ASSUME JsonSerialize("descriptors.json",
     [i \in DOMAIN Input.worlds |->
-        [resolver \in 1..2 |->
+        [row \in 1..3 |->
             LET w == Input.worlds[i]
             IN [id \in DOMAIN w.poms \cup DOMAIN w.modules |->
-                    Read([resolver |-> resolver, collector |-> "df", skipper |-> "none", timing |-> "late"], w, id)]]])
+                    Read([Reference EXCEPT !.resolver = IF row = 2 THEN 2 ELSE 1, !.alone = row = 3], w, id)]]])
 
-\* The certificate describes the intended result, so it is applied to df of
-\* 2.0.27, which has none of the cache effects of bf.
-Reference == [resolver |-> 2, collector |-> "df", skipper |-> "none", timing |-> "late"]
 ASSUME JsonSerialize("certificates.json",
     [i \in DOMAIN Input.worlds |->
         LET w       == Input.worlds[i]

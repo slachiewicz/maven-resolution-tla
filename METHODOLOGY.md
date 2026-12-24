@@ -43,6 +43,16 @@ A fixture lists its POMs, the expected classpaths and the reason. The model
 gets the POMs without the expectation. Maven gets the same POMs. A run
 reports three comparisons: expectation with model, model with Maven, and
 expectation with Maven. For generated worlds only the second one exists.
+The Resolver alone is a fourth source. It takes the project's effective
+dependencies from the model and reads the descriptors itself.
+
+`expected` is for the classic dependency manager. `transitive` is for the
+other one, or `same`. Without it a fixture says nothing about that manager.
+
+A difference between two sessions gets the first of four stages in which they
+part: effective inputs, session configuration, collection, transformation.
+Between versions the collector and the skipper are made equal first. If the
+difference vanishes, it is one of session configuration.
 
 The expectation comes from source, documentation or a separate build. If
 Maven contradicts it, find the statement in the source that the derivation
@@ -74,7 +84,7 @@ gave one of them. Such a pass is weaker than the others.
   queues for the same world. Generated states include repeated successors.
   Neither number counts Maven invocations.
 - **Maven comparisons** count fixture and configuration pairs. Each fixture
-  runs three ways on Maven 3.9.16 and four ways on 3.10.3. Repeated settings
+  runs three ways on Maven 3.9.16 and eight ways on 3.10.3. Repeated settings
   exercise related code. Do not treat the pass ratio as a probability of
   correctness or a measure of production coverage.
 - **Completion** requires the final TLC success message and an empty queue

@@ -48,7 +48,7 @@ RESOLVER_FAULTS = [
      "managed-compile-below-test"),
     ("managed scope keeps the local path", 'IF scope # "" /\\ scope # "system" THEN ""', 'IF FALSE THEN ""',
      "system-managed-back-to-compile"),
-    ("management applied to direct dependencies", "far   == depth >= 2", "far   == depth >= 1",
+    ("management applied to direct dependencies", "far   == mgr.depth >= 2", "far   == mgr.depth >= 1",
      "managed-scope-leaves-direct-alone"),
     ("missing system file accepted", 'arts[n].file \\notin Elems(w.files)', "FALSE", "system-file-missing"),
     ("system dependency expanded", 'leaf  == m.d.path # ""', "leaf  == FALSE", "system-file-present"),
@@ -62,7 +62,8 @@ RESOLVER_FAULTS = [
      "cycle-hides-wider-scope"),
     ("id without winner drops its nodes", "won[nodes[p].key] \\in {0, p})\nKept",
      "won[nodes[p].key] = p)\nKept", "cycle-id-without-winner"),
-    ("df never reuses a child list", "hit   == deps # <<>>", "hit   == FALSE", "cycle-child-list-shared"),
+    ("df never reuses a child list", "hits  == PoolHits(session, st, key, below.mgr, below.sets)", "hits  == <<>>",
+     "cycle-child-list-shared"),
     ("descriptors cached with the local path", "!.path = answer.path", "!.path = @",
      "system-hides-descriptor"),
     ("versioned skips other versions", 'session.skipper = "ga"', 'session.skipper \\in {"ga", "gav"}',
@@ -93,6 +94,35 @@ RESOLVER_FAULTS = [
      "THEN {} ELSE {Name(nodes[i].d) : i \\in DOMAIN nodes}", "contradicting-constraints"),
     ("system file blamed on every artifact", '{<<"unresolved", Label(arts[n])>> : n \\in lost}',
      '{<<"unresolved", Label(arts[n])>> : n \\in DOMAIN arts}', "system-file-missing"),
+    ("classic manager collects below the root", 'IF session.manager = "classic" THEN [same', "IF FALSE THEN [same",
+     "intermediate-management"),
+    ("transitive manager stops at the root", 'IF session.manager = "classic" THEN [same', "IF TRUE THEN [same",
+     "intermediate-management"),
+    ("2.0.27 applies rules to the POM's own dependencies", "THEN all - 1 ELSE all", "THEN all ELSE all",
+     "intermediate-management-of-own-dependency"),
+    ("inner rule wins in 1.9.27", "Over(old.ver, new.ver)", "Over(new.ver, old.ver)", "outer-intermediate-management-wins"),
+    ("inner rule wins in 2.0.27", 'Without(new.ver, Known(mgr, "ver"))', "new.ver", "outer-intermediate-management-wins"),
+    ("2.0.27 collects scopes below the root", 'scope |-> [x \\in {} |-> ""], optional', "scope |-> new.scope, optional",
+     "intermediate-scope"),
+    ("1.9.27 ignores scopes below the root", "Over(old.scope, new.scope)", "old.scope", "intermediate-compile-below-test"),
+    ("exclusions of the root only", "n \\in DOMAIN mgr.layers : key", "n \\in {1} : key", "intermediate-exclusion"),
+    ("1.9.27 drops exclusions for a key of a higher level", "k \\in {x \\in DOMAIN new.excl", "k \\in {x \\in fresh",
+     "managed-exclusions-of-two-levels"),
+    ("1.9.27 does not share exclusion sets", 'session.manager = "transitive" /\\ session.resolver = 1',
+     'session.manager = "transitive" /\\ session.resolver = 0', "managed-exclusion-after-sibling"),
+    ("system paths only from above", 'Rule(mgr, "path", key, all)', 'Rule(mgr, "path", key, above)',
+     "intermediate-system-path-of-own-dependency"),
+    ("pool not asked with the parent's manager", "early  == IF session.resolver = 1 THEN", "early  == IF TRUE THEN",
+     "shared-list-with-other-manager"),
+    ("2.0.27 always derives a new manager", "IF mgr.depth >= 2 /\\ Empty(layer)", "IF FALSE /\\ Empty(layer)",
+     "cycle-child-list-with-both-managers"),
+    ("depth left out of equals", "ELSE <<mgr.depth, Content", "ELSE <<0, Content", "cycle-child-list-with-both-managers"),
+    ("children managed after a version relocation", "raw, keep)\n         IN Enqueue", "raw, FALSE)\n         IN Enqueue",
+     "version-relocation-hides-management"),
+    ("version relocation reaches grandchildren", "q.ctx, {}, FALSE, c, s)", "q.ctx, {}, TRUE, c, s)", "version-relocation-below"),
+    ("managed winner keeps its former scope", "~target /\\ r.key", "~target /\\ ~r.mscope /\\ r.key",
+     "managed-scope-widened-through-relocation"),
+    ("managed optional ignored", "!.optional = @ \\/ (far", "!.optional = @ \\/ (FALSE", "managed-optional-relocated"),
 ]
 
 # The same for Effective.tla.
@@ -147,7 +177,7 @@ EFFECTIVE_FAULTS = [
     ("import finds a module without parent", "\\/ ~Stopped(Assemble(session, w, w.modules[id], \"project\"))", "\\/ TRUE",
      "reactor-bom-with-missing-parent"),
     ("descriptors never use a cached BOM", "id \\notin Cached(session, w) THEN", "TRUE THEN", "bom-cached-by-module"),
-    ("3.10.3 shares cached BOMs too", "IF session.resolver = 2 THEN {}", "IF FALSE THEN {}", "bom-cached-with-revision"),
+    ("3.10.3 shares cached BOMs too", "IF session.resolver = 2 \\/", "IF FALSE \\/", "bom-cached-with-revision"),
     ("every BOM of a project is cached", "kind = \"descriptor\" /\\ id \\notin Cached(session, w) THEN",
      "kind = \"descriptor\" /\\ session.resolver = 2 THEN", "bom-cached-by-no-module"),
     ("cache without nested BOMs", "ELSE Reached(session, w, UNION {{Id(d) : d \\in {x \\in Set(bom(id).managed)",
@@ -258,7 +288,7 @@ def duplicated(effective="w0", artifact="w0", trail="w0", published="w0", versio
     lines = ["MODEL w0:app", "EFFECTIVE w0|a|jar||1|compile|||false", f"EFFECTIVE {effective}|x|jar||2|compile|||false", "MODEL_END w0",
              "BEGIN w0:app"]
     lines += [f"CP {kind} {jar}" for kind in corpus.KINDS for jar in ("a-1.jar", "x-2.jar")]
-    lines += ["DIRTY a:1 compile false", "DIRTY x:2 compile false",
+    lines += ["DIRTY a:1 compile false false -", "DIRTY x:2 compile false false -",
               "ARTIFACT w0|a|1|jar||compile|w0:app:jar:1 w0:a:jar:1",
               f"ARTIFACT {artifact}|x|2|jar||compile|w0:app:jar:1 {trail}:x:jar:2", "END w0"]
     poms = [f"DESCRIPTOR w0:{name} ok" for name in ("a:1", "x:1", "x:2") if name not in unread]
@@ -345,6 +375,21 @@ def check_isolation():
     print("Harness isolates an unexpected invalid POM")
 
 
+def check_stages():
+    """Maven and the Resolver alone must agree in every stage, and the first
+    one that differs is named."""
+    seen = {"status": "ok", **{f: ["same"] for _, part in corpus.STAGES for f in part if f != "status"}}
+    if corpus.stage(seen, dict(seen)):
+        raise RuntimeError("Harness and equal observations")
+    for number, (name, fields) in enumerate(corpus.STAGES):
+        for field in fields:
+            # Later stages differ too, as they would in a real run.
+            other = {**seen, **{f: "other" for _, part in corpus.STAGES[number + 1:] for f in part if f != "status"}, field: "other"}
+            if corpus.stage(seen, other) not in (name, "transformation" if field == "status" else name):
+                raise RuntimeError(f"Harness and another {field}: {corpus.stage(seen, other)}")
+        print(f"Harness reports a difference between Maven and Resolver in {name}")
+
+
 def check_harness_faults():
     fixtures = {f["name"]: f for f in corpus.load()}
     version, mode = "3.9.16", "bf/true"
@@ -372,6 +417,7 @@ def check_harness_faults():
 
 
 if __name__ == "__main__":
+    check_stages()
     check_fault("dropped child", "Keep(i) == Selected(n, ds[i])",
                 r'Keep(i) == Selected(n, ds[i]) /\ ds[i].ga # "k"')
     check_fault("reversed root order", "queue = Children(Root)",

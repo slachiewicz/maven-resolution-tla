@@ -204,7 +204,8 @@ LOCAL IsImport(d) == d.type = "pom" /\ d.scope = "import"
 \* importDependencyManagement keeps the management of a BOM in the cache of the
 \* session. In 3.9.16 all builds use the tag ModelCacheTag.IMPORT, and projects
 \* are built first, so descriptors get what was built for a project. In 3.10.3
-\* projects use IMPORT_WITH_LOCATIONS and descriptors build their own.
+\* projects use IMPORT_WITH_LOCATIONS and descriptors build their own. alone
+\* means a Resolver without Maven, where no project is ever built.
 RECURSIVE Reached(_, _, _, _)
 Reached(session, w, ids, seen) ==
     LET new == {id \in ids \ seen : Known(w, id)}
@@ -215,7 +216,7 @@ Reached(session, w, ids, seen) ==
 LOCAL Cached(session, w) ==
     LET project(pom) == Interpolate(session, w, Assemble(session, w, pom, "project"), "project")
         poms == {w.app} \cup {w.modules[id] : id \in DOMAIN w.modules}
-    IN IF session.resolver = 2 THEN {}
+    IN IF session.resolver = 2 \/ session.alone THEN {}
        ELSE Reached(session, w, UNION {{Id(d) : d \in {x \in Set(project(p).managed) : IsImport(x)}} : p \in poms}, {})
 
 \* mergeDependency with the managed entry as recessive source. optional is not

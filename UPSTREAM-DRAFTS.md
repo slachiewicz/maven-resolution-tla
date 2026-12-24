@@ -93,3 +93,57 @@ is null. `ClassicConflictResolver.State.loser` is false for a null winner, so
 nodes that become reachable later all stay, including one that closes a
 cycle. `JavaDependencyContextRefiner.transformGraph` then recurses without
 end, and the error terminates the whole build.
+
+## 6. bf ignores managed versions below a node that moved to another version
+
+Unconfirmed. Affects 1.9.27 and 2.0.27 with the default collector and every skipper mode, in Maven 3.9.16 and 3.10.3.
+Fixtures: `version-relocation-hides-management`, controls `relocation-to-other-artifact-keeps-management` and
+`version-relocation-below`.
+
+    app manages x:3
+    app -> a:1, relocated to a:2 -> x:1
+
+Expected: a:2, x:3, which is what `aether.dependencyCollector.impl=df` gives. Actual with bf: a:2, x:1.
+
+If only the version changes, `processDependency` sets disableVersionManagement, so that management does not undo the
+relocation. `BfDependencyCollector.processDependency` passes the flag on to `doRecurse`, and from there it reaches
+`PremanagedDependency.create` for the children of a:2. `DfDependencyCollector.doRecurse` has no such parameter. The
+managed scope of x is still applied, and dependencies one level further down are managed again.
+
+It is open whether bf or df is intended. That the two collectors differ is certain.
+
+## 7. A child list collected under another manager is reused
+
+Unconfirmed. Affects 2.0.27 with the transitive manager and bf, skipper `versioned` (the default) or `false`. In Maven
+3.10.3 it needs `-Dmaven.resolver.dependencyManagerTransitivity=true`. Fixture: `shared-list-with-other-manager`, control
+`single-list-with-other-manager`.
+
+    app -> a:1 -> q:1 -> n:1        q:1 loses to q:2
+    app -> q:2
+    app -> b:1 -> d:1 -> n:1
+    d:1 and n:1 both manage x:2 (as with a common BOM), n:1 -> x:1
+
+The rule of d applies to x, which is two levels below. Expected: x:2, as with df. Actual: x:1.
+
+`BfDependencyCollector.doRecurse` looks into the pool with the manager of the parent (speculativeKey) before it derives
+the one of n. For the first n, the manager of its children has the rules of n at its own level, where they do not count
+for the children. The manager in force at d has the same rules, so the two are equal, and the second n gets the first
+list. The comment there assumes that deriveChildManager returned the same instance.
+
+Whether Maven 4 is affected was not examined.
+
+## 8. Managed exclusions leak to siblings in the transitive manager of 1.9.27
+
+Unconfirmed, and not reachable in Maven 3.9.16, which always uses the classic manager. Seen with the standalone harness.
+Fixture: `managed-exclusion-after-sibling`, controls `managed-exclusion-before-sibling` and
+`managed-exclusion-without-root-entry`.
+
+    app manages b:1 with exclusion x
+    app -> a:1, which manages b:1 with exclusion y
+    app -> d:1 -> b:1 -> x, y, z
+
+Expected: y stays below d. Actual: y is gone. With d declared before a it is there.
+
+`TransitiveDependencyManager.deriveChildManager` copies the map of exclusions, not the sets in it. `computeIfAbsent`
+returns the set of the parent manager, and `addAll` changes it for all managers that share it. DefaultDependencyManager
+has the same code. 2.0.27 creates a new collection.

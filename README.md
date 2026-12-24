@@ -21,7 +21,7 @@ Read [METHODOLOGY.md](METHODOLOGY.md) for what each check establishes, how to re
 
 `MavenResolution.tla` does not model version ranges, classifier and type, managed or transitive `system` scope, relocations, management declared below the root, full cyclic scope mediation, and parent POMs or BOM imports (treat them as already flattened into `direct` and `managed`).
 
-`Resolver.tla` is a second model that follows the Resolver classes step by step: collection with the child list pool, the descriptor cache and the skippers, conflict id ordering, conflict resolution and classpath order. It adds managed and transitive `system` scope, missing system files, cyclic conflicts, extension and classifier, wildcard exclusions, version ranges (`Versions.tla`) and relocations, and it predicts a result per Maven version and collector mode. `MC_pipeline` and `MC_pipeline_conflicts` check that both models agree where their domains overlap. `Certificate.tla` checks winners against an independent definition.
+`Resolver.tla` is a second model that follows the Resolver classes step by step: collection with the child list pool, the descriptor cache and the skippers, conflict id ordering, conflict resolution and classpath order. It adds managed and transitive `system` scope, missing system files, cyclic conflicts, extension and classifier, wildcard exclusions, version ranges (`Versions.tla`) and relocations, and it predicts a result per Maven version, collector mode and dependency manager (classic or transitive). `MC_pipeline` and `MC_pipeline_conflicts` check that both models agree where their domains overlap. `Certificate.tla` checks winners against an independent definition.
 
 `Effective.tla` comes before both. It builds the effective model of a project and of each descriptor from raw POMs: parents, properties, profiles, BOMs, duplicates, reactor modules and model-building errors. `checks/Predict.tla` passes the result to `Resolver.tla`.
 
@@ -52,14 +52,16 @@ sh checks/verify.sh fast       # also run by CI
 sh checks/verify.sh full
 ```
 
-The corpus in [corpus/](corpus) holds 181 fixtures. 179 have a hand-derived classpath or error and the rule it rests on, two are regressions without one. `checks/corpus.py` compares expectation, model and Maven, including the effective models. With `--generated COUNT --seed N` it compares the model with Maven on pseudo-random worlds.
+The corpus in [corpus/](corpus) holds 218 fixtures. 216 have a hand-derived classpath or error and the rule it rests on, two are regressions without one. Two expectations are known to be wrong and fail, see [P5](evidence/P5.md). `checks/corpus.py` compares expectation, model and Maven, including the effective models. With `--generated COUNT --seed N` it compares the model with Maven on pseudo-random worlds.
+
+`checks/Harness.java` runs the Resolver of each distribution without maven-core, on the same repositories and with the session settings that Maven uses. It is the only way to run the transitive dependency manager of 1.9.27. `corpus.py` compares it with the model and with Maven and names the stage in which two sessions part. Worlds with a reactor or a model error are left out.
 
 | Command | What it does |
 |---|---|
 | `python3 checks/corpus.py` | All fixtures on both distributions in every collector mode |
 | `python3 checks/corpus.py --only NAME --keep DIR` | One fixture, keeping POMs, repository and logs in DIR |
 | `python3 checks/compare.py` | Bounded configurations on TLC and everystate. TLC is the reference. |
-| `python3 checks/corpus.py --generated 500 --seed 1 --kind rich` | Generated worlds: `plain`, `rich` (ranges, types, wildcards, relocations), `layered` (acyclic) or `raw` (parents, properties, profiles, BOMs) |
+| `python3 checks/corpus.py --generated 500 --seed 1 --kind rich` | Generated worlds: `plain`, `rich` (ranges, types, wildcards, relocations), `layered` (acyclic), `raw` (parents, properties, profiles, BOMs) or `managed` (management in every POM) |
 | `python3 checks/versions.py` | Version order and ranges against the Resolver classes |
 | `python3 checks/mutations.py` | Each rule broken on purpose, with the fixture that must notice |
 

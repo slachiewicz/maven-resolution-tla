@@ -23,6 +23,7 @@
 (* "" is unset. excl is a sequence of [g, a] patterns, "*" matches all.    *)
 (* A session is [resolver |-> 1 (1.9.27) or 2 (2.0.27),                    *)
 (*   collector |-> "bf" or "df", skipper |-> "ga", "gav" or "none",        *)
+(*   manager |-> "classic" or "transitive",                                *)
 (*   timing |-> "early", "late" or "last", see Ask].                       *)
 (***************************************************************************)
 LOCAL INSTANCE Integers
@@ -65,30 +66,113 @@ Label(d) == Name(d) \o ":" \o d.ver
 Art(d) == <<Key(d), d.ver, d.path, d.type>>
 
 -----------------------------------------------------------------------------
-(* Management and selection: ClassicDependencyManager, and the scope,      *)
-(* optional and exclusion selectors of MavenRepositorySystemUtils.         *)
+(* Management and selection: ClassicDependencyManager,                     *)
+(* TransitiveDependencyManager, and the scope, optional and exclusion      *)
+(* selectors of MavenRepositorySystemUtils.                                *)
+
+\* A manager is [depth, layers]. depth counts derivations, 1 for the direct
+\* dependencies. A layer maps keys to rules, [ver, scope, path, optional,
+\* excl]. The classic manager has the project's rules as its only layer. The
+\* transitive one of 2.0.27 has one layer per POM on the path, from the root,
+\* and a layer holds only keys that no earlier layer has. In 1.9.27 all rules
+\* are merged into one layer.
+\* In 1.9.27 excl maps to the owner of a set in st.sets, because a derived
+\* manager shares the sets of its parent, and additions reach all owners.
+\* Elsewhere excl holds the set itself.
+Shares(session) == session.manager = "transitive" /\ session.resolver = 1
 
 \* The first entry that sets a property wins.
 ManagedValue(managed, key, field) ==
     LET hits == {i \in DOMAIN managed : Key(Normal(managed[i])) = key /\ managed[i][field] # ""}
     IN IF hits = {} THEN "" ELSE managed[MinOf(hits)][field]
 
-\* Exclusions of all matching entries accumulate and also reach direct
-\* dependencies. Everything else applies from depth two.
+\* Exclusions of all matching entries accumulate.
 ManagedExclusions(managed, key) ==
     UNION {Elems(managed[i].excl) : i \in {j \in DOMAIN managed : Key(Normal(managed[j])) = key}}
 
-\* PremanagedDependency.create. A managed scope other than system drops the
-\* local path, system scope takes the managed one. keep leaves the version.
-Manage(managed, depth, d, keep) ==
+KeysWith(managed, Has(_)) == {Key(Normal(managed[i])) : i \in {j \in DOMAIN managed : Has(managed[j])}}
+LayerOf(managed) ==
+    LET rules(field) == [k \in KeysWith(managed, LAMBDA d : d[field] # "") |-> ManagedValue(managed, k, field)]
+    IN [ver |-> rules("ver"), scope |-> rules("scope"), path |-> rules("path"),
+        optional |-> KeysWith(managed, LAMBDA d : d.optional),
+        excl |-> [k \in KeysWith(managed, LAMBDA d : d.excl # <<>>) |-> ManagedExclusions(managed, k)]]
+
+Without(f, known) == [k \in DOMAIN f \ known |-> f[k]]
+Over(f, g) == [k \in DOMAIN f \cup DOMAIN g |-> IF k \in DOMAIN f THEN f[k] ELSE g[k]]
+Known(mgr, field) == UNION {DOMAIN mgr.layers[i][field] : i \in DOMAIN mgr.layers}
+Empty(layer) == layer.optional = {} /\ \A f \in {"ver", "scope", "path", "excl"} : DOMAIN layer[f] = {}
+
+\* deriveChildManager, for the POM at the end of path with these rules.
+\* Returns the manager and the exclusion sets of 1.9.27.
+Derive(session, mgr, managed, path, sets) ==
+    LET new   == LayerOf(managed)
+        down  == mgr.depth + 1
+        same  == [mgr |-> mgr, sets |-> sets]
+    IN IF session.manager = "classic" THEN [same EXCEPT !.mgr.depth = 2]
+       ELSE IF Shares(session)
+       THEN LET old    == mgr.layers[1]
+                fresh  == DOMAIN new.excl \ DOMAIN old.excl
+                owner(k) == IF k \in fresh THEN <<path, k>> ELSE old.excl[k]
+                added  == {owner(k) : k \in DOMAIN new.excl}
+                gain(o) == UNION {new.excl[k] : k \in {x \in DOMAIN new.excl : owner(x) = o}}
+            IN [mgr |-> [depth |-> down,
+                         layers |-> <<[ver |-> Over(old.ver, new.ver), scope |-> Over(old.scope, new.scope),
+                                       path |-> Over(old.path, new.path), optional |-> old.optional \cup new.optional,
+                                       excl |-> [k \in DOMAIN old.excl \cup fresh |-> owner(k)]]>>],
+                sets |-> [o \in DOMAIN sets \cup added |->
+                             (IF o \in DOMAIN sets THEN sets[o] ELSE {}) \cup (IF o \in added THEN gain(o) ELSE {})]]
+       \* isInheritedDerived: scope and optional come from the root only.
+       ELSE LET layer == [ver |-> Without(new.ver, Known(mgr, "ver")), scope |-> [x \in {} |-> ""], optional |-> {},
+                          path |-> Without(new.path, Known(mgr, "path")), excl |-> new.excl]
+            IN IF mgr.depth >= 2 /\ Empty(layer) /\ Empty(mgr.layers[mgr.depth]) THEN same
+               ELSE [mgr |-> [depth |-> down, layers |-> Append(mgr.layers, layer)], sets |-> sets]
+
+\* The manager of the direct dependencies.
+RootManager(session, w) ==
+    LET layer == LayerOf(w.managed)
+        owned == [k \in DOMAIN layer.excl |-> <<<<>>, k>>]
+    IN IF Shares(session)
+       THEN [mgr |-> [depth |-> 1, layers |-> <<[layer EXCEPT !.excl = owned]>>],
+             sets |-> [o \in {owned[k] : k \in DOMAIN owned} |-> layer.excl[o[2]]]]
+       ELSE [mgr |-> [depth |-> 1, layers |-> <<layer>>], sets |-> [x \in {} |-> {}]]
+
+Content(session, mgr, sets) ==
+    IF Shares(session) THEN [k \in DOMAIN mgr.layers[1].excl |-> sets[mgr.layers[1].excl[k]]] ELSE <<>>
+\* What equals of the managers compares. It leaves local paths out. From depth
+\* two on all classic managers are equal.
+ManagerId(session, mgr, sets) ==
+    IF session.manager = "classic" THEN <<>>
+    ELSE <<mgr.depth, Content(session, mgr, sets),
+           [i \in DOMAIN mgr.layers |-> <<mgr.layers[i].ver, mgr.layers[i].scope, mgr.layers[i].optional,
+                                          IF Shares(session) THEN <<>> ELSE mgr.layers[i].excl>>]>>
+
+\* The rule for this key in the layers up to the last one that counts.
+\* LayeredMap.get starts with the newest layer. That the outermost rule wins
+\* is due to Derive, which records a key only once.
+Rule(mgr, field, key, last) ==
+    LET hits == {i \in 1..last : key \in DOMAIN mgr.layers[i][field]}
+    IN IF hits = {} THEN "" ELSE mgr.layers[CHOOSE i \in hits : \A j \in hits : j <= i][field][key]
+RuledExclusions(session, mgr, sets, key) ==
+    UNION {IF Shares(session) THEN sets[mgr.layers[i].excl[key]] ELSE mgr.layers[i].excl[key] :
+              i \in {n \in DOMAIN mgr.layers : key \in DOMAIN mgr.layers[n].excl}}
+
+\* manageDependency and PremanagedDependency.create. A managed scope other than
+\* system drops the local path, system scope takes the managed one. In 2.0.27
+\* the rules of a POM for versions do not count for its own dependencies.
+\* Exclusions count from depth one, everything else from depth two. keep
+\* leaves the version.
+Manage(session, mgr, sets, d, keep) ==
     LET key   == Key(d)
-        far   == depth >= 2
-        ver   == IF far /\ ~keep THEN ManagedValue(managed, key, "ver") ELSE ""
-        scope == IF far THEN ManagedValue(managed, key, "scope") ELSE ""
-        path  == IF far THEN ManagedValue(managed, key, "path") ELSE ""
+        far   == mgr.depth >= 2
+        all   == Len(mgr.layers)
+        above == IF session.manager = "transitive" /\ session.resolver = 2 THEN all - 1 ELSE all
+        ver   == IF far /\ ~keep THEN Rule(mgr, "ver", key, above) ELSE ""
+        scope == IF far THEN Rule(mgr, "scope", key, above) ELSE ""
+        path  == IF far THEN Rule(mgr, "path", key, all) ELSE ""
         final == Or(scope, d.scope)
     IN [d |-> [d EXCEPT !.ver = Or(ver, @), !.scope = final,
-                        !.excl = @ \cup ManagedExclusions(managed, key),
+                        !.optional = @ \/ (far /\ \E i \in 1..above : key \in mgr.layers[i].optional),
+                        !.excl = @ \cup RuledExclusions(session, mgr, sets, key),
                         !.path = IF scope # "" /\ scope # "system" THEN ""
                                  ELSE IF final = "system" THEN Or(path, @) ELSE @],
         fixed |-> scope # ""]
@@ -129,7 +213,8 @@ Follow(w, d, from) ==
     LET pom   == IF PomId(d) \in DOMAIN w.poms THEN w.poms[PomId(d)] ELSE NoPom
         to    == pom.moved[1]
         there == [d EXCEPT !.g = Or(to.g, @), !.a = Or(to.a, @), !.ver = Or(to.ver, @)]
-    IN IF pom.moved = <<>> \/ there = d THEN [d |-> d, from |-> from, deps |-> pom.deps, broken |-> pom.broken]
+    IN IF pom.moved = <<>> \/ there = d
+       THEN [d |-> d, from |-> from, deps |-> pom.deps, managed |-> pom.managed, broken |-> pom.broken]
        ELSE Follow(w, there, from \cup {Key(d)})
 
 -----------------------------------------------------------------------------
@@ -139,10 +224,19 @@ Follow(w, d, from) ==
 (* children; a DataPool hit uses those of the first node with the same     *)
 (* artifact, selector and manager; every other node owns its list.         *)
 
-\* ctx: path and keys of the parents, and the exclusions in force.
-Enter(ctx, node, d) == [path |-> node.at, keys |-> Append(ctx.keys, Key(d)), excl |-> ctx.excl \cup d.excl]
-\* From depth two on, managers and the scope and optional selectors are equal.
-PoolKey(ctx, d) == <<Art(d), ctx.excl \cup d.excl>>
+\* ctx: path and keys of the parents, the exclusions in force and the manager.
+Enter(ctx, node, d, mgr) ==
+    [path |-> node.at, keys |-> Append(ctx.keys, Key(d)), excl |-> ctx.excl \cup d.excl, mgr |-> mgr]
+
+\* DataPool.toKey. From depth two on, the scope and optional selectors are
+\* equal. The hash of a manager stays as it was when the key was made, while
+\* equals looks at the sets as they are now. So both must agree for a hit.
+PoolKey(session, ctx, d, mgr, sets) == <<Art(d), ctx.excl \cup d.excl, ManagerId(session, mgr, sets)>>
+PoolHits(session, st, key, mgr, sets) ==
+    IF key \notin DOMAIN st.pool THEN <<>>
+    ELSE SelectSeq(st.pool[key], LAMBDA e : Content(session, e.mgr, sets) = Content(session, mgr, sets))
+PoolAdd(pool, key, list, mgr) ==
+    Put(pool, key, (IF key \in DOMAIN pool THEN pool[key] ELSE <<>>) \o <<[list |-> list, mgr |-> mgr]>>)
 \* DefaultDependencyCycle.find ignores the version.
 Repeats(ctx, d) == {k \in DOMAIN ctx.keys : ctx.keys[k] = Key(d)}
 
@@ -168,7 +262,7 @@ Df(session, w, ds, ctx, st) ==
     ELSE Df(session, w, Tail(ds), ctx, DfOne(session, w, Normal(Head(ds)), ctx, {}, FALSE, st))
 
 DfOne(session, w, raw, ctx, from, keep, st) ==
-    LET m == Manage(w.managed, Len(ctx.path) + 1, raw, keep)
+    LET m == Manage(session, ctx.mgr, st.sets, raw, keep)
         c == Candidates(session, w, m.d)
     IN IF ~Selects(ctx, raw) THEN st
        ELSE IF c = <<>> THEN Failed(st, "no-version", m.d)
@@ -178,22 +272,23 @@ DfVersions(session, w, m, ctx, from, versions, st) ==
     IF versions = <<>> THEN st
     ELSE LET asked == [m.d EXCEPT !.ver = Head(versions)]
              leaf  == m.d.path # ""
-             found == IF leaf THEN [d |-> asked, from |-> {}, deps |-> <<>>, broken |-> FALSE] ELSE Follow(w, asked, {})
+             found == IF leaf THEN [d |-> asked, from |-> {}, deps |-> <<>>, managed |-> <<>>, broken |-> FALSE] ELSE Follow(w, asked, {})
              d     == found.d
              range == IF IsRange(w, m.d.ver) THEN w.ranges[m.d.ver] ELSE <<>>
              node  == Node(ctx, st, m, d, asked.ver, range, from)
-             key   == PoolKey(ctx, d)
              deps  == IF Handler(d.type).fat THEN <<>> ELSE found.deps
-             hit   == deps # <<>> /\ key \in DOMAIN st.pool
+             below == Derive(session, ctx.mgr, found.managed, node.at, st.sets)
+             key   == PoolKey(session, ctx, d, below.mgr, below.sets)
+             hits  == PoolHits(session, st, key, below.mgr, below.sets)
              next  ==
                 IF found.broken THEN Failed([st EXCEPT !.nodes = Append(@, node)], "bad-descriptor", asked)
                 ELSE IF Repeats(ctx, d) # {} THEN [st EXCEPT !.nodes = Append(@, node)]
                 ELSE IF found.from # {}
                      THEN DfOne(session, w, d, ctx, found.from, d.g = asked.g /\ d.a = asked.a, st)
-                ELSE IF hit THEN [st EXCEPT !.nodes = Append(@, [node EXCEPT !.list = st.pool[key]])]
-                ELSE LET here == [st EXCEPT !.nodes = Append(@, node)]
-                     IN IF deps = <<>> THEN here
-                        ELSE Df(session, w, deps, Enter(ctx, node, d), [here EXCEPT !.pool = Put(@, key, node.at)])
+                ELSE IF deps = <<>> THEN [st EXCEPT !.nodes = Append(@, node)]
+                ELSE IF hits # <<>> THEN [st EXCEPT !.nodes = Append(@, [node EXCEPT !.list = hits[1].list]), !.sets = below.sets]
+                ELSE Df(session, w, deps, Enter(ctx, node, d, below.mgr),
+                        [st EXCEPT !.nodes = Append(@, node), !.pool = PoolAdd(@, key, node.at, below.mgr), !.sets = below.sets])
          IN IF session.resolver = 1 /\ found.from # {} /\ Repeats(ctx, d) = {} THEN next
             ELSE DfVersions(session, w, m, ctx, from, Tail(versions), next)
 
@@ -226,12 +321,14 @@ Ask(session, w, asked, d) ==
     ELSE LET own == AddAnswers(w, asked, d, {AskId(d, d.ver)})
          IN IF session.timing = "late" THEN own ELSE Spread(session, w, own, d)
 
-RECURSIVE Enqueue(_, _, _, _, _)
-Enqueue(session, w, ds, ctx, st) ==
+\* keep leaves the versions of the new entries alone. doRecurse gets it from the
+\* relocation that led to their parent. df has no such parameter.
+RECURSIVE Enqueue(_, _, _, _, _, _)
+Enqueue(session, w, ds, ctx, keep, st) ==
     IF ds = <<>> THEN st
     ELSE LET raw == Normal(Head(ds))
-             m   == Manage(w.managed, Len(ctx.path) + 1, raw, FALSE)
-         IN Enqueue(session, w, Tail(ds), ctx,
+             m   == Manage(session, ctx.mgr, st.sets, raw, keep)
+         IN Enqueue(session, w, Tail(ds), ctx, keep,
                     IF ~Selects(ctx, raw) THEN st
                     ELSE [st EXCEPT !.queue = Append(@, [ctx |-> ctx, m |-> m]), !.asked = Ask(session, w, @, m.d)])
 
@@ -274,20 +371,25 @@ Skip(session, sk, node) ==
                                       !.rivals = IF clean /\ ~exempt THEN @ \cup {<<node.key, node.d.ver>>} ELSE @]]
 
 \* processDependency for one queue entry. versions is used from the end,
-\* which gives descending order.
-RECURSIVE BfVersions(_, _, _, _, _, _, _)
-BfVersions(session, w, m, ctx, from, versions, st) ==
+\* which gives descending order. fixed is disableVersionManagement. 2.0.27 asks
+\* the pool with the manager of the parent first (speculativeKey), and derives
+\* the own one only if that fails.
+RECURSIVE BfVersions(_, _, _, _, _, _, _, _)
+BfVersions(session, w, m, ctx, from, fixed, versions, st) ==
     IF versions = <<>> THEN st
     ELSE LET answer == st.asked[AskId(m.d, m.d.ver)]
              asked  == [m.d EXCEPT !.ver = versions[Len(versions)], !.path = answer.path, !.type = answer.type]
-             found  == IF answer.path # "" THEN [d |-> asked, from |-> {}, deps |-> <<>>, broken |-> FALSE] ELSE Follow(w, asked, {})
+             found  == IF answer.path # "" THEN [d |-> asked, from |-> {}, deps |-> <<>>, managed |-> <<>>, broken |-> FALSE] ELSE Follow(w, asked, {})
              d      == found.d
              node   == Node(ctx, st, m, d, asked.ver, answer.range, from)
-             key    == PoolKey(ctx, d)
              deps   == IF m.d.path # "" \/ Handler(m.d.type).fat THEN <<>> ELSE found.deps
-             hit    == deps # <<>> /\ key \in DOMAIN st.pool
+             early  == IF session.resolver = 1 THEN <<>>
+                       ELSE PoolHits(session, st, PoolKey(session, ctx, d, ctx.mgr, st.sets), ctx.mgr, st.sets)
+             below  == Derive(session, ctx.mgr, found.managed, node.at, st.sets)
+             key    == PoolKey(session, ctx, d, below.mgr, below.sets)
+             hits   == early \o PoolHits(session, st, key, below.mgr, below.sets)
              keep   == d.g = asked.g /\ d.a = asked.a
-             again  == Manage(w.managed, Len(ctx.path) + 1, d, keep)
+             again  == Manage(session, ctx.mgr, st.sets, d, keep)
              moves  == found.from # {} /\ Repeats(ctx, d) = {}
              skip   == Skip(session, st.sk, node)
              here   == [st EXCEPT !.nodes = Append(@, node)]
@@ -300,14 +402,15 @@ BfVersions(session, w, m, ctx, from, versions, st) ==
                                    s == [st EXCEPT !.asked = LET a == Ask(session, w, @, again.d)
                                                          IN IF session.timing = "late" THEN Spread(session, w, a, again.d) ELSE a]
                                IN IF c = <<>> THEN Failed(s, "no-version", again.d)
-                                  ELSE BfVersions(session, w, again, ctx, found.from, c, s)
-                ELSE IF hit THEN [st EXCEPT !.nodes = Append(@, [node EXCEPT !.list = st.pool[key]])]
-                ELSE IF skip.expand /\ deps # <<>>
-                     THEN Enqueue(session, w, deps, Enter(ctx, node, d),
-                                  [here EXCEPT !.sk = skip.sk, !.pool = Put(@, key, node.at)])
-                ELSE [here EXCEPT !.sk = skip.sk]
+                                  ELSE BfVersions(session, w, again, ctx, found.from, keep, c, s)
+                ELSE IF deps = <<>> THEN [here EXCEPT !.sk = skip.sk]
+                ELSE IF hits # <<>> THEN [st EXCEPT !.nodes = Append(@, [node EXCEPT !.list = hits[1].list]), !.sets = below.sets]
+                ELSE IF skip.expand
+                     THEN Enqueue(session, w, deps, Enter(ctx, node, d, below.mgr), fixed,
+                                  [here EXCEPT !.sk = skip.sk, !.pool = PoolAdd(@, key, node.at, below.mgr), !.sets = below.sets])
+                ELSE [here EXCEPT !.sk = skip.sk, !.sets = below.sets]
          IN IF moves /\ session.resolver = 1 THEN next
-            ELSE BfVersions(session, w, m, ctx, from, Front(versions), next)
+            ELSE BfVersions(session, w, m, ctx, from, fixed, Front(versions), next)
 
 RECURSIVE Bf(_, _, _)
 Bf(session, w, st) ==
@@ -316,14 +419,16 @@ Bf(session, w, st) ==
              c == Candidates(session, w, q.m.d)
              s == [st EXCEPT !.queue = Tail(@), !.asked = IF session.timing = "late" THEN Spread(session, w, @, q.m.d) ELSE @]
          IN Bf(session, w, IF c = <<>> THEN Failed(s, "no-version", q.m.d)
-                           ELSE BfVersions(session, w, q.m, q.ctx, {}, c, s))
+                           ELSE BfVersions(session, w, q.m, q.ctx, {}, FALSE, c, s))
 
 Collected(session, w) ==
-    LET top  == [path |-> <<>>, keys |-> <<>>, excl |-> {}]
+    LET root == RootManager(session, w)
+        top  == [path |-> <<>>, keys |-> <<>>, excl |-> {}, mgr |-> root.mgr]
         none == [x \in {} |-> <<>>]
-        st   == [nodes |-> <<>>, pool |-> none, errors |-> {}, queue |-> <<>>, asked |-> none, sk |-> NoSkips]
+        st   == [nodes |-> <<>>, pool |-> none, errors |-> {}, queue |-> <<>>, asked |-> none, sk |-> NoSkips,
+                 sets |-> root.sets]
     IN IF session.collector = "df" THEN Df(session, w, w.direct, top, st)
-       ELSE Bf(session, w, Enqueue(session, w, w.direct, top, st))
+       ELSE Bf(session, w, Enqueue(session, w, w.direct, top, FALSE, st))
 
 \* Node numbers in a child list, in the order in which they were added.
 ListOf(nodes, owner) == SelectSeq([n \in DOMAIN nodes |-> n], LAMBDA n : Front(nodes[n].at) = owner)
@@ -521,14 +626,16 @@ DeriveScope(parent, child) ==
 \* appear in several rows.
 Last(r) == r.path[Len(r.path)]
 
-\* State.deriveScope: managed scopes and those of resolved ids are final. A
-\* processed id without a winner keeps the declared scope.
+\* State.deriveScope: managed scopes and those of resolved ids are final. It
+\* reads the scope that the node has now, so a winner has the one that setScope
+\* gave it, managed or not. A processed id without a winner keeps the declared
+\* scope.
 RECURSIVE PathScope(_, _, _, _)
 PathScope(nodes, st, path, target) ==
     LET r == nodes[path[Len(path)]]
-    IN IF r.mscope THEN r.scope
-       ELSE IF ~target /\ r.key \in DOMAIN st.won
-            THEN IF st.won[r.key] = 0 THEN r.scope ELSE st.scope[r.key]
+    IN IF ~target /\ r.key \in DOMAIN st.won
+       THEN IF st.won[r.key] = 0 THEN r.scope ELSE st.scope[r.key]
+       ELSE IF r.mscope THEN r.scope
        ELSE IF Len(path) = 1 THEN r.scope
        ELSE DeriveScope(PathScope(nodes, st, Front(path), FALSE), r.scope)
 
@@ -659,7 +766,8 @@ Resolve(session, w) ==
         dirty  == [i \in DOMAIN rows |->
                       [path  |-> [k \in DOMAIN rows[i].path |->
                                      LET r == nodes[rows[i].path[k]] IN r.d.a \o ":" \o r.d.ver],
-                       scope |-> nodes[rows[i].node].scope, loop |-> rows[i].loop]]
+                       scope |-> nodes[rows[i].node].scope, loop |-> rows[i].loop,
+                       fixed |-> nodes[rows[i].node].mscope, file |-> nodes[rows[i].node].d.path]]
         \* DependencyCollectorDelegate.collectDependencies runs the transformer
         \* even after failures and adds its exception to them. Artifacts are
         \* resolved only if there was none, and DefaultArtifactResolver goes on
