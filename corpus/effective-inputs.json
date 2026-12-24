@@ -465,5 +465,13 @@
 {"name": "relocation-to-reactor-module",
  "why": "The published old is relocated to s. The loop in loadPom then finds s in the workspace and ignores the relocation that s declares.",
  "modules": {"s:1": {"moved": "g:t:1", "deps": ["x:1"]}}, "poms": {"old:1": {"moved": "g:s:1"}, "t:1": ["y:1"]}, "direct": ["old:1"],
- "expected": {"compile": "s-1 x-1", "runtime": "s-1 x-1", "test": "s-1 x-1"}}
+ "expected": {"compile": "s-1 x-1", "runtime": "s-1 x-1", "test": "s-1 x-1"}},
+{"name": "import-bom-failing-manages-nothing",
+ "why": "The build of m fails for the missing n, so importDependencyManagement continues before it adds the management of m. x gets no version from there, and the project has a second error.",
+ "managed": ["m:1 type=pom scope=import"], "poms": {"m:1": {"managed": ["x:1", "n:1 type=pom scope=import"]}}, "absent": ["n:1"], "direct": ["x"],
+ "expected": "model-error/import,invalid"},
+{"name": "import-bom-failing-beside-another",
+ "why": "Control for import-bom-failing-manages-nothing. The loop goes on with the next BOM, which manages x, so the missing n is the only error.",
+ "managed": ["m:1 type=pom scope=import", "o:1 type=pom scope=import"], "poms": {"m:1": {"managed": ["n:1 type=pom scope=import"]}, "o:1": {"managed": ["x:1"]}}, "absent": ["n:1"], "direct": ["x"],
+ "expected": "model-error/import"}
 ]
