@@ -191,6 +191,22 @@ WALL 245s EXIT_CODE 0
 
 Seeds that no earlier result in FINDINGS.md or verify.sh uses. All seven modes.
 
+| Kind | Seed | Worlds | Full | Status-only | Timing | Mismatches | Timeouts | Certified worlds | Wall |
+|---|---|---|---|---|---|---|---|---|---|
+| plain | 101 | 300 | 2,100 | 0 | 0 | 0 | 0 | 96 | 46 s |
+| rich | 101 | 200 | 1,386 | 14 | 0 | 0 | 0 | 18 | 66 s |
+| rich | 102 | 200 | 1,389 | 11 | 0 | 0 | 0 | 20 | 61 s |
+| rich | 103 | 200 | 1,386 | 14 | 0 | 0 | 0 | 14 | 84 s |
+| layered | 101 | 300 | 2,086 | 14 | 0 | 0 | 0 | 298 | 71 s |
+| raw | 101 | 200 | 1,400 | 0 | 0 | 0 | 0 | 29 | 115 s |
+| raw | 102 | 200 | 1,400 | 0 | 0 | 0 | 0 | 19 | 105 s |
+| Total | | 1,600 | 11,147 | 53 | 0 | 0 | 0 | 494 | |
+
+- All 53 status-only comparisons are `version-conflict`. The raw worlds never
+  fail on either side, so they do not test model-building errors.
+- everystate repeated the predictions for the first 100 worlds of each shard only.
+- The certificate refuted no world. It did not cover the 1,106 others.
+
 ### plain, seed 101, 300 worlds
 
 Commit `6e274aa68035283e6cb9a8ef51950a573f753eb8`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
@@ -350,6 +366,16 @@ WALL 105s EXIT_CODE 0
 This checks the safety invariants of `MavenResolution.tla` only. It says nothing
 about `Resolver.tla`, `Effective.tla` or Maven itself.
 
+| Checker | Result | Generated | Distinct | Queue | Depth | Wall |
+|---|---|---|---|---|---|---|
+| TLC, 2 workers, 4 GB heap | no error | 33,339,600 | 27,692,448 | 0 | 6 | 384 s |
+| everystate, 2 workers, 5 GB limit | out of memory, exit 255 | | | | | 44 s |
+| everystate, 1 worker, 6800 MB limit | no error | 33,339,600 | 27,692,448 | 0 | 6 | 232 s |
+| everystate, 1 worker, 5 GB limit | no error | 33,339,600 | 27,692,448 | 0 | 6 | 230 s |
+
+The checkers agree when everystate runs with one worker. No run reached the
+25 minute timeout. The 5 GB limit was set for this run and is not a default.
+
 ### TLC
 
 Commit `b62c31cf0cd73741b1b728f837091eb51a14bd89`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
@@ -421,4 +447,81 @@ The depth of the complete state graph search is 6.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 1 and the 95th percentile is 1).
 Finished in 06min 23s at (2026-12-24 09:32:09)
 WALL 384s EXIT_CODE 0
+```
+
+### everystate, 2 workers, 5 GB limit: out of memory
+
+Commit `ecc95a17d2665ec8432adb36d6b5c1cf1c549b54`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
+
+```
+$ timeout 25m $EVERYSTATE -workers 2 -Xmx5g -config MC_exhaustive.cfg MC_exhaustive.tla
+TLC2 Version 2.19 of 08 August 2024 (everystate 0.4.14)
+Running breadth-first search Model-Checking with fp 0 and seed 0 with 2 workers on 2 cores with 0MB heap and 0MB offheap memory (everystate 0.4.14, Rust, HashFPSet, MemStateQueue).
+Parsing file /home/claude/wp/heavy/MC_exhaustive.tla
+Parsing file /home/claude/wp/heavy/MavenResolution.tla
+Semantic processing of module MavenResolution
+Semantic processing of module MC_exhaustive
+Starting... (2026-12-24 08:32:11)
+Error: Java ran out of memory.  Running Java with a larger memory allocation
+pool (heap) may fix this.  But it won't help if some state has an enormous
+number of successor states, or if TLC must compute the value of a huge set.
+java.lang.OutOfMemoryError: everystate exceeded -Xmx5g.
+Finished in 44s at (2026-12-24 08:32:55)
+WALL 44s EXIT_CODE 255
+```
+
+### everystate, 1 worker, 6800 MB limit
+
+Commit `ecc95a17d2665ec8432adb36d6b5c1cf1c549b54`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
+
+```
+$ timeout 25m $EVERYSTATE -workers 1 -Xmx6800m -config MC_exhaustive.cfg MC_exhaustive.tla
+TLC2 Version 2.19 of 08 August 2024 (everystate 0.4.14)
+Running breadth-first search Model-Checking with fp 0 and seed 0 with 1 worker on 1 cores with 0MB heap and 0MB offheap memory (everystate 0.4.14, Rust, HashFPSet, MemStateQueue).
+Parsing file /home/claude/wp/heavy/MC_exhaustive.tla
+Parsing file /home/claude/wp/heavy/MavenResolution.tla
+Semantic processing of module MavenResolution
+Semantic processing of module MC_exhaustive
+Starting... (2026-12-24 08:33:05)
+Computing initial states...
+Finished computing initial states: 5647152 distinct states generated at 2026-12-24 08:34:13.
+Progress(4) at 2026-12-24 08:35:13: 18,165,553 states generated, 18,114,481 distinct states found, 5,596,080 states left on queue.
+Progress(5) at 2026-12-24 08:36:13: 26,213,169 states generated, 24,987,109 distinct states found, 4,421,092 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.5E-6
+33339600 states generated, 27692448 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 1 and the 95th percentile is 1).
+Finished in 03min 51s at (2026-12-24 08:36:57)
+WALL 232s EXIT_CODE 0
+```
+
+### everystate, 1 worker, 5 GB limit
+
+Commit `ecc95a17d2665ec8432adb36d6b5c1cf1c549b54`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
+
+```
+$ timeout 25m $EVERYSTATE -workers 1 -Xmx5g -config MC_exhaustive.cfg MC_exhaustive.tla
+TLC2 Version 2.19 of 08 August 2024 (everystate 0.4.14)
+Running breadth-first search Model-Checking with fp 0 and seed 0 with 1 worker on 1 cores with 0MB heap and 0MB offheap memory (everystate 0.4.14, Rust, HashFPSet, MemStateQueue).
+Parsing file /home/claude/wp/heavy/MC_exhaustive.tla
+Parsing file /home/claude/wp/heavy/MavenResolution.tla
+Semantic processing of module MavenResolution
+Semantic processing of module MC_exhaustive
+Starting... (2026-12-24 08:37:03)
+Computing initial states...
+Finished computing initial states: 5647152 distinct states generated at 2026-12-24 08:38:10.
+Progress(4) at 2026-12-24 08:39:10: 18,127,665 states generated, 18,077,389 distinct states found, 5,596,876 states left on queue.
+Progress(5) at 2026-12-24 08:40:10: 26,242,865 states generated, 25,007,421 distinct states found, 4,411,708 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.5E-6
+33339600 states generated, 27692448 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 1 and the 95th percentile is 1).
+Finished in 03min 50s at (2026-12-24 08:40:53)
+WALL 230s EXIT_CODE 0
 ```
