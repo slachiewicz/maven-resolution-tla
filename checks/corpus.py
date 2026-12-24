@@ -192,7 +192,7 @@ def predict_part(worlds, engine, work, changed):
     predictions = []
     certificates = json.loads((folder / "certificates.json").read_text())
     descriptors = json.loads((folder / "descriptors.json").read_text())
-    for row, read, certificate in zip(json.loads((folder / "predictions.json").read_text()), descriptors, certificates):
+    for item, row, read, certificate in zip(worlds, json.loads((folder / "predictions.json").read_text()), descriptors, certificates):
         results = dict(zip([*SESSIONS, *ALONE], row))
         for version, mode, timing in results:
             own = results[version, mode, timing]
@@ -200,7 +200,10 @@ def predict_part(worlds, engine, work, changed):
                 # A world without POMs has no table, but an empty list.
                 own["descriptors"] = dict(read[2 if version not in VERSIONS else VERSIONS[version][1] - 1])
             else:
-                results[version, mode, timing] = results[version, mode, "late"] or results["3.9.16", mode, timing]
+                # Left out by Same in Predict.tla: like Maven, or like "late".
+                like_maven = version not in VERSIONS and not item["user"]
+                results[version, mode, timing] = results["3.9.16" if like_maven else version, mode,
+                                                         timing if like_maven else "late"]
         results["certificate"] = certificate
         predictions.append(results)
     return predictions
