@@ -5,8 +5,9 @@
 ## Gaps of P4a
 
 The fixtures were pushed in 95377ee, before the model or Maven ran on them. P4a had already reported Maven's result for
-a missing parent and for an invalid module, so those are not blind. The others follow from the sources only. Maven agreed
-with all 14 on the first run. The model failed 10 of them.
+a missing parent and for an invalid module, so those are not blind. The others follow from the sources only. The model
+failed 10 of the 14. Maven agrees with all of them. The first run could only show which modules were invalid, their
+causes were compared once the harness read them (cc1519d).
 
 | Gap | Commit | Source | Fixtures |
 |---|---|---|---|
