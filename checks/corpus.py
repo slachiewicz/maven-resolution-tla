@@ -972,6 +972,8 @@ def check_model(fixtures, worlds, predictions, work, generated, changed, results
                       *fixture.get("overrides", {}).values()]:
             if isinstance(value, str) and "/" not in value and value != "endless":
                 found.append(f"the expected {value} states no cause or artifact")
+            elif isinstance(value, dict) and not {*value["compile"].split(), *value["runtime"].split()} <= {*value["test"].split()}:
+                found.append(f"the expected test classpath {value['test']!r} lacks a compile or runtime artifact")
         results.judge("expectation", n, {"status": "ok"}, found)
 
 

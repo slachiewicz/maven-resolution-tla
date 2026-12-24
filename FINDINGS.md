@@ -66,7 +66,7 @@ Same versions and models as priority 5. No rule and no expectation changed. How 
 | fast, default modes | 12,309 | 9,034 | 16 | 16 | 0 | 3,243 | 0 |
 | full, all modes | 115,289 | 94,354 | 108 | 52 | 0 | 20,775 | 0 |
 
-The two wrong expectations of priority 5 are unchanged. They are the only mismatches, and only for `test`. matrix.sh and
+The mismatches in this table all come from the two wrong expectations of priority 5, corrected afterwards (b53b206). matrix.sh and
 MC_exhaustive passed as well.
 
 ## Priority 5: management and the standalone harness, 2026-12-24
