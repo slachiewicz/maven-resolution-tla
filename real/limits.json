@@ -1,0 +1,5 @@
+{
+ "closure": {"timeout": 1200, "options": ["-Xmx5g"], "arguments": ["-workers", "2"]},
+ "tlc": {"timeout": 1200, "options": ["-Xmx5g"], "arguments": ["-workers", "2"]},
+ "everystate": {"timeout": 600}
+}
