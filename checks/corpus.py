@@ -975,19 +975,25 @@ def check_model(fixtures, worlds, predictions, work, generated, changed, results
         results.judge("expectation", n, {"status": "ok"}, found)
 
 
-def check(fixtures, modes, work, generated=False, changed=None, model_only=False):
+def check(fixtures, modes, work, generated=False, changed=None, model_only=False, only=None):
     """Evaluate the model, run Maven and the harness, and compare. Returns the
-    outcomes and the observations of the harness."""
+    outcomes and the observations of the harness. only limits the run to
+    one session of Maven or the harness, for checks/minimize.py."""
     worlds, count = [world(f) for f in fixtures], len(fixtures)
     results, standalone = Outcomes([f["name"] for f in fixtures]), {}
     predictions = predict(worlds, "tlc", work, changed)
-    check_model(fixtures, worlds, predictions, work, generated, changed, results)
+    if not only:
+        check_model(fixtures, worlds, predictions, work, generated, changed, results)
+    wanted_by = lambda source, version: [m for m in chosen(version, modes) if only in (None, f"{source} {version} {m}")]
     for version, (home, _, _) in {} if model_only else VERSIONS.items():
+        in_maven, in_harness = wanted_by("maven", version), wanted_by("harness", version)
+        if not in_maven and not in_harness:
+            continue
         crash = {n for n, p in enumerate(predictions) for m in VERSIONS[version][2] for t in TIMINGS
                  if p[version, m, t]["status"] in ("endless", "model-error")}
         alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
         base, declared, by_maven = workspace(worlds, home, work, alone), {}, {}
-        for mode in chosen(version, modes):
+        for mode in in_maven:
             session = f"maven {version} {mode}"
             if not maven_can(version, mode):
                 for n in range(count):
@@ -1008,11 +1014,11 @@ def check(fixtures, modes, work, generated=False, changed=None, model_only=False
                               if any(a != allowed[0] for a in allowed) else [])
         # A hanging harness gives no result for any mode of this version.
         try:
-            seen = harness(base, home, version, chosen(version, modes), worlds, predictions)
+            seen = harness(base, home, version, in_harness, worlds, predictions) if in_harness else {}
         except subprocess.TimeoutExpired:
             seen = None
         standalone.update({(version, mode, n): o for (mode, n), o in (seen or {}).items()})
-        for mode in chosen(version, modes):
+        for mode in in_harness:
             session = f"harness {version} {mode}"
             for n in range(count):
                 if not harness_can(worlds[n], predictions[n]):
