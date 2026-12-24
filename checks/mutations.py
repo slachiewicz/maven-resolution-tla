@@ -1,7 +1,7 @@
 """Prove that the checks detect faults in the models.
 
 The first three mutate MavenResolution.tla and must violate SameWinners. The
-others mutate Resolver.tla or Effective.tla and must break the named fixture's hand-derived
+others mutate Resolver.tla, Effective.tla or Predict.tla and must break the named fixture's hand-derived
 expectation. The last ones give the harness a Maven log that does not fit the
 model's result, which corpus.py must report.
 """
@@ -156,6 +156,23 @@ EFFECTIVE_FAULTS = [
      "(id \\notin Cached(session, w) \\/ Cardinality(chain) > 1) THEN", "bom-cached-below-descriptor"),
     ("repository wins over the reactor", "IF id \\in DOMAIN w.modules THEN w.modules[id] ELSE w.poms[id]",
      "IF id \\in DOMAIN w.poms THEN w.poms[id] ELSE w.modules[id]", "import-of-reactor-module"),
+    ("BOMs not validated", "(IF wrong = {} THEN", "(IF TRUE THEN", "import-bom-invalid"),
+    ("BOM validated without management", "Faults(Complete(bom.deps, r.managed)", "Faults(bom.deps",
+     "import-bom-manages-its-dependency"),
+    ("BOM validated before its imports", "Faults(Complete(bom.deps, r.managed)", "Faults(Complete(bom.deps, bom.managed)",
+     "import-bom-dependency-managed-by-import"),
+    ("BOM validated like a project", "r.managed), r.managed, inner)", "r.managed), r.managed, \"project\")",
+     "import-bom-unresolved-expression"),
+    ("failing BOM still manages", "managed |-> IF errors = {} THEN r.managed", "managed |-> IF TRUE THEN r.managed",
+     "import-bom-failing-beside-a-good-one"),
+]
+
+# The same for checks/Predict.tla.
+PREDICT_FAULTS = [
+    ("module relocated", "e.errors = {} /\\ ~reactor THEN", "e.errors = {} THEN", "relocation-in-reactor-module"),
+    ("target module relocated again", "e.errors = {} /\\ ~reactor THEN", "e.errors = {} THEN", "relocation-to-reactor-module"),
+    ("no relocation in a world with modules", "e.errors = {} /\\ ~reactor THEN", "e.errors = {} /\\ DOMAIN w.modules = {} THEN",
+     "relocation-beside-reactor-module"),
 ]
 
 # The same for Certificate.tla, which must refute a wrong set of winners.
@@ -172,12 +189,13 @@ def mutate(module, before, after, label):
     model = (ROOT / module).read_text()
     if model.count(before) != 1:
         raise RuntimeError(f"Stale mutation: {label}")
-    return {module: model.replace(before, after)}
+    return {Path(module).name: model.replace(before, after)}
 
 
 def check_resolver_faults():
     fixtures = {f["name"]: f for f in corpus.load()}
     faults = [("Resolver.tla", *f) for f in RESOLVER_FAULTS] + [("Effective.tla", *f) for f in EFFECTIVE_FAULTS]
+    faults += [("checks/Predict.tla", *f) for f in PREDICT_FAULTS]
     with tempfile.TemporaryDirectory() as work:
 
         def detected(fault):

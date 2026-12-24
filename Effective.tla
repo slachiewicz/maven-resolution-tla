@@ -218,8 +218,33 @@ LOCAL Cached(session, w) ==
     IN IF session.resolver = 2 THEN {}
        ELSE Reached(session, w, UNION {{Id(d) : d \in {x \in Set(project(p).managed) : IsImport(x)}} : p \in poms}, {})
 
+\* mergeDependency with the managed entry as recessive source. optional is not
+\* injected, and exclusions only if the dependency has none.
+RECURSIVE Fill(_, _)
+Fill(d, managed) ==
+    IF managed = <<>> THEN d
+    ELSE LET x == Head(managed)
+         IN Fill(IF ManagementKey(x) # ManagementKey(d) THEN d
+                 ELSE [d EXCEPT !.ver = IF @ = "" THEN x.ver ELSE @, !.scope = IF @ = "" THEN x.scope ELSE @,
+                                !.path = IF @ = "" THEN x.path ELSE @, !.excl = IF @ = <<>> THEN x.excl ELSE @],
+                 Tail(managed))
+
+LOCAL Complete(deps, managed) ==
+    [i \in DOMAIN deps |-> LET d == Fill(deps[i], managed) IN [d EXCEPT !.scope = IF @ = "" THEN "compile" ELSE @]]
+
+\* DefaultModelValidator.validateEffectiveModel. A project must have resolved
+\* versions, a descriptor or a BOM is checked at the minimal level.
+BadPath(d) == (d.scope = "system") # (d.path # "")
+Invalid(d, kind) ==
+    \/ d.ver = ""
+    \/ BadPath(d)
+    \/ kind = "project" /\ Find(d.ver, "${", 1) # 0
+LOCAL Faults(deps, managed, kind) == {d \in Set(deps) : Invalid(d, kind)} \cup {d \in Set(managed) : BadPath(d)}
+
 \* Managed dependencies after imports, and errors. The POM's own entries win
-\* over imported ones, and an earlier import wins over a later one.
+\* over imported ones, and an earlier import wins over a later one. A BOM goes
+\* through both phases like any other model. If it is invalid, its errors go
+\* to the importer and its management is not used.
 RECURSIVE Imported(_, _, _, _, _), Collect(_, _, _, _, _)
 Imported(session, w, m, kind, chain) ==
     LET boms == SelectSeq(m.managed, IsImport)
@@ -235,38 +260,20 @@ Collect(session, w, boms, kind, chain) ==
              one    == IF id \in chain THEN [managed |-> <<>>, errors |-> {"import-cycle"}]
                        ELSE IF ~Known(w, id) THEN [managed |-> <<>>, errors |-> {"import"}]
                        ELSE IF Stopped(bom) THEN [managed |-> <<>>, errors |-> bom.errors]
-                       ELSE LET r == Imported(session, w, bom, inner, chain) IN [r EXCEPT !.errors = @ \cup bom.errors]
+                       ELSE LET r      == Imported(session, w, bom, inner, chain)
+                                wrong  == Faults(Complete(bom.deps, r.managed), r.managed, inner)
+                                errors == r.errors \cup bom.errors \cup (IF wrong = {} THEN {} ELSE {"invalid"})
+                            IN [managed |-> IF errors = {} THEN r.managed ELSE <<>>, errors |-> errors]
              others == Collect(session, w, Tail(boms), kind, chain)
          IN [managed |-> one.managed \o others.managed, errors |-> one.errors \cup others.errors,
              lists |-> others.lists + (IF one.errors = {} THEN 1 ELSE 0)]
-
-\* mergeDependency with the managed entry as recessive source. optional is not
-\* injected, and exclusions only if the dependency has none.
-RECURSIVE Fill(_, _)
-Fill(d, managed) ==
-    IF managed = <<>> THEN d
-    ELSE LET x == Head(managed)
-         IN Fill(IF ManagementKey(x) # ManagementKey(d) THEN d
-                 ELSE [d EXCEPT !.ver = IF @ = "" THEN x.ver ELSE @, !.scope = IF @ = "" THEN x.scope ELSE @,
-                                !.path = IF @ = "" THEN x.path ELSE @, !.excl = IF @ = <<>> THEN x.excl ELSE @],
-                 Tail(managed))
-
-\* DefaultModelValidator.validateEffectiveModel. A project must have resolved
-\* versions, a descriptor is checked at the minimal level.
-BadPath(d) == (d.scope = "system") # (d.path # "")
-Invalid(d, kind) ==
-    \/ d.ver = ""
-    \/ BadPath(d)
-    \/ kind = "project" /\ Find(d.ver, "${", 1) # 0
 
 \* The effective model. errors is empty, or names what went wrong.
 Effective(session, w, pom, kind) ==
     LET m    == Interpolate(session, w, Assemble(session, w, pom, kind), kind)
         got  == Imported(session, w, m, kind, {})
-        full == [i \in DOMAIN m.deps |->
-                    LET d == Fill(m.deps[i], got.managed) IN [d EXCEPT !.scope = IF @ = "" THEN "compile" ELSE @]]
-        bad  == {i \in DOMAIN full : Invalid(full[i], kind)}
-                \cup {i \in DOMAIN got.managed : BadPath(got.managed[i])}
+        full == Complete(m.deps, got.managed)
+        bad  == Faults(full, got.managed, kind)
     IN [deps |-> full, managed |-> got.managed, moved |-> m.moved, ver |-> m.ver,
         errors |-> IF Stopped(m) THEN m.errors
                    ELSE m.errors \cup got.errors \cup (IF bad = {} THEN {} ELSE {"invalid"})]

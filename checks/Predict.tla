@@ -13,13 +13,14 @@ Same(session, world) ==
 \* What the Resolver sees: the project's effective declarations and, for every
 \* POM, those of its descriptor. An invalid descriptor counts as empty
 \* (ArtifactDescriptorPolicy.IGNORE_INVALID), but one whose parent or BOM is
-\* missing fails the collection.
+\* missing fails the collection. DefaultArtifactDescriptorReader.loadPom returns
+\* the model of a reactor module before it looks for a relocation.
 Descriptor(session, w, id) ==
     LET reactor == id \in DOMAIN w.modules
         e == IF reactor THEN Effective(session, w, w.modules[id], "project")
              ELSE Effective(session, w, w.poms[id], "descriptor")
     IN [deps |-> IF e.errors = {} THEN e.deps ELSE <<>>, managed |-> IF e.errors = {} THEN e.managed ELSE <<>>,
-        moved |-> IF e.errors = {} THEN e.moved ELSE <<>>, valid |-> e.errors = {},
+        moved |-> IF e.errors = {} /\ ~reactor THEN e.moved ELSE <<>>, valid |-> e.errors = {},
         broken |-> e.errors \cap {"parent", "import"} # {}]
 
 Flat(session, w, project) ==
