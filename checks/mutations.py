@@ -2,7 +2,8 @@
 
 The first three mutate MavenResolution.tla and must violate SameWinners. The
 others mutate Resolver.tla or Effective.tla and must break the named fixture's hand-derived
-expectation.
+expectation. The last ones give the harness a Maven log that does not fit the
+model's result, which corpus.py must report.
 """
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -170,6 +171,44 @@ def check_resolver_faults():
             print(f"Refuted {label} ({refuted} fixtures)")
 
 
+def invalid_pom(message, world=0):
+    """The end of a Maven log for a world with one model error."""
+    return "\n".join(("[ERROR] [ERROR] Some problems were encountered while processing the POMs:",
+                      f"[ERROR] {message} @ ", "[ERROR] The build could not read 1 project -> [Help 1]", "[ERROR] ",
+                      f"[ERROR]   The project w{world}:app:1 (/w{world}/pom.xml) has 1 error", f"[ERROR]     {message} @ ",
+                      "[ERROR] ", "[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch."))
+
+
+# label, fixture, log of the control, log that must be reported
+HARNESS_FAULTS = [
+    ("another model error", "version-missing",
+     invalid_pom("'dependencies.dependency.version' for w0:x:jar is missing."), invalid_pom("'artifactId' is missing.")),
+    ("a missing BOM taken for a missing parent", "import-missing",
+     invalid_pom("Non-resolvable import POM: w0:m:pom:1 (absent)"),
+     invalid_pom("Non-resolvable parent POM for w0:app:1: w0:p:pom:1 (absent)")),
+    ("a missing BOM of another world in the reactor", "import-missing",
+     invalid_pom("Non-resolvable import POM: w0:m:pom:1 (absent)"),
+     invalid_pom("Non-resolvable import POM: w7:m:pom:1 (absent)", 7)),
+    ("an error about an artifact of another world", "import-missing",
+     invalid_pom("Non-resolvable import POM: w0:m:pom:1 (absent)"),
+     invalid_pom("Non-resolvable import POM: w7:m:pom:1 (absent)")),
+]
+
+
+def check_harness_faults():
+    fixtures = {f["name"]: f for f in corpus.load()}
+    version, mode = "3.9.16", "bf/true"
+    with tempfile.TemporaryDirectory() as work:
+        names = sorted({name for _, name, *_ in HARNESS_FAULTS})
+        predictions = dict(zip(names, corpus.predict([corpus.world(fixtures[n]) for n in names], "tlc", work)))
+    for label, name, control, faulty in HARNESS_FAULTS:
+        model = corpus.normalize(predictions[name][version, mode, "late"])
+        found = [corpus.differences(model, corpus.read(log, 1, [0])[0]) for log in (control, faulty)]
+        if found[0] or not found[1]:
+            raise RuntimeError(f"Harness and {label}: control {found[0]}, fault {found[1]}")
+        print(f"Harness reports {label} in {name}")
+
+
 if __name__ == "__main__":
     check_fault("dropped child", "Keep(i) == Selected(n, ds[i])",
                 r'Keep(i) == Selected(n, ds[i]) /\ ds[i].ga # "k"')
@@ -178,3 +217,4 @@ if __name__ == "__main__":
     check_fault("provided treated as a leaf", 'IF n.dscope = "system"',
                 'IF n.dscope = "provided"', graph="ProvidedFile")
     check_resolver_faults()
+    check_harness_faults()

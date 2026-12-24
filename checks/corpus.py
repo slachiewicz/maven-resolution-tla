@@ -353,6 +353,50 @@ FAILURES = [
     ("unresolved", re.compile(r"Could not find artifact \S+ at specified path")),
 ]
 
+# Messages of DefaultModelBuilder and DefaultModelValidator, by the names that
+# Effective.tla uses. Any other message counts as unknown, which the model
+# never predicts.
+CAUSES = [
+    ("parent", re.compile(r"Non-resolvable parent POM for ")),
+    ("import", re.compile(r"Non-resolvable import POM: ")),
+    ("import-cycle", re.compile(r"The dependencies of type=pom and with scope=import form a cycle: ")),
+    ("duplicate", re.compile(r"'(profiles\.profile\[[^]]*\]\.)?(dependencyManagement\.)?dependencies\.dependency\."
+                             r"\(groupId:artifactId:type:classifier\)' must be unique: ")),
+    ("invalid", re.compile(r"'dependencies\.dependency\.version' for \S+ (is missing\.|must be a valid version but is '.*\$\{)")),
+    ("invalid", re.compile(r"'(dependencyManagement\.)?dependencies\.dependency\.systemPath' for \S+ (is missing\.|must be omitted\.)")),
+]
+
+
+WORLD = re.compile(r"(?<![\w-])w(\d+)(?=[:./])")
+
+
+def model_errors(log, world):
+    """The causes for the app of one world, from the summary that ends a build
+    with invalid POMs. Maven reads the model of every module, so one invalid
+    POM fails all worlds of a reactor. A cause counts only if the project, its
+    file and every artifact in the message belong to this world. The model
+    does not predict errors of other modules of the world."""
+    causes, blamed, own = set(), set(), False
+    for line in log.splitlines():
+        line = re.sub(r"^\[\w+\] ", "", line)
+        if re.match(r"  The project \S+ \(.*\) has \d+ errors?$", line):
+            worlds = {int(n) for n in WORLD.findall(line)}
+            own = worlds == {world} and re.match(rf"  The project w{world}:app:", line)
+            if not own:
+                blamed.add(line.split()[2])
+        elif not line.startswith("    "):
+            own = False
+        elif own:
+            message = line.strip()
+            foreign = {int(n) for n in WORLD.findall(message)} - {world}
+            causes.add(f"foreign ({message})" if foreign else
+                       next((name for name, known in CAUSES if known.match(message)), f"unknown ({message})"))
+    return causes or {"none of its own, but " + " ".join(sorted(blamed))}
+
+
+def model_error(causes):
+    return "model-error/" + ",".join(sorted(causes))
+
 
 def parse(log, count):
     """Return one observation per world, keyed like the model's output."""
@@ -398,6 +442,17 @@ def parse(log, count):
     return [seen.get(n, {"status": "not observed"}) for n in range(count)]
 
 
+def read(log, count, members):
+    """The observations of one Maven run with these worlds."""
+    result = dict(enumerate(parse(log, count)))
+    if len(members) == 1 and "java.lang.StackOverflowError" in log:
+        result[members[0]] = {"status": "endless"}
+    elif "Some problems were encountered while processing the POMs" in log or "ProjectBuildingException" in log:
+        result.update({n: {"status": model_error(model_errors(log, n))}
+                       for n in members if result[n]["status"] == "not observed"})
+    return result
+
+
 def maven(base, home, mode, item, target):
     collector, skipper = mode.split("/")
     env = dict(os.environ, MAVEN_OPTS="-Xmx1500m")
@@ -430,12 +485,7 @@ def observe(base, home, mode, worlds, alone=()):
         except subprocess.TimeoutExpired:
             result = {n: {"status": "timeout"} for n in members}
         else:
-            result = dict(enumerate(parse(log, len(worlds))))
-            if single and "java.lang.StackOverflowError" in log:
-                result[members[0]] = {"status": "endless"}
-            elif "Some problems were encountered while processing the POMs" in log or "ProjectBuildingException" in log:
-                result.update({n: {"status": "model-error", "message": log[-1500:]} for n in members
-                               if result[n]["status"] == "not observed"})
+            result = read(log, len(worlds), members)
         for n in members:
             seen[n] = result[n]
     return seen
@@ -443,12 +493,17 @@ def observe(base, home, mode, worlds, alone=()):
 
 # -- comparison -----------------------------------------------------------------
 
+def status(prediction):
+    """A model error includes its causes, like model-error/duplicate,parent."""
+    return model_error(prediction["errors"]) if prediction["status"] == "model-error" else prediction["status"]
+
+
 def normalize(prediction):
     """Bring a model record into the shape of an observation."""
     dirty = [[">".join(row["path"]), row["scope"], row["loop"]] for row in prediction["dirty"]]
     entry = lambda d: [d["g"], d["a"], d["type"] or "jar", d["cls"], d["ver"], d["scope"], Path(d["path"]).name,
                        ",".join(sorted(f"{x['g']}:{x['a']}" for x in d["excl"]))]
-    return {"status": prediction["status"], "dirty": dirty,
+    return {"status": status(prediction), "dirty": dirty,
             "effective": [entry(d) for d in prediction["effective"]],
             "management": [entry(d) for d in prediction["management"]],
             "artifacts": [[a[k] for k in ("g", "a", "ver", "ext", "cls", "scope", "trail")]
@@ -485,6 +540,7 @@ def unexpected(fixtures, predictions):
             continue
         for version, mode, timing in SESSIONS:
             wanted, model = expectation(fixture, version, mode), prediction[version, mode, timing]
+            model = {**model, "status": status(model)}
             wrong = [k for k in wanted if model[k] != wanted[k]]
             if wrong:
                 problems.append(f"{fixture['name']} {version} {mode} {timing}: " + "; ".join(
@@ -540,6 +596,9 @@ def main():
         if not args.generated:
             problems += unexpected(fixtures, predictions)
             print(f"{sum('expected' in f for f in fixtures)} hand-derived expectations checked against the model")
+            for fixture in fixtures:
+                if "model-error" in [fixture.get("expected"), *fixture.get("overrides", {}).values()]:
+                    problems.append(f"{fixture['name']}: the expected model-error states no cause")
         for version, (home, _, modes) in {} if args.model_only else VERSIONS.items():
             crash = {n for n, p in enumerate(predictions) for m in modes for t in TIMINGS
                      if p[version, m, t]["status"] in ("endless", "model-error")}
