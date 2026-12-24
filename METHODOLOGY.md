@@ -43,6 +43,7 @@ A fixture lists its POMs, the expected classpaths and the reason. The model
 gets the POMs without the expectation. Maven gets the same POMs. A run
 reports three comparisons: expectation with model, model with Maven, and
 expectation with Maven. For generated worlds only the second one exists.
+The first and the third count for the session `expectation` alone.
 The Resolver alone is a fourth source. It takes the project's effective
 dependencies from the model and reads the descriptors itself.
 
@@ -84,12 +85,14 @@ one outcome:
 |---|---|---|
 | agreed | The results are the same. | no |
 | timing | Maven gave one of several results that the model allows. | no |
-| mismatched | The model, Maven, the harness or the expectation contradict each other. | yes |
+| mismatched | The compared sources contradict each other. | yes |
 | unknown | Maven or the harness gave no result, or one that corpus.py cannot read. | yes |
 | excluded | Not run, with a reason: a reactor or model error in the harness, a manager that 3.9.16 cannot set, no expectation, outside Certificate.tla, too large for everystate. | no |
 | timed-out | No result in time. | yes |
 
-The first three are the compared cases. The sessions `everystate`, `certificate` and `expectation` concern the model alone.
+The first three are the compared cases. The sessions `everystate` and `certificate` concern the model alone. Those
+of Maven and the harness compare them with the model and with each other. `expectation` fails if the model, Maven or the
+harness contradicts the expectation, so a wrong expectation is one mismatch per fixture and none of Maven.
 
 `checks/shards.py reconcile` derives worlds, content digests and sessions from the repository again and counts the cases itself.
 Each world must be in the right shard and only there, with an outcome in every session, and all shards must have used the

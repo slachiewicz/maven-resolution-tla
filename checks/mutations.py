@@ -3,9 +3,11 @@
 The first three mutate MavenResolution.tla and must violate SameWinners. The
 others mutate Resolver.tla, Effective.tla or Predict.tla and must break the named fixture's hand-derived
 expectation. The last ones give the harness a Maven log that does not fit the
-model's result, which corpus.py must report.
+model's result, or a wrong expectation, which corpus.py must report.
 """
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
+import io
 import os
 from pathlib import Path
 import shutil
@@ -390,11 +392,53 @@ def check_stages():
         print(f"Harness reports a difference between Maven and Resolver in {name}")
 
 
+def check_expectation_faults(fixture, prediction):
+    """A wrong expectation is no mismatch of Maven or the harness, and still
+    fails the run. Maven and the harness are replaced by functions that observe
+    what the model predicts, or one jar more."""
+    right = fixture["expected"]
+    wrong = {**fixture, "expected": {**right, "test": right["test"] + " z-1"}}
+    version_of = {home: version for version, (home, _, _) in corpus.VERSIONS.items()}
+
+    def observed(version, mode, broken):
+        seen = corpus.normalize(prediction[version, mode, "late"])
+        return {**seen, "test": [*seen["test"], "z-1.jar"]} if broken else seen
+
+    names = ("predict", "workspace", "observe", "harness")
+    originals = {name: getattr(corpus, name) for name in names}
+    # label, fixture, whether Maven and the harness have the jar and so
+    # differ from the model, and the mismatches of the expectation
+    for label, item, broken, expected in (
+            ("control", fixture, False, 0),
+            ("a wrong expectation", wrong, False, 1),
+            ("an expectation that only the observations contradict", fixture, True, 1),
+            ("an expectation that the model alone contradicts", wrong, True, 1)):
+        corpus.predict = lambda worlds, *_: [prediction] * len(worlds)
+        corpus.workspace = lambda *_: None
+        corpus.observe = lambda base, home, mode, *_: [observed(version_of[home], mode, broken)]
+        corpus.harness = lambda base, home, version, modes, *_: {
+            (mode, 0): observed(corpus.without_maven(version), mode, broken) for mode in modes}
+        try:
+            results, standalone = corpus.check([item], "default", None)
+        finally:
+            for name, original in originals.items():
+                setattr(corpus, name, original)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            failed = corpus.report([item], "default", results, standalone)
+        count = {source: results.count(source) for source in ("maven", "harness", "expectation")}
+        if (count["expectation"]["mismatched"] != expected or failed != bool(expected)
+                or any(count[s]["mismatched"] != (count[s].total() - count[s]["excluded"] if broken else 0) for s in ("maven", "harness"))):
+            raise RuntimeError(f"Harness and {label} in {fixture['name']}: {output.getvalue()}")
+        if expected:
+            print(f"Harness reports {label} in {fixture['name']}")
+
+
 def check_harness_faults():
     fixtures = {f["name"]: f for f in corpus.load()}
     version, mode = "3.9.16", "bf/true"
     with tempfile.TemporaryDirectory() as work:
-        names = sorted({"range-answer-race"} | {name for _, name, *_ in HARNESS_FAULTS})
+        names = sorted({"range-answer-race", "nearest-older-version-wins"} | {name for _, name, *_ in HARNESS_FAULTS})
         predictions = dict(zip(names, corpus.predict([corpus.world(fixtures[n]) for n in names], "tlc", work)))
     for label, name, control, faulty in HARNESS_FAULTS:
         model = corpus.normalize(predictions[name][version, mode, "late"])
@@ -403,6 +447,7 @@ def check_harness_faults():
             raise RuntimeError(f"Harness and {label}: control {found[0]}, fault {found[1]}")
         print(f"Harness reports {label} in {name}")
     check_timing_faults(predictions["range-answer-race"])
+    check_expectation_faults(fixtures["nearest-older-version-wins"], predictions["nearest-older-version-wins"])
     check_isolation()
     for label, worlds, only in (("an unknown name", [{"name": "a"}], "a,no-such-world"), ("an empty selection", [], None)):
         try:
