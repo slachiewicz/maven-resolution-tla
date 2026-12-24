@@ -1,11 +1,12 @@
 ------------------------------ MODULE Predict ------------------------------
-EXTENDS Naturals, Sequences, Json, Resolver, Certificate, Effective
+EXTENDS Naturals, Sequences, Json, Resolver, Certificate, Effective, Lookups
 
-\* Reads worlds.json, writes predictions.json, descriptors.json and certificates.json. One evaluation per world and
+\* Reads worlds.json, writes predictions.json, descriptors.json and certificates.json, and on request lookups.json. One evaluation per world and
 \* session. No state space is explored. Timing matters only for the answers to
 \* version ranges in bf, so the "early" and "last" results of other worlds are left out as <<>>.
 VARIABLE done
 Input == JsonDeserialize("worlds.json")
+Wanted(part) == part \in Elems(Input.wanted)
 
 \* A Resolver alone differs only in the BOMs that a project leaves in the cache, which needs a command line.
 Same(session, world) ==
@@ -41,7 +42,7 @@ Whole(session, w) ==
         compile |-> result.compile, runtime |-> result.runtime, test |-> result.test,
         errors |-> project.errors, siblings |-> siblings, effective |-> project.deps, management |-> project.managed]
 
-ASSUME JsonSerialize("predictions.json",
+ASSUME Wanted("predictions") => JsonSerialize("predictions.json",
     [i \in DOMAIN Input.worlds |->
         [n \in DOMAIN Input.sessions |->
             IF Same(Input.sessions[n], Input.worlds[i]) THEN <<>>
@@ -65,14 +66,14 @@ Read(session, w, id) ==
                    ELSE (IF to.g = "" THEN pom.g ELSE to.g) \o ":" \o (IF to.a = "" THEN pom.a ELSE to.a)
                         \o ":" \o (IF to.ver = "" THEN pom.ver ELSE to.ver)]
 
-ASSUME JsonSerialize("descriptors.json",
+ASSUME Wanted("predictions") => JsonSerialize("descriptors.json",
     [i \in DOMAIN Input.worlds |->
         [row \in 1..3 |->
             LET w == Input.worlds[i]
             IN [id \in DOMAIN w.poms \cup DOMAIN w.modules |->
                     Read([Reference EXCEPT !.resolver = IF row = 2 THEN 2 ELSE 1, !.alone = row = 3], w, id)]]])
 
-ASSUME JsonSerialize("certificates.json",
+ASSUME Wanted("predictions") => JsonSerialize("certificates.json",
     [i \in DOMAIN Input.worlds |->
         LET w       == Input.worlds[i]
             project == Effective(Reference, w, w.app, "project")
@@ -81,6 +82,30 @@ ASSUME JsonSerialize("certificates.json",
         IN IF project.errors # {} \/ ModuleErrors(Reference, w) # {} THEN "not covered"
            ELSE IF r.status # "ok" \/ \E n \in DOMAIN r.dirty : r.dirty[n].loop THEN "not covered"
            ELSE Certified(flat, {r.artifacts[n].labels : n \in DOMAIN r.artifacts})])
+
+\* A diagnostic: what the sessions look up and the world does not have. A world is complete if this is empty, or if it
+\* names only what the repository does not have either. The result alone does not tell. A dependency without a POM that
+\* loses its conflict changes nothing in it, and a missing parent or BOM is reported by the name of its consumer.
+\* Every POM of the world is read, whether a session reaches it or not, because the observers read them all.
+\* The first entry has the POMs, the second one the group:artifact:extension of ranges without metadata, with the range.
+Lookups(session, w) ==
+    LET project == Effective(session, w, w.app, "project")
+        found   == IF project.errors # {} THEN [nodes |-> <<>>, errors |-> {}] ELSE Collected(session, Flat(session, w, project))
+        ids     == DOMAIN w.poms \cup DOMAIN w.modules
+        read    == [id \in ids |-> IF id \in DOMAIN w.modules THEN w.modules[id] ELSE w.poms[id]]
+        targets == {Read(session, w, id).target : id \in ids} \ {""}
+        above   == Above(session, w, w.app, "project")
+                   \cup (UNION {Above(session, w, read[id], "descriptor") : id \in ids})
+                   \cup (UNION {Above(session, w, read[id], "import") : id \in ids})
+    IN <<(above \cup targets \cup Asked(found.nodes)) \ ids, Unlisted(found.errors)>>
+
+ASSUME Wanted("lookups") => JsonSerialize("lookups.json",
+    [i \in DOMAIN Input.worlds |->
+        LET w    == Input.worlds[i]
+            all  == {n \in DOMAIN Input.sessions : ~Same(Input.sessions[n], w)}
+            \* A set, because TLC evaluates the entries of a function again at each use.
+            each == {Lookups(Input.sessions[n], w) : n \in all}
+        IN [poms |-> UNION {found[1] : found \in each}, metadata |-> UNION {found[2] : found \in each}]])
 
 Init == done = TRUE
 Next == UNCHANGED done

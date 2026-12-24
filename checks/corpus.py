@@ -132,7 +132,11 @@ def raw_pom(value, group, name, version):
 
 
 def world(fixture):
-    """The model input: raw POMs and the command line, without expectation."""
+    """The model input: raw POMs and the command line, without expectation.
+    A real project comes as such an input, with its coordinates under "real"."""
+    if "world" in fixture:
+        return fixture["world"]
+
     def table(key):
         return {":".join(coordinates(k)): raw_pom(v, *coordinates(k)) for k, v in fixture.get(key, {}).items()}
 
@@ -178,17 +182,31 @@ def world(fixture):
 
 # -- model ------------------------------------------------------------------
 
-def predict_part(worlds, engine, work, changed):
+def evaluate(worlds, engine, work, changed, wanted=("predictions",), limits=(), timeout=None, arguments=()):
+    """Run checks/Predict.tla in a folder of its own and return the folder.
+    limits are options for the JVM of TLC, arguments those of TLC."""
     folder = Path(tempfile.mkdtemp(prefix="model-", dir=work))
-    for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", ROOT / "Certificate.tla", ROOT / "Effective.tla", HERE / "Predict.tla"):
+    for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", ROOT / "Certificate.tla", ROOT / "Effective.tla",
+                   HERE / "Lookups.tla", HERE / "Predict.tla"):
         (folder / source.name).write_text((changed or {}).get(source.name, source.read_text()))
     (folder / "Predict.cfg").write_text("INIT Init\nNEXT Next\n")
-    (folder / "worlds.json").write_text(json.dumps({"worlds": worlds, "sessions": [*SESSIONS.values(), *ALONE.values()]}))
+    (folder / "worlds.json").write_text(json.dumps({"worlds": worlds, "sessions": [*SESSIONS.values(), *ALONE.values()], "wanted": wanted}))
     command = ([EVERYSTATE, "Predict.tla"] if engine == "everystate" else
-               ["java", "-Xss64m", "-XX:+UseParallelGC", "-cp", TLA, "tlc2.TLC", "Predict.tla"])
-    p = subprocess.run(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+               ["java", "-Xss64m", "-XX:+UseParallelGC", *limits, "-cp", TLA, "tlc2.TLC", *arguments, "Predict.tla"])
+    p = subprocess.run(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
     if p.returncode or "No error has been found" not in p.stdout:
         raise RuntimeError(f"{engine} failed\n{p.stdout[-6000:]}")
+    return folder
+
+
+def lookups(worlds, work, changed=None, **limits):
+    """What each world lacks, as POMs and as ranges without metadata, over all sessions."""
+    folder = evaluate(worlds, "tlc", work, changed, ("lookups",), **limits)
+    return [{k: sorted(v) for k, v in row.items()} for row in json.loads((folder / "lookups.json").read_text())]
+
+
+def predict_part(worlds, engine, work, changed, **limits):
+    folder = evaluate(worlds, engine, work, changed, **limits)
     predictions = []
     certificates = json.loads((folder / "certificates.json").read_text())
     descriptors = json.loads((folder / "descriptors.json").read_text())
@@ -209,12 +227,12 @@ def predict_part(worlds, engine, work, changed):
     return predictions
 
 
-def predict(worlds, engine, work, changed=None):
+def predict(worlds, engine, work, changed=None, **limits):
     """Evaluate the model. `changed' maps a module name to a replacement text."""
     size = max(20, -(-len(worlds) // (os.cpu_count() or 1)))
     parts = [worlds[n:n + size] for n in range(0, len(worlds), size)]
     with ThreadPoolExecutor() as pool:
-        return [p for part in pool.map(lambda w: predict_part(w, engine, work, changed), parts) for p in part]
+        return [p for part in pool.map(lambda w: predict_part(w, engine, work, changed, **limits), parts) for p in part]
 
 
 # -- Maven --------------------------------------------------------------------
@@ -227,7 +245,8 @@ def add(parent, tag, text=None):
 
 
 def group_id(world_id, group):
-    return "*" if group == "*" else world_id if group == GROUP else f"{world_id}.{group}"
+    """The groups of a real project, which has no world_id, stay as they are."""
+    return group if group == "*" or world_id is None else world_id if group == GROUP else f"{world_id}.{group}"
 
 
 def add_dependencies(parent, rows, group, files):
@@ -262,7 +281,8 @@ def pom(world_id, raw, files, packaging="", parent_path=""):
         add(parent, "artifactId", to["a"])
         add(parent, "version", to["ver"])
         add(parent, "relativePath", parent_path)
-    add(project, "groupId", group_id(world_id, raw["g"]))
+    if raw["g"]:
+        add(project, "groupId", group_id(world_id, raw["g"]))
     add(project, "artifactId", raw["a"])
     if raw["ver"]:
         add(project, "version", raw["ver"])
@@ -320,7 +340,10 @@ def publish(repo, group, item, files):
     variants = set()
     for row in [d for p in raws for part in [p, *p["profiles"]] for d in part["deps"] + part["managed"]]:
         extension, classifier = TYPES.get(row["type"], (row["type"] or "jar", ""))
-        variants.add((extension, row["cls"] or classifier))
+        if "${" not in extension + row["cls"]:
+            variants.add((extension, row["cls"] or classifier))
+    # Those that a real project states with an expression.
+    variants |= set(item.get("variants", ()))
     parents = {f"{t['g']}:{t['a']}:{t['ver']}" for p in raws for t in p["parent"]}
     for key, value in item["poms"].items():
         own, name, version = key.split(":")
@@ -366,9 +389,11 @@ def workspace(worlds, home, work, alone=()):
         files.mkdir(parents=True)
         for name in item["files"]:
             ZipFile(files / name, "w").close()
-        parents = publish(repo, group, item, files)
         module = base / group
         module.mkdir()
+        if "real" in item:
+            group = None
+        parents = publish(repo, group, item, files)
         # A parent in the same reactor is found by its path.
         relative = lambda raw: next((f"../{t['a']}" for t in raw["parent"]
                                      if f"{t['g']}:{t['a']}:{t['ver']}" in item["modules"]), "")
@@ -385,7 +410,7 @@ def workspace(worlds, home, work, alone=()):
             content = ET.tostring(reactor)
         (module / "pom.xml").write_bytes(content)
         if number not in alone:
-            add(modules, "module", group)
+            add(modules, "module", module.name)
     (base / "pom.xml").write_bytes(ET.tostring(root))
     return base
 
@@ -399,7 +424,9 @@ FAILURES = [
 ]
 # Reasons why one listed dependency was not resolved.
 UNRESOLVED = [
-    ("missing", re.compile(r"Cannot access central \(\S+\) in offline mode and the artifact \S+ has not been downloaded")),
+    ("missing", re.compile(r"Cannot access central \(\S+\) in offline mode and the artifact \S+ has not been downloaded"
+                           # From the server of checks/real.py, the first time and later in the same session.
+                           r"|Could not find artifact \S+ in local \(http://127\.0\.0\.1:\d+/\)|\S+ was not found in http://127\.0\.0\.1:\d+/ during")),
     ("unresolved", re.compile(r"Could not find artifact \S+ at specified path")),
 ]
 
@@ -500,9 +527,21 @@ def failures(lines, world):
     return " ".join(sorted(found)) or "unknown failure"
 
 
-def parse(log, count):
-    """Return one observation per world, keyed like the model's output."""
+def aliased(log, project):
+    """The log of a real project with the names of a world in the messages of
+    Maven about the project itself. The observer uses them already."""
+    group, name, version = map(re.escape, project.split(":"))
+    log = re.sub(rf"(?<=Failed to execute goal on project ){name}(: .*?){group}:{name}:jar:{version}", r"app\1w0:app:jar:1", log)
+    log = re.sub(rf"(?<=The project ){group}:{name}:{version}(?= \()", "w0:app:1", log)
+    return re.sub(rf"(?<=[\[ ]){group}:{name}:jar:{version}(?= -> )", "w0:app:jar:1", log)
+
+
+def parse(log, count, project=None):
+    """Return one observation per world, keyed like the model's output.
+    project has the coordinates if the only world is a real project."""
     seen, current, failed, row = {}, None, None, None
+    if project:
+        log = aliased(log, project)
     for line in log.splitlines():
         line = re.sub(r"^\[\w+\] ", "", line)
         tag, _, rest = line.partition(" ")
@@ -555,14 +594,20 @@ def parse(log, count):
         elif tag == "ARTIFACT":
             group, name, version, extension, classifier, scope, trail = rest.split("|")
             # The model knows only names here. Those of another world stay whole.
-            names = [part.split(":")[1] if own_name(part, world) != part else part for part in trail.split()[1:]]
+            names = [part.split(":")[1] if project or own_name(part, world) != part else part for part in trail.split()[1:]]
             current["artifacts"].append([own_name(group, world), name, version, extension, classifier, scope, names])
+    if project:
+        # The observer is in the same repository.
+        for known in seen.values():
+            known["descriptors"].pop("fixture:observe:1", None)
     return [seen.get(n, {"status": "not observed"}) for n in range(count)]
 
 
-def read(log, count, members):
+def read(log, count, members, project=None):
     """The observations of one Maven run with these worlds."""
-    result = dict(enumerate(parse(log, count)))
+    if project:
+        log = aliased(log, project)
+    result = dict(enumerate(parse(log, count, project)))
     if len(members) == 1 and "java.lang.StackOverflowError" in log:
         result[members[0]] = {**result[members[0]], "status": "endless"}
     elif "Some problems were encountered while processing the POMs" in log or "ProjectBuildingException" in log:
@@ -581,6 +626,7 @@ def maven(base, home, mode, item, target, goal="tree"):
          f"-Dmaven.repo.local={base / 'repo'}",
          f"-Daether.dependencyCollector.impl={collector}",
          f"-Daether.dependencyCollector.bf.skipper={skipper}",
+         *(["-Dobserve.as=w0"] if "real" in item else []),
          *([f"-D{TRANSITIVITY}=true"] if manager_of(mode) == "transitive" else []), f"fixture:observe:1:{goal}"],
         cwd=base, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=TIMEOUT)
     with open(base / f"maven-{mode.replace('/', '-')}.log", "a") as log:
@@ -635,7 +681,7 @@ def observe(base, home, mode, worlds, alone, declared=None):
                     alone.update(stopped)
                     queue.append(batch)
                     continue
-                result = read(log, len(worlds), batch)
+                result = read(log, len(worlds), batch, worlds[batch[0]].get("real"))
             except subprocess.TimeoutExpired:
                 result = {n: {"status": "timeout"} for n in batch}
             for n in batch:
@@ -669,11 +715,12 @@ def harness(base, home, version, modes, worlds, predictions):
     management of the project are those of the model, which the comparison
     with Maven checks."""
     members = [n for n, p in enumerate(predictions) if harness_can(worlds[n], p)]
-    row = lambda d, n: {**d, "g": group_id(f"w{n}", d["g"]), "path": d["path"] and str(base / "files" / f"w{n}" / d["path"]),
-                        "excl": [{"g": group_id(f"w{n}", x["g"]), "a": x["a"]} for x in d["excl"]]}
+    named = lambda n: None if "real" in worlds[n] else f"w{n}"
+    row = lambda d, n: {**d, "g": group_id(named(n), d["g"]), "path": d["path"] and str(base / "files" / f"w{n}" / d["path"]),
+                        "excl": [{"g": group_id(named(n), x["g"]), "a": x["a"]} for x in d["excl"]]}
     inputs = [{"repository": str(base / "repo"), "mode": mode, "collector": mode.split("/")[0], "skipper": mode.split("/")[1],
                "transitive": manager_of(mode) == "transitive",
-               "worlds": [{"number": n, "group": f"w{n}", "user": worlds[n]["user"],
+               "worlds": [{"number": n, "group": f"w{n}", "project": worlds[n].get("real"), "user": worlds[n]["user"],
                            "direct": [row(d, n) for d in predictions[n][without_maven(version), mode, "late"]["effective"]],
                            "managed": [row(d, n) for d in predictions[n][without_maven(version), mode, "late"]["management"]]}
                           for n in members]} for mode in modes]
@@ -689,7 +736,7 @@ def harness(base, home, version, modes, worlds, predictions):
     logs = dict(zip(parts[::2], parts[1::2]))
     result = {}
     for mode in modes:
-        for n, seen in enumerate(parse(logs[mode], len(worlds))):
+        for n, seen in enumerate(parse(logs[mode], len(worlds), worlds[0].get("real"))):
             if n in members:
                 given = normalize(predictions[n][without_maven(version), mode, "late"])
                 result[mode, n] = {**seen, "effective": given["effective"], "management": given["management"]}
@@ -953,18 +1000,24 @@ def summary(count):
             f" {count['mismatched']} mismatched), {count['unknown']} unknown, {count['excluded']} excluded, {count['timed-out']} timed out")
 
 
-def check_model(fixtures, worlds, predictions, work, generated, changed, results):
+def check_model(fixtures, worlds, predictions, work, generated, changed, results, limits):
     """Compare the predictions of TLC with everystate and Certificate.tla."""
     size = lambda p: max(len(r["dirty"]) for k, r in p.items() if k != "certificate")
     shared = []
     for n, (fixture, prediction) in enumerate(zip(fixtures, predictions)):
         if generated and int(fixture["name"].rpartition("-")[2]) >= NUMBERS:
             results.add("everystate", n, "excluded", f"number {NUMBERS} or higher")
-        elif generated and size(prediction) > GRAPH:
+        elif (generated or "real" in worlds[n]) and size(prediction) > GRAPH:
             results.add("everystate", n, "excluded", "the graph is too large")
         else:
             shared.append(n)
-    for n, other in zip(shared, predict([worlds[n] for n in shared], "everystate", work, changed)):
+    try:
+        others = predict([worlds[n] for n in shared], "everystate", work, changed, **limits) if shared else []
+    except subprocess.TimeoutExpired:
+        others = []
+        for n in shared:
+            results.add("everystate", n, "timed-out")
+    for n, other in zip(shared, others):
         results.judge("everystate", n, {"status": "ok"}, [] if other == predictions[n] else ["TLC predicts another result"])
     for n, (fixture, prediction) in enumerate(zip(fixtures, predictions)):
         if prediction["certificate"] == "not covered":
@@ -991,15 +1044,22 @@ def check_expectations(fixtures, predictions, observed, results):
         results.judge("expectation", n, {"status": "ok"}, found + observed[n])
 
 
-def check(fixtures, modes, work, generated=False, changed=None, model_only=False, only=None):
+def check(fixtures, modes, work, generated=False, changed=None, model_only=False, only=None, limits=None):
     """Evaluate the model, run Maven and the harness, and compare. Returns the
     outcomes and the observations of the harness. only limits the run to
-    one session of Maven or the harness, for checks/minimize.py."""
+    one session of Maven or the harness, for checks/minimize.py. limits has
+    keyword arguments for evaluate per engine."""
+    limits = limits or {}
     worlds, count = [world(f) for f in fixtures], len(fixtures)
     results, standalone = Outcomes([f["name"] for f in fixtures]), {}
-    predictions, against = predict(worlds, "tlc", work, changed), [[] for _ in fixtures]
+    predictions, against = predict(worlds, "tlc", work, changed, **limits.get("tlc", {})), [[] for _ in fixtures]
+    if any("real" in w for w in worlds) and count > 1:
+        raise ValueError("A real project keeps its groups, so it needs a repository of its own")
+    for item, prediction in zip(worlds, predictions):
+        if "real" in item:
+            item["variants"] = sorted({(a["ext"], a["cls"]) for k, p in prediction.items() if k != "certificate" for a in p["artifacts"]})
     if not only:
-        check_model(fixtures, worlds, predictions, work, generated, changed, results)
+        check_model(fixtures, worlds, predictions, work, generated, changed, results, limits.get("everystate", {}))
     wanted_by = lambda source, version: [m for m in chosen(version, modes) if only in (None, f"{source} {version} {m}")]
     for version, (home, _, _) in {} if model_only else VERSIONS.items():
         in_maven, in_harness = wanted_by("maven", version), wanted_by("harness", version)
@@ -1075,10 +1135,10 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         work = args.keep.resolve() if args.keep else Path(scratch)
         results, standalone = check(fixtures, args.modes, work, bool(args.generated), model_only=args.model_only)
-    sys.exit(report(fixtures, args.modes, results, standalone, args.model_only))
+    sys.exit(report(fixtures, args.modes, results, standalone, model_only=args.model_only))
 
 
-def report(fixtures, modes, results, standalone, model_only=False):
+def report(fixtures, modes, results, standalone, named=None, model_only=False):
     """Print the outcomes. Returns whether one of them is bad."""
     for session, rows in results.cases.items():
         print(f"{session}: {summary(Counter(row[0] for row in rows.values()))}")
@@ -1090,7 +1150,7 @@ def report(fixtures, modes, results, standalone, model_only=False):
             print(f"Attributed {number} between {pair} to {reason}")
     for line in results.lines():
         print(line)
-    missing = [] if model_only else shortfall(sum(results.count().values()), len(fixtures) * len(sessions(modes)))
+    missing = [] if model_only else shortfall(sum(results.count().values()), len(fixtures) * len(named or sessions(modes)))
     for line in missing:
         print("LOST", line)
     for source in ("maven", "harness"):
