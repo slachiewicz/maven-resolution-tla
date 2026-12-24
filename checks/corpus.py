@@ -6,7 +6,7 @@ agree. Worlds are batched into one reactor per Maven run and are isolated by
 groupId, so that they share nothing but the process.
 
 Usage: python3 checks/corpus.py [--modes default|all] [--only NAME] [--model-only]
-                                [--generated COUNT] [--seed N] [--kind plain|rich]
+                                [--generated COUNT] [--seed N] [--kind plain|rich|layered]
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -125,7 +125,7 @@ def world(fixture):
 
 def predict_part(worlds, engine, work, changed):
     folder = Path(tempfile.mkdtemp(prefix="model-", dir=work))
-    for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", HERE / "Predict.tla"):
+    for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", ROOT / "Certificate.tla", HERE / "Predict.tla"):
         (folder / source.name).write_text((changed or {}).get(source.name, source.read_text()))
     (folder / "Predict.cfg").write_text("INIT Init\nNEXT Next\n")
     (folder / "worlds.json").write_text(json.dumps({"worlds": worlds, "sessions": list(SESSIONS.values())}))
@@ -135,11 +135,13 @@ def predict_part(worlds, engine, work, changed):
     if p.returncode or "No error has been found" not in p.stdout:
         raise RuntimeError(f"{engine} failed\n{p.stdout[-6000:]}")
     predictions = []
-    for row in json.loads((folder / "predictions.json").read_text()):
+    certificates = json.loads((folder / "certificates.json").read_text())
+    for row, certificate in zip(json.loads((folder / "predictions.json").read_text()), certificates):
         results = dict(zip(SESSIONS, row))
         for version, mode, timing in SESSIONS:
             if not results[version, mode, timing]:
                 results[version, mode, timing] = results[version, mode, "late"]
+        results["certificate"] = certificate
         predictions.append(results)
     return predictions
 
@@ -386,6 +388,8 @@ def unexpected(fixtures, predictions):
     """Differences between the model and the hand-derived expectations."""
     problems = []
     for fixture, prediction in zip(fixtures, predictions):
+        if "expected" not in fixture:
+            continue
         for version, mode, timing in SESSIONS:
             wanted, model = expectation(fixture, version, mode), prediction[version, mode, timing]
             wrong = [k for k in wanted if model[k] != wanted[k]]
@@ -415,7 +419,7 @@ def main():
     options.add_argument("--only")
     options.add_argument("--model-only", action="store_true")
     options.add_argument("--generated", type=int, default=0)
-    options.add_argument("--kind", choices=("plain", "rich"), default="plain")
+    options.add_argument("--kind", choices=("plain", "rich", "layered"), default="plain")
     options.add_argument("--seed", type=int, default=1)
     options.add_argument("--keep", type=Path, help="existing directory for workspaces and logs")
     args = options.parse_args()
@@ -434,9 +438,13 @@ def main():
         if predict(worlds, "everystate", work) != predictions:
             problems.append("TLC and everystate predict different results")
         print(f"{len(worlds)} worlds predicted by TLC and everystate")
+        certified = [p["certificate"] for p in predictions]
+        print(f"Reference: {certified.count('certified')} certified, {certified.count('refuted')} refuted,"
+              f" {certified.count('not covered')} not covered")
+        problems += [f"{f['name']}: refuted by Certificate.tla" for f, c in zip(fixtures, certified) if c == "refuted"]
         if not args.generated:
             problems += unexpected(fixtures, predictions)
-            print(f"{len(fixtures)} hand-derived expectations checked against the model")
+            print(f"{sum('expected' in f for f in fixtures)} hand-derived expectations checked against the model")
         for version, (home, _, modes) in {} if args.model_only else VERSIONS.items():
             base = workspace(worlds, home, work)
             for mode in list(modes)[:None if args.modes == "all" else 1]:
@@ -453,9 +461,10 @@ def main():
                     late, early = (normalize(prediction[version, mode, t]) for t in ("late", "early"))
                     found = differences(late, seen)
                     if late != early:
+                        # Maven gives one of two results, depending on timing.
                         timing.append(label)
                         found = found and differences(early, seen) and found
-                    if not args.generated and seen["status"] == "ok":
+                    if "expected" in fixture and seen["status"] == "ok":
                         wanted = expectation(fixture, version, mode)
                         found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
                                   for k in KINDS if k in wanted and wanted[k] != seen[k]]

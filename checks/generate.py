@@ -76,7 +76,21 @@ def rich(rng):
     return world
 
 
+def layered(rng):
+    """Like rich, but acyclic and without relocations. Certificate.tla covers it."""
+    world = rich(rng)
+    rank = lambda text: NAMES.index(text[0])
+    world["poms"] = {key: {"deps": [d for d in value["deps"] if rank(d) > rank(key)]}
+                     for key, value in world["poms"].items()}
+    # The filter thins the graph out, so add edges to later names.
+    for key, value in world["poms"].items():
+        for name in NAMES[rank(key) + 1:]:
+            if rng.random() < .35 and all(d[0] != name for d in value["deps"]):
+                value["deps"].append(f"{name}:{rng.choice(('1', '2', '3', *RANGES[2:6]))}")
+    return world
+
+
 def worlds(count, seed, kind="plain"):
     # One generator per world, so that a world does not depend on the count.
-    build = {"plain": one, "rich": rich}[kind]
+    build = {"plain": one, "rich": rich, "layered": layered}[kind]
     return [build(random.Random(f"{seed}/{n}")) for n in range(count)]

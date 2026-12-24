@@ -580,6 +580,8 @@ Resolve(session, w) ==
         art(n) == LET r == nodes[kept[n].node] IN
                   [g |-> r.d.g, a |-> r.d.a, ver |-> r.d.ver, ext |-> Handler(r.d.type).ext, cls |-> r.d.cls,
                    type |-> r.d.type, file |-> r.d.path,
+                   labels |-> [k \in DOMAIN kept[n].path |->
+                                  LET x == nodes[kept[n].path[k]].d IN <<Key(x), x.ver>>],
                    scope |-> IF final.won[r.key] = 0 THEN r.scope ELSE final.scope[r.key],
                    trail |-> [k \in DOMAIN kept[n].path |-> nodes[kept[n].path[k]].d.a]]
         arts   == [n \in DOMAIN kept |-> art(n)]

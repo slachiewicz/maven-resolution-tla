@@ -49,23 +49,58 @@ RESOLVER_FAULTS = [
     ("management applied to direct dependencies", "far   == depth >= 2", "far   == depth >= 1",
      "managed-scope-leaves-direct-alone"),
     ("missing system file accepted", 'arts[n].file \\notin Elems(w.files)', "FALSE", "system-file-missing"),
-    ("system dependency expanded", 'Deps(w, d) == IF d.path # "" \\/', "Deps(w, d) == IF", "system-file-present"),
-    ("lost local path allows expansion", 'deps  == IF q.d.path # "" THEN <<>>', "deps  == IF FALSE THEN <<>>",
+    ("system dependency expanded", 'leaf  == m.d.path # ""', "leaf  == FALSE", "system-file-present"),
+    ("lost local path allows expansion", 'deps   == IF m.d.path # "" \\/', "deps   == IF",
      "descriptor-hides-system-file"),
-    ("system scope not final for the winner", 'IF nodes[winner].scope = "system" THEN "system"',
+    ("system scope not final for the winner", 'IF winner # 0 /\\ nodes[winner].scope = "system" THEN "system"',
      'IF FALSE THEN "system"', "system-wins-tie"),
     ("losers still contribute scopes", "=> st.won[nodes[p].key] \\in {0, p})\n\n\\* NearestV",
      "=> TRUE)\n\n\\* NearestV", "losing-parent-does-not-widen"),
-    ("2.0.27 sorts cycles like 1.9.27", 'IF session.sorter = "flat" THEN {}', "IF TRUE THEN {}",
+    ("2.0.27 sorts cycles like 1.9.27", 'IF session.resolver = 1 THEN {}', "IF TRUE THEN {}",
      "cycle-hides-wider-scope"),
-    ("id without winner drops its nodes", "won[nodes[p].key] \\in {0, p})\n        same",
-     "won[nodes[p].key] = p)\n        same", "cycle-id-without-winner"),
-    ("df never reuses a child list", "hit  == Deps(w, d) # <<>>", "hit  == FALSE", "cycle-child-list-shared"),
-    ("descriptors cached with the local path", "!.path = st.asked[PomId(q.d)]", "!.path = @",
+    ("id without winner drops its nodes", "won[nodes[p].key] \\in {0, p})\nKept",
+     "won[nodes[p].key] = p)\nKept", "cycle-id-without-winner"),
+    ("df never reuses a child list", "hit   == deps # <<>>", "hit   == FALSE", "cycle-child-list-shared"),
+    ("descriptors cached with the local path", "!.path = answer.path", "!.path = @",
      "system-hides-descriptor"),
     ("versioned skips other versions", 'session.skipper = "ga"', 'session.skipper \\in {"ga", "gav"}',
      "system-hides-descriptor"),
+    ("classifier left out of the identity", "Handler(d.type).ext, d.cls>>", "Handler(d.type).ext>>",
+     "classifiers-coexist"),
+    ("test-jar without its classifier", 'java("jar", "tests")', 'java("jar", "")', "type-and-classifier-same-id"),
+    ("war expanded", "onPath |-> FALSE, fat |-> TRUE]", "onPath |-> FALSE, fat |-> FALSE]", "war-is-opaque"),
+    ("wildcard exclusion taken literally", 'x.g \\in {"*", d.g} /\\ x.a \\in {"*", d.a}', "x.g = d.g /\\ x.a = d.a",
+     "exclude-everything"),
+    ("lowest version of a range wins", "w.items[y.node.version]) > 0", "w.items[y.node.version]) < 0",
+     "range-takes-highest"),
+    ("range is only a preference", "ok(y) == \\A r \\in all :", "ok(y) == \\E r \\in all \\cup {<<>>} : r = <<>> \\/",
+     "contradicting-constraints"),
+    ("ranges not exempt from the version skipper", "exempt == session.resolver = 2 /\\", "exempt == FALSE /\\",
+     "range-winner-loses-children"),
+    ("range answers only for itself", "IN IF Len(c) > 1 THEN AddAnswers", "IN IF FALSE THEN AddAnswers",
+     "range-leaks-into-plain-version"),
+    ("selector not run after a relocation", "THEN IF ~Selects(ctx, d) THEN st", "THEN IF FALSE THEN st",
+     "exclusion-of-relocation-target"),
+    ("conflict groups not merged", "LET grown == keys \\cup UNION", "LET grown == keys \\cap UNION",
+     "relocation-joins-conflict-groups"),
+    ("1.9.27 continues after a relocated version", "IN IF moves /\\ session.resolver = 1 THEN next",
+     "IN IF FALSE THEN next", "range-with-relocated-version"),
 ]
+
+# The same for Certificate.tla, which must refute a wrong set of winners.
+CERTIFICATE_FAULTS = [
+    ("later declaration wins a tie", "IN Choose(session, w, [i \\in DOMAIN first |->",
+     "IN Choose(session, w, [j \\in DOMAIN first |-> LET i == Len(first) + 1 - j IN"),
+    ("deepest candidate wins", "ELSE x.depth < y.depth", "ELSE x.depth > y.depth"),
+    ("classifier left out of the identity", "Handler(d.type).ext, d.cls>>", 'Handler(d.type).ext, "">>'),
+    ("range is only a preference", "ok(y) == \\A r \\in all :", "ok(y) == \\E r \\in all \\cup {<<>>} : r = <<>> \\/"),
+]
+
+
+def mutate(model, before, after, label):
+    if model.count(before) != 1:
+        raise RuntimeError(f"Stale mutation: {label}")
+    return {"Resolver.tla": model.replace(before, after)}
 
 
 def check_resolver_faults():
@@ -74,13 +109,17 @@ def check_resolver_faults():
     model = (ROOT / "Resolver.tla").read_text()
     with tempfile.TemporaryDirectory() as work:
         for label, before, after, name in RESOLVER_FAULTS:
-            if model.count(before) != 1:
-                raise RuntimeError(f"Stale mutation: {label}")
-            faulty = corpus.predict(worlds, "everystate", work, {"Resolver.tla": model.replace(before, after)})
+            faulty = corpus.predict(worlds, "tlc", work, mutate(model, before, after, label))
             caught = {p.split()[0] for p in corpus.unexpected(fixtures, faulty)}
             if name not in caught:
                 raise RuntimeError(f"{name} did not detect: {label}. Caught by {caught}")
             print(f"Detected {label} ({len(caught)} fixtures)")
+        for label, before, after in CERTIFICATE_FAULTS:
+            faulty = corpus.predict(worlds, "tlc", work, mutate(model, before, after, label))
+            refuted = sum(p["certificate"] == "refuted" for p in faulty)
+            if not refuted:
+                raise RuntimeError(f"Certificate.tla did not detect: {label}")
+            print(f"Refuted {label} ({refuted} fixtures)")
 
 
 if __name__ == "__main__":
