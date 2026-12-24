@@ -35,8 +35,10 @@ SUITES = {
     "full": ("all", [("corpus", 0, 0), ("plain", 1500, 2), ("rich", 500, 3), ("layered", 500, 1), ("raw", 500, 1),
                      ("managed", 500, 1)]),
 }
+# What decides an outcome. This file is not among them: the reports themselves
+# show another partition or suite.
 SOURCES = ["Resolver.tla", "Versions.tla", "Certificate.tla", "Effective.tla", "checks/Predict.tla", "checks/corpus.py",
-           "checks/generate.py", "checks/versions.py", "checks/shards.py", "checks/Observe.java", "checks/Harness.java",
+           "checks/generate.py", "checks/versions.py", "checks/Observe.java", "checks/Harness.java",
            "checks/plugin.xml"]
 
 
@@ -76,7 +78,7 @@ def environment():
     sources = "".join(file_hash(corpus.ROOT / name) for name in SOURCES + fixtures)
     java = subprocess.run(["java", "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=True).stdout
     return {"sources": hashlib.sha256(sources.encode()).hexdigest(), "tla2tools": file_hash(corpus.TLA),
-            "everystate": file_hash(corpus.EVERYSTATE), "java": java.splitlines()[0],
+            "everystate": file_hash(corpus.EVERYSTATE), "java": next(line for line in java.splitlines() if " version " in line),
             **{f"maven {version}": sorted(j.name for j in (home / "lib").glob("maven-resolver-impl-*.jar"))
                for version, (home, _, _) in corpus.VERSIONS.items()}}
 
