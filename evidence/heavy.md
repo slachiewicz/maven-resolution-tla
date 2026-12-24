@@ -525,3 +525,14 @@ The average outdegree of the complete state graph is 1 (minimum is 0, the maximu
 Finished in 03min 50s at (2026-12-24 08:40:53)
 WALL 230s EXIT_CODE 0
 ```
+
+## New tla2tools.jar pin, 2026-12-24
+
+The v1.8.0 pre-release was rebuilt (Version 2026.12.24.191811, rev a121004), so
+the download no longer matched the pin and CI on main failed. New sha256:
+704bd66f31a55be2ae09fa9cda863360711b1bbbb8b24a843911d2e467205cd0.
+
+`checks/compare.py` with this build: all 8 configurations exit as expected, and
+TLC and everystate agree on exit code, violated property and state counts.
+Not run with this build: MC_exhaustive, matrix.sh and the full suite. The
+sections above and coverage/*.json were recorded with the earlier build.
