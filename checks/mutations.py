@@ -196,6 +196,18 @@ def missing_file(artifact="d", version="1"):
                       "[ERROR] -> [Help 1]"))
 
 
+def duplicated(effective="w0", artifact="w0", trail="w0"):
+    """The log of duplicate-in-external-parent as world 0. The arguments are
+    the groups printed for x."""
+    lines = ["MODEL w0:app", "EFFECTIVE w0|a|jar||1|compile||", f"EFFECTIVE {effective}|x|jar||2|compile||", "MODEL_END w0",
+             "BEGIN w0:app"]
+    lines += [f"CP {kind} {jar}" for kind in corpus.KINDS for jar in ("a-1.jar", "x-2.jar")]
+    lines += ["DIRTY a:1 compile false", "DIRTY x:2 compile false",
+              "ARTIFACT w0|a|1|jar||compile|w0:app:jar:1 w0:a:jar:1",
+              f"ARTIFACT {artifact}|x|2|jar||compile|w0:app:jar:1 {trail}:x:jar:2", "END w0"]
+    return "\n".join("[INFO] " + line for line in lines)
+
+
 # label, fixture, log of the control, log that must be reported
 HARNESS_FAULTS = [
     ("another model error", "version-missing",
@@ -211,6 +223,9 @@ HARNESS_FAULTS = [
      invalid_pom("Non-resolvable import POM: w7:m:pom:1 (absent)")),
     ("another missing artifact", "system-file-missing", missing_file(), missing_file("zzz")),
     ("another effective model of a failed world", "system-file-missing", missing_file(), missing_file(version="2")),
+    ("a declaration of another world", "duplicate-in-external-parent", duplicated(), duplicated(effective="w7")),
+    ("an artifact of another world", "duplicate-in-external-parent", duplicated(), duplicated(artifact="w7")),
+    ("a path through another world", "duplicate-in-external-parent", duplicated(), duplicated(trail="w7")),
 ]
 
 

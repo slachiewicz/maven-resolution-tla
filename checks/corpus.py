@@ -449,10 +449,11 @@ def parse(log, count):
         failure = re.match(r"Failed to execute goal on project app: .*?w(\d+):app:jar:1", line)
         if tag in ("MODEL", "BEGIN"):
             group, name = rest.split(":")
+            world = int(re.match(r"w(\d+)", group)[1])
             current = {"status": "incomplete", "dirty": [], "artifacts": [], "effective": [], "management": [],
                        **{k: [] for k in KINDS}}
             if name == "app":
-                current = seen.setdefault(int(group[1:]), current)
+                current = seen.setdefault(world, current)
         elif tag == "MODEL_END":
             current = None
         elif tag == "END":
@@ -473,16 +474,16 @@ def parse(log, count):
             kind, name = rest.split(" ", 1)
             current[kind].append(name)
         elif tag in ("EFFECTIVE", "MANAGEMENT"):
-            world_id, *fields = rest.split("|")
-            current[tag.lower()].append([world_id.partition(".")[2] or GROUP, *fields])
+            group, *fields = rest.split("|")
+            current[tag.lower()].append([own_name(group, world), *fields])
         elif tag == "DIRTY":
             path, scope, loop = rest.split()
             current["dirty"].append([path, scope, loop == "true"])
         elif tag == "ARTIFACT":
-            world_id, name, version, extension, classifier, scope, *trail = rest.split("|")
-            group = world_id.partition(".")[2] or GROUP
-            current["artifacts"].append([group, name, version, extension, classifier, scope,
-                                         [part.split(":")[1] for part in trail[0].split()[1:]]])
+            group, name, version, extension, classifier, scope, trail = rest.split("|")
+            # The model knows only names here. Those of another world stay whole.
+            names = [part.split(":")[1] if own_name(part, world) != part else part for part in trail.split()[1:]]
+            current["artifacts"].append([own_name(group, world), name, version, extension, classifier, scope, names])
     return [seen.get(n, {"status": "not observed"}) for n in range(count)]
 
 
