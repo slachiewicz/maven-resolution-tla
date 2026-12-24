@@ -1,6 +1,6 @@
 {
  "environment": {
-  "sources": "957040e2a91ec36094b025b8852ef6261a315bd74755f16c3538cc47b36de46d",
+  "sources": "1283f201ba7fd3509cb1cf1a77f4fb6b0accdb573e07903f521567d98e6cbf4b",
   "tla2tools": "146093074e502bcb04763af8c32bb70d29f7ce7bc1a0f1107b139725385dcf89",
   "everystate": "8f61283457f97336026e78f0c7fa16a513eb1d9dbf999cbafa00d582f5fd1ece",
   "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -235,7 +235,7 @@
     "version-relocation-keeps-scope-management",
     "war-is-opaque"
    ],
-   "digest": "a6b7c681745e42512d60f7e0b3cffbb9f54f0fb621d5bbc7a105b9d6fa5fd71e",
+   "digest": "82e0afcb028ab4961c9e9a8142767e0a4822670321f7783fa371f90b1dc6022e",
    "sessions": {
     "everystate": {
      "agreed": 219
@@ -245,47 +245,39 @@
      "excluded": 80
     },
     "expectation": {
-     "agreed": 214,
-     "mismatched": 2,
+     "agreed": 216,
      "excluded": 3
     },
     "maven 3.9.16 bf/true": {
-     "agreed": 217,
-     "mismatched": 2
+     "agreed": 219
     },
     "maven 3.9.16 bf/true/transitive": {
      "excluded": 219
     },
     "harness 3.9.16 bf/true": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "harness 3.9.16 bf/true/transitive": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "maven 3.10.3 bf/versioned": {
-     "agreed": 216,
-     "mismatched": 2,
+     "agreed": 218,
      "timing": 1
     },
     "maven 3.10.3 bf/versioned/transitive": {
-     "agreed": 216,
-     "mismatched": 2,
+     "agreed": 218,
      "timing": 1
     },
     "harness 3.10.3 bf/versioned": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     },
     "harness 3.10.3 bf/versioned/transitive": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     }
    },
@@ -380,23 +372,6 @@
      ]
     },
     {
-     "outcome": "mismatched",
-     "sessions": [
-      "expectation",
-      "maven 3.9.16 bf/true",
-      "harness 3.9.16 bf/true",
-      "harness 3.9.16 bf/true/transitive",
-      "maven 3.10.3 bf/versioned",
-      "maven 3.10.3 bf/versioned/transitive",
-      "harness 3.10.3 bf/versioned",
-      "harness 3.10.3 bf/versioned/transitive"
-     ],
-     "worlds": [
-      "root-scope-with-both-managers",
-      "version-relocation-keeps-scope-management"
-     ]
-    },
-    {
      "outcome": "excluded",
      "reason": "no hand-derived expectation",
      "sessions": [
@@ -415,42 +390,6 @@
       "maven 3.9.16 bf/true/transitive"
      ],
      "worlds": "all"
-    },
-    {
-     "outcome": "excluded",
-     "reason": "a reactor",
-     "sessions": [
-      "harness 3.9.16 bf/true",
-      "harness 3.9.16 bf/true/transitive",
-      "harness 3.10.3 bf/versioned",
-      "harness 3.10.3 bf/versioned/transitive"
-     ],
-     "worlds": [
-      "bom-cached-below-descriptor",
-      "bom-cached-by-module",
-      "bom-cached-by-no-module",
-      "bom-cached-through-bom",
-      "bom-cached-with-revision",
-      "duplicate-in-reactor-parent",
-      "import-bom-invalid-in-reactor",
-      "import-of-reactor-module",
-      "reactor-app-and-sibling-invalid",
-      "reactor-bom-with-missing-parent",
-      "reactor-bom-with-missing-parent-lost",
-      "reactor-module-beats-repository",
-      "reactor-other-version",
-      "reactor-parent",
-      "reactor-parent-read-once",
-      "reactor-sibling-duplicate",
-      "reactor-sibling-invalid",
-      "reactor-sibling-parent-missing",
-      "reactor-sibling-valid",
-      "reactor-two-siblings-invalid",
-      "relocation-beside-reactor-module",
-      "relocation-in-reactor-module",
-      "relocation-in-reactor-module-below",
-      "relocation-to-reactor-module"
-     ]
     },
     {
      "outcome": "excluded",
@@ -492,6 +431,42 @@
      ]
     },
     {
+     "outcome": "excluded",
+     "reason": "a reactor",
+     "sessions": [
+      "harness 3.9.16 bf/true",
+      "harness 3.9.16 bf/true/transitive",
+      "harness 3.10.3 bf/versioned",
+      "harness 3.10.3 bf/versioned/transitive"
+     ],
+     "worlds": [
+      "bom-cached-below-descriptor",
+      "bom-cached-by-module",
+      "bom-cached-by-no-module",
+      "bom-cached-through-bom",
+      "bom-cached-with-revision",
+      "duplicate-in-reactor-parent",
+      "import-bom-invalid-in-reactor",
+      "import-of-reactor-module",
+      "reactor-app-and-sibling-invalid",
+      "reactor-bom-with-missing-parent",
+      "reactor-bom-with-missing-parent-lost",
+      "reactor-module-beats-repository",
+      "reactor-other-version",
+      "reactor-parent",
+      "reactor-parent-read-once",
+      "reactor-sibling-duplicate",
+      "reactor-sibling-invalid",
+      "reactor-sibling-parent-missing",
+      "reactor-sibling-valid",
+      "reactor-two-siblings-invalid",
+      "relocation-beside-reactor-module",
+      "relocation-in-reactor-module",
+      "relocation-in-reactor-module-below",
+      "relocation-to-reactor-module"
+     ]
+    },
+    {
      "outcome": "timing",
      "sessions": [
       "maven 3.10.3 bf/versioned",
@@ -514,8 +489,8 @@
      "agreed": 120
     },
     "certificate": {
-     "excluded": 218,
-     "agreed": 82
+     "agreed": 82,
+     "excluded": 218
     },
     "expectation": {
      "excluded": 300
@@ -1360,8 +1335,8 @@
      "agreed": 111
     },
     "certificate": {
-     "agreed": 24,
-     "excluded": 126
+     "excluded": 126,
+     "agreed": 24
     },
     "expectation": {
      "excluded": 150
