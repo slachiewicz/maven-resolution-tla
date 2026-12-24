@@ -557,9 +557,9 @@ Mediate(session, w, nodes, rows, ids, order, cycles, n, st) ==
 \* becomes reachable later, it stays, with its declared scope, and several
 \* versions can stay side by side. The project's artifact set drops equal
 \* artifacts after the first.
-Kept(nodes, rows, won) ==
-    LET alive == SelectSeq(rows, LAMBDA r : \A p \in Elems(r.path) : won[nodes[p].key] \in {0, p})
-        same(m, n) == Art(nodes[alive[m].node].d) = Art(nodes[alive[n].node].d)
+Alive(nodes, rows, won) == SelectSeq(rows, LAMBDA r : \A p \in Elems(r.path) : won[nodes[p].key] \in {0, p})
+Kept(nodes, alive) ==
+    LET same(m, n) == Art(nodes[alive[m].node].d) = Art(nodes[alive[n].node].d)
         index == SelectSeq([n \in DOMAIN alive |-> n], LAMBDA n : \A m \in 1..(n - 1) : ~same(m, n))
     IN [n \in DOMAIN index |-> alive[index[n]]]
 
@@ -575,7 +575,8 @@ Resolve(session, w) ==
         start  == [x \in {} |-> 0]
         final  == Mediate(session, w, nodes, rows, ids, Sorted(session, ids), Cycles(ids), 1,
                           [won |-> start, scope |-> start, anc |-> {}, stuck |-> FALSE])
-        kept   == Kept(nodes, rows, final.won)
+        alive  == Alive(nodes, rows, final.won)
+        kept   == Kept(nodes, alive)
         art(n) == LET r == nodes[kept[n].node] IN
                   [g |-> r.d.g, a |-> r.d.a, ver |-> r.d.ver, ext |-> Handler(r.d.type).ext, cls |-> r.d.cls,
                    type |-> r.d.type, file |-> r.d.path,
@@ -598,7 +599,7 @@ Resolve(session, w) ==
                         compile |-> <<>>, runtime |-> <<>>, test |-> <<>>]
     IN IF found.errors # {} THEN failed("no-version")
        ELSE IF final.stuck THEN failed("version-conflict")
-       ELSE IF \E n \in DOMAIN kept : kept[n].loop THEN failed("endless")
+       ELSE IF \E n \in DOMAIN alive : alive[n].loop THEN failed("endless")
        ELSE IF lost # {} THEN failed("unresolved")
        ELSE [status |-> "ok", dirty |-> dirty, artifacts |-> arts,
              compile |-> path("compile"), runtime |-> path("runtime"), test |-> path("test")]
