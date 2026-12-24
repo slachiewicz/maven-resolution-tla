@@ -228,8 +228,8 @@ def judge(suite, folder, record):
     elif stored.exists() and not faults:
         old = json.loads(stored.read_text())
         faults += shrunk(old, wanted, merged)
-        if old["environment"] != reports[0]["environment"]:
-            print(f"{stored.name} was recorded with other sources or tools")
+        for key in sorted(k for k, v in reports[0]["environment"].items() if old["environment"].get(k) != v):
+            print(f"{stored.name} was recorded with another value of {key}: {old['environment'].get(key)}")
     for fault in faults:
         print("FAULT", fault)
     print(f"{len(reports)} reports, {len(faults)} faults in the partition or coverage")
