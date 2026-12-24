@@ -2,6 +2,105 @@
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the comparison rules and how to interpret failures.
 
+## Verification gate, 2026-12-24
+
+The models of priorities 1 to 4 were checked again before further work. Details are in the evidence folder.
+
+| Check | Result | Evidence |
+|---|---|---|
+| CI, three pull requests, default modes | passed, 0 mismatches | [G0](evidence/G0.md) |
+| Rerun from a fresh clone: compare.py, mutations.py, versions.py | 8 of 8 configurations agree, 48 of 48 mutations detected and 4 of 4 refuted, 8,816 version checks without a mismatch | [heavy](evidence/heavy.md) |
+| 120 fixtures and 1,600 generated worlds with unused seeds, 7 modes | 12,040 comparisons, 0 mismatches, 0 timeouts | heavy |
+| MC_exhaustive | no violation in 27,692,448 states, same counts from TLC and everystate | heavy |
+| Blind derivation from the sources | 36 of 36 agree | [V4](evidence/V4.md) |
+| Sabotaged expectation, observer and model | all three detected | [V5](evidence/V5.md) |
+| Timing-dependent worlds, 10 runs on 7 modes | 350 of 350 match a result that the model allows | [V6](evidence/V6.md) |
+
+### What is weak
+
+As of the end of priority 4. The gate itself found the first two points in a worse state, see V5.
+
+- **Errors rest on fixtures only.** The cause and the failing artifact are compared since [P4a](evidence/P4a.md), and the
+  effective model of failed worlds too. But no generated raw world fails: all 900 of seeds 11 to 13 are valid, with all
+  their descriptors. 37 fixtures cover the errors of model building. Which dependency an `invalid` concerns is not compared.
+- **The harness has blind spots.** Fixes 1 to 5 of V5 are applied. Open are 6 to 10, 12 to 14, and 11 for `endless`: classpaths are compared by file
+  name, paths without group and type, the collected graph comes from a second collection, and batched worlds were not
+  compared with separate runs beyond six plain ones. Descriptors are read again after the resolution, so what the
+  collector itself read is not recorded.
+- **The certificate covers little.** It certified 113 of 181 fixtures and 136 of 900 raw worlds. Elsewhere only Maven
+  itself confirms the model, and nothing independent says that the result is the intended one.
+- **The blind test is not independent.** The agent is of the same model family as the authors and read the same sources.
+  A shared misreading would not show. It covered 18 fixtures and the default modes, and none of the 61 fixtures added since.
+- **MC_exhaustive concerns MavenResolution.tla only.** It says nothing about Resolver.tla, Effective.tla or Maven.
+- **Timing is only partly confirmed.** Maven never showed the `last` order on its own. One collector thread is no
+  stable reference: bf of 3.9.16 rejects the value, and 3.10.3 fails for some projects with "Recursive update". The
+  model does not describe this setting. If two descriptors are broken, 3.9.16 sometimes reports only one of them.
+
+### Decision: go
+
+There is no unexplained mismatch. The failures with one thread are explained by the Resolver sources and need a
+setting outside the modelled modes. The gate supports successful resolutions within the stated bounds. It does not
+support claims about which error Maven reports. Fixes 1 to 5 of V5 should come first, because new error, reactor or
+timing cases would otherwise pass without being tested. A mismatch that they uncover reopens this decision.
+
+Update: the fixes are in (P4a). The mismatches that followed are explained and corrected in the model (P4a, P4b, P4e),
+except that 3.9.16 can lose one of two broken descriptors. There the model states both, and no fixture covers it.
+
+## Priority 4: effective inputs, 2026-12-24
+
+Effective.tla builds the effective model from raw POMs, without using Resolver.tla. Sources: maven-model-builder,
+maven-core and maven-resolver-provider of 3.9.16 and 3.10.3. Same Resolver tags and flags as priority 2. Details:
+[P4a](evidence/P4a.md), [P4b](evidence/P4b.md), [P4c](evidence/P4c.md), [P4e](evidence/P4e.md).
+
+| Rule | Source | Fixtures |
+|---|---|---|
+| Inheritance: the child wins, the parent's entries follow | DefaultInheritanceAssembler | child-replaces-inherited, grandparent-*, version-from-grandparent |
+| Properties, and where -D comes in | AbstractStringBasedModelInterpolator | command-line-*, revision-fills-descriptor, parent-version-* |
+| Profiles by default, id and property | DefaultProfileSelector, DefaultProfileInjector | default-profile*, profile-* |
+| BOM order: own entries, then the first import | importDependencyManagement, DefaultDependencyManagementImporter | import-first-wins, import-reversed, own-management-beats-import, nested-import |
+| Duplicates: the last wins in the place of the first | DefaultModelNormalizer, ModelMerger | duplicate-* |
+| Management fills version, scope, path and exclusions | DefaultDependencyManagementInjector | management-*, managed-exclusions-* |
+| Reactor modules replace published POMs | ReactorReader.findModel, ProjectModelResolver | reactor-*, import-of-reactor-module |
+| A module's own relocation is ignored | DefaultArtifactDescriptorReader.loadPom | relocation-in-reactor-module and controls |
+| A missing parent ends the first phase, an error in any module fails the build | DefaultModelBuilder.build, DefaultProjectBuilder.build | parent-missing-*, reactor-sibling-* |
+| An invalid BOM fails its importer and manages nothing | importDependencyManagement, validateEffectiveModel | import-bom-* |
+
+### Differences between versions
+
+- A duplicate declaration in a POM of the build is a warning in 3.9.16 and an error in 3.10.3 (duplicate-last-wins).
+- 3.10.3 fills a descriptor from -D only for names like revision. 3.9.16 does so for every name
+  (command-line-fills-descriptor).
+- In 3.9.16 a descriptor can get a BOM as it was built for a project. With -D the classpath of one module then depends on
+  what another module imports (bom-cached-by-module). 3.10.3 keeps the two apart.
+
+Nothing was reported upstream.
+
+### Corrected in the model
+
+After a mismatch with Maven: BOMs cached between projects and descriptors (P4b). From scratch worlds and the source: the
+missing parent and invalid modules (P4a), invalid BOMs and relocated modules (P4b). From the source alone: the
+management of a failing BOM (P4e). In P4a to P4e no expected classpath or outcome was changed after a run. P4a added
+the cause to expected failures, and P4c repaired the POM of one fixture.
+
+### Results
+
+| Check | Result |
+|---|---|
+| All 181 fixtures on 7 modes, 116 of them for effective inputs | 1,267 compared, 3 timing-dependent, 0 mismatches, 0 timeouts |
+| Generated raw, seeds 11, 12 and 13, 300 worlds each, 7 modes | 6,300 compared, 0 mismatches, 0 timeouts |
+| `verify.sh fast` | passed, 362 fixture and 1,500 generated comparisons in the default modes, 0 mismatches |
+| Mutations | 73 detected, 4 refuted by the certificate, and the harness faults reported |
+
+For every world this covers the ordered effective dependencies and management of the project and of each descriptor.
+
+### Not run and left
+
+`verify.sh full` was not run on this state. Raw worlds were run in all modes, the other generated kinds only in the
+default modes, and matrix.sh and MC_exhaustive not at all.
+
+Left: generated worlds with modules, missing POMs and invalid BOMs, cyclic expressions, environment variables, profile
+activation by JDK, OS or file, and parent version ranges. Maven 4 belongs to priority 5.
+
 ## Priority 3: identity, ranges and relocations, 2026-12-24
 
 Same tags and flags as priority 2. Bounds: numbers below ten digits in
@@ -139,7 +238,7 @@ the community module SequencesExt, this TLC jar does not.
 - HashSet order in ConflictIdSorter was modelled as ascending ids. Priority 3
   replaced this by the bucket order of Java.
 - Whether an artifact is optional in the result is not compared.
-- A system dependency without a path fails in the model builder (priority 4).
+- A system dependency without a path fails in the model builder, see managed-system-without-path (priority 4).
 
 ## Reproduced model defect and fix
 
@@ -231,9 +330,9 @@ with at most one dependency per POM. Keep these results separate.
   triggered SameWinners in three isolated tests. This detects those
   faults without relying on MatchesMaven, a handwritten expectation.
 - SameWinners checks winners and declaration paths. It does not derive scopes
-  independently or implement every Resolver transformation. Only the sixteen
-  replay fixtures have been compared with Maven. A green generated world is
+  independently or implement every Resolver transformation. Of this model's results only the
+  sixteen replay fixtures have been compared with Maven. A green generated world is
   evidence about the two bounded algorithms.
-- The model assumes unique direct GAs, fixed versions, one jar type, flattened
+- MavenResolution.tla assumes unique direct GAs, fixed versions, one jar type, flattened
   input and root management. It excludes Maven 4 model building, full artifact
   identity, ranges and transitive or managed system scope. See AGENTS.md for remaining work.

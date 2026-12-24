@@ -24,7 +24,7 @@ ToWorld ==
                         optional |-> FALSE, excl |-> <<>>, path |-> ""]],
      poms    |-> [id \in {Id(k) : k \in DOMAIN g.deps} |->
                     [deps |-> FlatAll(g.deps[CHOOSE k \in DOMAIN g.deps : Id(k) = id]),
-                     managed |-> <<>>, moved |-> <<>>]],
+                     managed |-> <<>>, moved |-> <<>>, broken |-> FALSE]],
      available |-> [x \in {} |-> <<>>],
      ranges  |-> [x \in {} |-> <<>>],
      items   |-> [v \in {ToString(n) : n \in Ver} |-> <<>>],

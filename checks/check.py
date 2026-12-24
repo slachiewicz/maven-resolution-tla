@@ -96,7 +96,8 @@ def replay(world):
     classpath = os.pathsep.join(map(str, (MAVEN / "lib").glob("*.jar")))
     run("javac", "-proc:none", "-cp", classpath, "-d", ".", HERE / "Observe.java")
     with install("observe", 1, []) as jar:
-        jar.write("fixture/Observe.class")
+        for compiled in Path("fixture").glob("*.class"):
+            jar.write(compiled)
         jar.write(HERE / "plugin.xml", "META-INF/maven/plugin.xml")
     for item in world["poms"]:
         install(item["ga"], item["ver"], item["deps"]).close()

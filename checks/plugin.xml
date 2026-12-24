@@ -6,6 +6,45 @@
   <goalPrefix>observe</goalPrefix>
   <mojos>
     <mojo>
+      <goal>model</goal>
+      <description>Record the effective declarations, without resolving them</description>
+      <instantiationStrategy>per-lookup</instantiationStrategy>
+      <executionStrategy>once-per-session</executionStrategy>
+      <implementation>fixture.Observe</implementation>
+      <language>java</language>
+      <parameters>
+        <parameter>
+          <name>project</name>
+          <type>org.apache.maven.project.MavenProject</type>
+          <required>true</required>
+          <editable>false</editable>
+        </parameter>
+        <parameter>
+          <name>declarations</name>
+          <type>boolean</type>
+          <required>false</required>
+          <editable>true</editable>
+        </parameter>
+        <parameter>
+          <name>session</name>
+          <type>org.eclipse.aether.RepositorySystemSession</type>
+          <required>true</required>
+          <editable>false</editable>
+        </parameter>
+      </parameters>
+      <requirements>
+        <requirement>
+          <role>org.eclipse.aether.RepositorySystem</role>
+          <field-name>repoSystem</field-name>
+        </requirement>
+      </requirements>
+      <configuration>
+        <project implementation="org.apache.maven.project.MavenProject">${project}</project>
+        <session implementation="org.eclipse.aether.RepositorySystemSession">${repositorySystemSession}</session>
+        <declarations implementation="boolean" default-value="true"/>
+      </configuration>
+    </mojo>
+    <mojo>
       <goal>tree</goal>
       <description>Record test dependencies</description>
       <instantiationStrategy>per-lookup</instantiationStrategy>

@@ -90,7 +90,73 @@ def layered(rng):
     return world
 
 
+COMMANDS = ({}, {"user": {"env": "dev"}}, {"user": {"v": "2", "revision": "1"}, "activate": ["one"]})
+
+
+def raw(rng):
+    """Projects before model building: parents, properties, profiles, BOMs,
+    duplicates, unset versions and scopes. The command line is one of three,
+    so that worlds can still share a Maven run."""
+    imported = "type=pom scope=import"
+
+    def dep(name, versions=("1", "2", "${v}", "${revision}"), scopes=("", "", "", "runtime", "test")):
+        scope = rng.choice(scopes)
+        return f"{name}:{rng.choice(versions)}" + (f" scope={scope}" if scope else "")
+
+    def some(most):
+        return rng.sample(NAMES, rng.randint(0, most))
+
+    def managed(most, boms):
+        return ([dep(n, ("1", "2", "${v}"), ("", "", "runtime", "compile", "provided")) for n in some(most)]
+                + [f"{b}:1 {imported}" for b in boms if rng.random() < .5])
+
+    def part(most, boms):
+        result = {"deps": [dep(n, ("1", "2", "${v}")) for n in some(most)], "managed": managed(most, boms)}
+        if rng.random() < .6:
+            result["props"] = {"v": rng.choice("12")}
+        return result
+
+    def pom(most, boms, parents=()):
+        result = part(most, boms)
+        result.setdefault("props", {}).setdefault("revision", "2") if rng.random() < .5 else None
+        if parents and rng.random() < .6:
+            result["parent"] = rng.choice(parents)
+        if rng.random() < .5:
+            result["profiles"] = [
+                {"id": "one", "default": rng.random() < .4, **part(1, ())},
+                {"id": "two", "property": rng.choice(("env=dev", "!env", "env")), **part(1, ())}]
+        return result
+
+    poms = {"q:1": pom(1, "n"), "p:1": pom(2, "mn", ("q:1",)), "n:1": pom(2, ""), "m:1": pom(2, "n", ("q:1",))}
+    # Everything that an expression can miss is defined at the top.
+    poms["q:1"]["props"] = {"v": "1", "revision": "1", **poms["q:1"].get("props", {})}
+    for name in ("n:1", "m:1", "p:1"):
+        if "parent" not in poms[name]:
+            poms[name]["props"] = {"v": "2", "revision": "1", **poms[name].get("props", {})}
+    for name in NAMES:
+        for version in "12":
+            item = pom(2, "m", ("p:1", "q:1"))
+            if "parent" not in item:
+                item["props"] = {"v": rng.choice("12"), "revision": "1", **item.get("props", {})}
+            if item["deps"] and rng.random() < .2:
+                item["deps"].append(dep(item["deps"][0][0]))
+            for known in item["managed"]:
+                if "import" not in known and rng.random() < .5 and all(d[0] != known[0] for d in item["deps"]):
+                    item["deps"].append(known[0])
+            poms[f"{name}:{version}"] = item
+    app = pom(1, "", ("p:1",))
+    direct, own = app.pop("deps"), app.pop("managed")
+    if "parent" not in app:
+        app["props"] = {"v": "1", "revision": "1", **app.get("props", {})}
+    own += [f"{b}:1 {imported}" for b in rng.sample("mn", rng.randint(0, 2))]
+    for name in some(3):
+        if all(d[0] != name for d in direct):
+            unset = any(d[0] == name for d in own)
+            direct.append(name if unset else dep(name))
+    return {"app": app, "direct": direct, "managed": own, "poms": poms, **rng.choice(COMMANDS)}
+
+
 def worlds(count, seed, kind="plain"):
     # One generator per world, so that a world does not depend on the count.
-    build = {"plain": one, "rich": rich, "layered": layered}[kind]
+    build = {"plain": one, "rich": rich, "layered": layered, "raw": raw}[kind]
     return [build(random.Random(f"{seed}/{n}")) for n in range(count)]
