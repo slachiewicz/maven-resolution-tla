@@ -234,3 +234,25 @@ STATUSES {'ok': 1386, 'version-conflict': 14}
 EXIT 0
 WALL 66s EXIT_CODE 0
 ```
+
+### rich, seed 102, 200 worlds
+
+Commit `e8fa3a49e519d3ec8d86e0c3f505f71b2d1e3936`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
+
+```
+$ python3 count.py --generated 200 --seed 102 --kind rich
+200 worlds predicted by TLC, 100 of them also by everystate
+Reference: 20 certified, 0 refuted, 180 not covered
+Maven 3.9.16 bf/true: 200 worlds, 0 differ
+Maven 3.9.16 bf/false: 200 worlds, 0 differ
+Maven 3.9.16 df/false: 200 worlds, 0 differ
+Maven 3.10.3 bf/versioned: 200 worlds, 0 differ
+Maven 3.10.3 bf/versionless: 200 worlds, 0 differ
+Maven 3.10.3 bf/false: 200 worlds, 0 differ
+Maven 3.10.3 df/false: 200 worlds, 0 differ
+Compared 1400, timing-dependent 0, timeouts 0, mismatches 0
+COVERAGE {'full': 1389, 'status-only': 11}
+STATUSES {'ok': 1389, 'version-conflict': 11}
+EXIT 0
+WALL 61s EXIT_CODE 0
+```
