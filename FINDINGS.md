@@ -66,7 +66,7 @@ compare.py: all eight configurations agree between TLC and everystate.
 Predictions agree too, on all fixtures and the first 100 worlds of each
 generated run. everystate was faster on state spaces of up to 1,200 states
 (0.1 s against 4 s) and slower where each state evaluates the whole
-resolution: 69 s against 30 s on MC_pipeline_conflicts, and 63 s against 11 s
+resolution: 69 to 140 s against 30 s on MC_pipeline_conflicts, and 63 s against 11 s
 for 200 rich worlds.
 
 A timing-dependent comparison is one where the model gives more than one
