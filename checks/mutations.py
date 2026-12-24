@@ -175,7 +175,7 @@ EFFECTIVE_FAULTS = [
     ("import finds a module without parent", "\\/ ~Stopped(Assemble(session, w, w.modules[id], \"project\"))", "\\/ TRUE",
      "reactor-bom-with-missing-parent"),
     ("descriptors never use a cached BOM", "id \\notin Cached(session, w) THEN", "TRUE THEN", "bom-cached-by-module"),
-    ("3.10.3 shares cached BOMs too", "IF session.resolver = 2 THEN {}", "IF FALSE THEN {}", "bom-cached-with-revision"),
+    ("3.10.3 shares cached BOMs too", "IF session.resolver = 2 \\/", "IF FALSE \\/", "bom-cached-with-revision"),
     ("every BOM of a project is cached", "kind = \"descriptor\" /\\ id \\notin Cached(session, w) THEN",
      "kind = \"descriptor\" /\\ session.resolver = 2 THEN", "bom-cached-by-no-module"),
     ("cache without nested BOMs", "ELSE Reached(session, w, UNION {{Id(d) : d \\in {x \\in Set(bom(id).managed)",
@@ -286,7 +286,7 @@ def duplicated(effective="w0", artifact="w0", trail="w0", published="w0", versio
     lines = ["MODEL w0:app", "EFFECTIVE w0|a|jar||1|compile|||false", f"EFFECTIVE {effective}|x|jar||2|compile|||false", "MODEL_END w0",
              "BEGIN w0:app"]
     lines += [f"CP {kind} {jar}" for kind in corpus.KINDS for jar in ("a-1.jar", "x-2.jar")]
-    lines += ["DIRTY a:1 compile false", "DIRTY x:2 compile false",
+    lines += ["DIRTY a:1 compile false false -", "DIRTY x:2 compile false false -",
               "ARTIFACT w0|a|1|jar||compile|w0:app:jar:1 w0:a:jar:1",
               f"ARTIFACT {artifact}|x|2|jar||compile|w0:app:jar:1 {trail}:x:jar:2", "END w0"]
     poms = [f"DESCRIPTOR w0:{name} ok" for name in ("a:1", "x:1", "x:2") if name not in unread]
@@ -373,6 +373,21 @@ def check_isolation():
     print("Harness isolates an unexpected invalid POM")
 
 
+def check_stages():
+    """Maven and the Resolver alone must agree in every stage, and the first
+    one that differs is named."""
+    seen = {"status": "ok", **{f: ["same"] for _, part in corpus.STAGES for f in part if f != "status"}}
+    if corpus.stage(seen, dict(seen)):
+        raise RuntimeError("Harness and equal observations")
+    for number, (name, fields) in enumerate(corpus.STAGES):
+        for field in fields:
+            # Later stages differ too, as they would in a real run.
+            other = {**seen, **{f: "other" for _, part in corpus.STAGES[number + 1:] for f in part if f != "status"}, field: "other"}
+            if corpus.stage(seen, other) not in (name, "transformation" if field == "status" else name):
+                raise RuntimeError(f"Harness and another {field}: {corpus.stage(seen, other)}")
+        print(f"Harness reports a difference between Maven and Resolver in {name}")
+
+
 def check_harness_faults():
     fixtures = {f["name"]: f for f in corpus.load()}
     version, mode = "3.9.16", "bf/true"
@@ -400,6 +415,7 @@ def check_harness_faults():
 
 
 if __name__ == "__main__":
+    check_stages()
     check_fault("dropped child", "Keep(i) == Selected(n, ds[i])",
                 r'Keep(i) == Selected(n, ds[i]) /\ ds[i].ga # "k"')
     check_fault("reversed root order", "queue = Children(Root)",

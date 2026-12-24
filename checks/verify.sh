@@ -19,6 +19,7 @@ case "${1:-}" in
         python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind rich
         python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind layered
         python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind raw
+        python3 checks/corpus.py --modes default --generated 150 --seed 1 --kind managed
         ;;
     full)
         python3 checks/compare.py
@@ -29,6 +30,7 @@ case "${1:-}" in
         python3 checks/corpus.py --generated 500 --seed 3 --kind rich
         python3 checks/corpus.py --generated 500 --seed 1 --kind layered
         python3 checks/corpus.py --generated 500 --seed 1 --kind raw
+        python3 checks/corpus.py --generated 500 --seed 1 --kind managed
         java -XX:+UseParallelGC -Xmx4g -cp "$TLA_JAR" tlc2.TLC -workers auto \
             -config MC_exhaustive.cfg MC_exhaustive.tla
         ;;

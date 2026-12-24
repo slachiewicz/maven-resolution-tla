@@ -6,9 +6,10 @@ agree. Worlds are batched into one reactor per Maven run and are isolated by
 groupId, so that they share nothing but the process.
 
 Usage: python3 checks/corpus.py [--modes default|all] [--only NAME] [--model-only]
-                                [--generated COUNT] [--seed N] [--kind plain|rich|layered|raw]
+                                [--generated COUNT] [--seed N] [--kind plain|rich|layered|raw|managed]
 """
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -66,9 +67,19 @@ def chosen(version, which):
 
 
 SESSIONS = {(version, mode, timing): {"resolver": resolver, "collector": mode[:2], "skipper": skipper,
-                                    "manager": manager_of(mode), "timing": timing}
+                                    "manager": manager_of(mode), "timing": timing, "alone": False}
             for version, (_, resolver, modes) in VERSIONS.items() for mode, skipper in modes.items()
             for timing in TIMINGS}
+# The Resolver of 3.9.16 without Maven. Projects leave BOMs in the cache of a
+# build, and descriptors get them from there. 3.10.3 keeps the two apart.
+ALONE = {("3.9.16 alone", mode, timing): {**session, "alone": True}
+         for (version, mode, timing), session in SESSIONS.items() if version == "3.9.16"}
+
+
+def without_maven(version):
+    return "3.9.16 alone" if version == "3.9.16" else version
+
+
 GROUP = "g"
 # File names for the types that the fixtures use: extension and classifier.
 TYPES = {"ejb": ("jar", ""), "ejb-client": ("jar", "client"), "test-jar": ("jar", "tests"),
@@ -172,7 +183,7 @@ def predict_part(worlds, engine, work, changed):
     for source in (ROOT / "Resolver.tla", ROOT / "Versions.tla", ROOT / "Certificate.tla", ROOT / "Effective.tla", HERE / "Predict.tla"):
         (folder / source.name).write_text((changed or {}).get(source.name, source.read_text()))
     (folder / "Predict.cfg").write_text("INIT Init\nNEXT Next\n")
-    (folder / "worlds.json").write_text(json.dumps({"worlds": worlds, "sessions": list(SESSIONS.values())}))
+    (folder / "worlds.json").write_text(json.dumps({"worlds": worlds, "sessions": [*SESSIONS.values(), *ALONE.values()]}))
     command = ([EVERYSTATE, "Predict.tla"] if engine == "everystate" else
                ["java", "-Xss64m", "-XX:+UseParallelGC", "-cp", TLA, "tlc2.TLC", "Predict.tla"])
     p = subprocess.run(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -182,13 +193,14 @@ def predict_part(worlds, engine, work, changed):
     certificates = json.loads((folder / "certificates.json").read_text())
     descriptors = json.loads((folder / "descriptors.json").read_text())
     for row, read, certificate in zip(json.loads((folder / "predictions.json").read_text()), descriptors, certificates):
-        results = dict(zip(SESSIONS, row))
-        for version, mode, timing in SESSIONS:
-            if not results[version, mode, timing]:
-                results[version, mode, timing] = results[version, mode, "late"]
-            else:
+        results = dict(zip([*SESSIONS, *ALONE], row))
+        for version, mode, timing in results:
+            own = results[version, mode, timing]
+            if own:
                 # A world without POMs has no table, but an empty list.
-                results[version, mode, timing]["descriptors"] = dict(read[VERSIONS[version][1] - 1])
+                own["descriptors"] = dict(read[2 if version not in VERSIONS else VERSIONS[version][1] - 1])
+            else:
+                results[version, mode, timing] = results[version, mode, "late"] or results["3.9.16", mode, timing]
         results["certificate"] = certificate
         predictions.append(results)
     return predictions
@@ -336,7 +348,7 @@ def workspace(worlds, home, work, alone=()):
     classpath = os.pathsep.join(map(str, (home / "lib").glob("*.jar")))
     classes = base / "classes"
     classes.mkdir()
-    subprocess.run(["javac", "-proc:none", "-nowarn", "-cp", classpath, "-d", classes, HERE / "Observe.java"],
+    subprocess.run(["javac", "-proc:none", "-nowarn", "-cp", classpath, "-d", classes, HERE / "Observe.java", HERE / "Harness.java"],
                    check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     with install(repo, "fixture", "observe", "1", pom("fixture", raw_pom([], GROUP, "observe", "1"), base)) as jar:
         for source in classes.rglob("*.class"):
@@ -528,9 +540,15 @@ def parse(log, count):
         elif tag in ("DECLARED", "MANAGED"):
             group, *fields = rest.split("|")
             row[tag.lower()].append([own_name(group, world), *fields])
+        elif tag == "SESSION":
+            key, value = rest.split(" ", 1)
+            current.setdefault("session", {})[key] = value
+        elif tag == "ENDLESS":
+            current["status"] = "endless"
+            current = None
         elif tag == "DIRTY":
-            path, scope, loop = rest.split()
-            current["dirty"].append([path, scope, loop == "true"])
+            path, scope, loop, fixed, file = rest.split()
+            current["dirty"].append([path, scope, loop == "true", fixed == "true", "" if file == "-" else file])
         elif tag == "ARTIFACT":
             group, name, version, extension, classifier, scope, trail = rest.split("|")
             # The model knows only names here. Those of another world stay whole.
@@ -629,6 +647,113 @@ def observe(base, home, mode, worlds, alone, declared=None):
     return seen
 
 
+# -- Resolver without Maven -------------------------------------------------------
+
+# No maven-core, connectors, transports or plugins. Offline runs need none.
+STANDALONE = re.compile(r"maven-resolver-(api|spi|util|impl|named-locks|provider)-|maven-(artifact|model|model-builder|builder-support|"
+                        r"repository-metadata)-\d|plexus-(utils|interpolation)-|org\.eclipse\.sisu\.inject-|guice-|guava-|failureaccess-|"
+                        r"aopalliance-|asm-|javax\.inject-|(javax|jakarta)\.annotation-api-|slf4j-api-|gson-")
+
+
+def harness_can(item, prediction):
+    """A standalone Resolver has no reactor, and needs effective inputs."""
+    return not item["modules"] and all(p["status"] != "model-error" for k, p in prediction.items() if k != "certificate")
+
+
+def harness(base, home, version, modes, worlds, predictions):
+    """Observations per mode and world of the Resolver alone. It reads the
+    descriptors from the repository that Maven used. The dependencies and the
+    management of the project are those of the model, which the comparison
+    with Maven checks."""
+    members = [n for n, p in enumerate(predictions) if harness_can(worlds[n], p)]
+    row = lambda d, n: {**d, "g": group_id(f"w{n}", d["g"]), "path": d["path"] and str(base / "files" / f"w{n}" / d["path"]),
+                        "excl": [{"g": group_id(f"w{n}", x["g"]), "a": x["a"]} for x in d["excl"]]}
+    inputs = [{"repository": str(base / "repo"), "mode": mode, "collector": mode.split("/")[0], "skipper": mode.split("/")[1],
+               "transitive": manager_of(mode) == "transitive",
+               "worlds": [{"number": n, "group": f"w{n}", "user": worlds[n]["user"],
+                           "direct": [row(d, n) for d in predictions[n][without_maven(version), mode, "late"]["effective"]],
+                           "managed": [row(d, n) for d in predictions[n][without_maven(version), mode, "late"]["management"]]}
+                          for n in members]} for mode in modes]
+    (base / "harness.json").write_text(json.dumps(inputs))
+    jars = [j for j in (home / "lib").glob("*.jar") if STANDALONE.match(j.name)]
+    p = subprocess.run(["java", "-Xmx1500m", "-cp", os.pathsep.join(map(str, [base / "classes", *jars])), "fixture.Harness",
+                        base / "harness.json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                       timeout=TIMEOUT)
+    (base / "harness.log").write_text(p.stdout + p.stderr)
+    if p.returncode:
+        raise RuntimeError(f"The harness failed for {version}\n{p.stderr[-6000:]}")
+    parts = re.split(r"^HARNESS (.+)$", p.stdout, flags=re.M)[1:]
+    logs = dict(zip(parts[::2], parts[1::2]))
+    result = {}
+    for mode in modes:
+        for n, seen in enumerate(parse(logs[mode], len(worlds))):
+            if n in members:
+                given = normalize(predictions[n][without_maven(version), mode, "late"])
+                result[mode, n] = {**seen, "effective": given["effective"], "management": given["management"]}
+    return result
+
+
+# Where two runs of a world part, in the order in which Maven works.
+STAGES = (("effective inputs", ("effective", "management", "descriptors")), ("session configuration", ("session",)),
+          ("collection", ("dirty",)), ("transformation", ("status", "artifacts", *KINDS)))
+
+
+def stage(one, other, fields=None):
+    """The first stage in which two observations differ, or "". A failed world
+    has only its inputs and the status."""
+    known = [f for _, part in STAGES for f in part]
+    if "ok" not in (one["status"], other["status"]) or one["status"] != other["status"]:
+        known = ["effective", "management", "descriptors", "status"]
+    for name, part in STAGES:
+        if any(f in known and (fields is None or f in fields) and one.get(f) != other.get(f) for f in part):
+            return name
+    return ""
+
+
+def differing(one, other):
+    """The fields that differ, for a message."""
+    parts = []
+    for field in [f for _, part in STAGES for f in part]:
+        a, b = one.get(field), other.get(field)
+        if a != b:
+            if isinstance(a, dict) and isinstance(b, dict):
+                a, b = ({k: v for k, v in x.items() if a.get(k) != b.get(k)} for x in (a, b))
+            parts.append(f"{field} {a} and {b}")
+    return parts
+
+
+# Modes with the same collector and the same skipper in both versions.
+MATCHED = (("bf/true", "bf/versionless"), ("bf/false", "bf/false"), ("df/false", "df/false"))
+RESULT = ("status", "artifacts", *KINDS)
+
+
+def attribute(seen, count):
+    """Explain why the results of two sessions differ, for the default
+    collector settings. seen maps version, mode and world to an observation of
+    the harness. Between versions, a difference that vanishes when collector
+    and skipper are the same comes from the session configuration. Otherwise
+    the first stage that differs in a matched pair counts. Between managers the
+    session configuration is the cause, and the stage says where it shows."""
+    old, new = "3.9.16", "3.10.3"
+    rows = []
+    same = lambda a, b: all(a.get(f) == b.get(f) for f in RESULT)
+    for n in range(count):
+        for suffix in ("", "/transitive"):
+            pairs = [(seen.get((old, a + suffix, n)), seen.get((new, b + suffix, n))) for a, b in MATCHED]
+            one, other = seen.get((old, "bf/true" + suffix, n)), seen.get((new, "bf/versioned" + suffix, n))
+            if one and other and not same(one, other):
+                inner = [stage(a, b, ("effective", "management", "descriptors", "dirty", *RESULT)) for a, b in pairs if not same(a, b)]
+                known = [name for name, _ in STAGES if name in inner]
+                rows.append((n, f"versions, {'transitive' if suffix else 'classic'}",
+                             stage(one, other, ("effective", "management", "descriptors")) or (known[0] if known else "session configuration")))
+        for version, mode in ((old, "bf/true"), (new, "bf/versioned")):
+            one, other = seen.get((version, mode, n)), seen.get((version, mode + "/transitive", n))
+            if one and other and not same(one, other):
+                rows.append((n, f"managers, {version}", "session configuration, shows in " + (
+                    stage(one, other, ("dirty", *RESULT)))))
+    return rows
+
+
 # -- comparison -----------------------------------------------------------------
 
 def status(prediction):
@@ -641,7 +766,7 @@ def status(prediction):
 
 def normalize(prediction):
     """Bring a model record into the shape of an observation."""
-    dirty = [[">".join(row["path"]), row["scope"], row["loop"]] for row in prediction["dirty"]]
+    dirty = [[">".join(row["path"]), row["scope"], row["loop"], row["fixed"], Path(row["file"]).name] for row in prediction["dirty"]]
     entry = lambda d: [d["g"], d["a"], d["type"] or "jar", d["cls"], d["ver"], d["scope"], Path(d["path"]).name,
                        ",".join(sorted(f"{x['g']}:{x['a']}" for x in d["excl"])), str(d["optional"]).lower()]
     return {"status": status(prediction), "siblings": sorted(prediction["siblings"]), "dirty": dirty,
@@ -750,7 +875,7 @@ def main():
     options.add_argument("--only")
     options.add_argument("--model-only", action="store_true")
     options.add_argument("--generated", type=int, default=0)
-    options.add_argument("--kind", choices=("plain", "rich", "layered", "raw"), default="plain")
+    options.add_argument("--kind", choices=("plain", "rich", "layered", "raw", "managed"), default="plain")
     options.add_argument("--seed", type=int, default=1)
     options.add_argument("--keep", type=Path, help="existing directory for workspaces and logs")
     args = options.parse_args()
@@ -762,6 +887,7 @@ def main():
         fixtures = load(args.only)
     worlds = [world(f) for f in fixtures]
     problems, timeouts, timing, compared, requested = [], [], [], 0, 0
+    standalone, alike = {}, 0
     with tempfile.TemporaryDirectory() as scratch:
         work = args.keep.resolve() if args.keep else Path(scratch)
         predictions = predict(worlds, "tlc", work)
@@ -787,9 +913,11 @@ def main():
                      if p[version, m, t]["status"] in ("endless", "model-error")}
             alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
             base, declared = workspace(worlds, home, work, alone), {}
+            by_maven = {}
             for mode in [m for m in chosen(version, args.modes) if maven_can(version, m)]:
                 requested += len(worlds)
                 actual = observe(base, home, mode, worlds, alone, declared)
+                by_maven[mode] = actual
                 bad = 0
                 for fixture, prediction, seen in zip(fixtures, predictions, actual):
                     label = f"{fixture['name']} {version} {mode}"
@@ -808,7 +936,42 @@ def main():
                     bad += bool(found)
                     problems += [f"{label}: {f}" for f in found]
                 print(f"Maven {version} {mode}: {len(worlds)} worlds, {bad} differ")
+            seen = harness(base, home, version, chosen(version, args.modes), worlds, predictions)
+            standalone.update({(version, mode, n): o for (mode, n), o in seen.items()})
+            for mode in chosen(version, args.modes):
+                bad, members = 0, [n for m, n in seen if m == mode]
+                for n in members:
+                    fixture, prediction, observed = fixtures[n], predictions[n], seen[mode, n]
+                    label = f"{fixture['name']} {version} {mode} harness"
+                    allowed = [normalize(prediction[without_maven(version), mode, t]) for t in TIMINGS]
+                    found, _ = judge(allowed, observed)
+                    wanted = expectation(fixture, version, mode)
+                    # The expectation holds for a build, whose cache can matter.
+                    inside = normalize(prediction[version, mode, "late"])
+                    if wanted and observed["status"] == "ok" and not stage(inside, allowed[0]):
+                        found += [f"{k}: expected {wanted[k]}, Resolver {observed[k]}"
+                                  for k in KINDS if k in wanted and wanted[k] != observed[k]]
+                    if mode in by_maven and by_maven[mode][n]["status"] != "timeout" and all(a == allowed[0] for a in allowed):
+                        alike += 1
+                        apart = stage(by_maven[mode][n], observed)
+                        if apart and apart == stage(inside, allowed[0]):
+                            print(f"DIFFERENCE {label} and Maven, as predicted: {apart}")
+                        elif apart or stage(inside, allowed[0]):
+                            found.append(f"Maven and the harness part in {apart}: " + "; ".join(differing(by_maven[mode][n], observed)))
+                    bad += bool(found)
+                    problems += [f"{label}: {f}" for f in found]
+                print(f"Resolver of {version} {mode}: {len(members)} worlds, {bad} differ")
     problems += shortfall(compared + len(timeouts), requested)
+    if standalone:
+        left = sum(not harness_can(w, p) for w, p in zip(worlds, predictions))
+        print(f"Harness: {len(standalone)} compared with the model, {alike} of them with Maven,"
+              f" {left} worlds left out (reactor or model error)")
+    if args.modes == "all" and not args.model_only:
+        reasons = attribute(standalone, len(worlds))
+        for n, pair, reason in reasons:
+            print(f"DIFFERENCE {fixtures[n]['name']} between {pair}: {reason}")
+        for (pair, reason), number in sorted(Counter((pair, reason) for _, pair, reason in reasons).items()):
+            print(f"Attributed {number} between {pair} to {reason}")
     print(f"Compared {compared}, timing-dependent {len(timing)}, timeouts {len(timeouts)},"
           f" mismatches {len(problems)}")
     # Maven gave one of the results that the model allows for these.

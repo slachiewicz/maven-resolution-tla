@@ -764,7 +764,8 @@ Resolve(session, w) ==
         dirty  == [i \in DOMAIN rows |->
                       [path  |-> [k \in DOMAIN rows[i].path |->
                                      LET r == nodes[rows[i].path[k]] IN r.d.a \o ":" \o r.d.ver],
-                       scope |-> nodes[rows[i].node].scope, loop |-> rows[i].loop]]
+                       scope |-> nodes[rows[i].node].scope, loop |-> rows[i].loop,
+                       fixed |-> nodes[rows[i].node].mscope, file |-> nodes[rows[i].node].d.path]]
         \* DependencyCollectorDelegate.collectDependencies runs the transformer
         \* even after failures and adds its exception to them. Artifacts are
         \* resolved only if there was none, and DefaultArtifactResolver goes on

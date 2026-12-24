@@ -156,7 +156,40 @@ def raw(rng):
     return {"app": app, "direct": direct, "managed": own, "poms": poms, **rng.choice(COMMANDS)}
 
 
+def managed(rng):
+    """Management in every POM, for the two dependency managers, with
+    exclusions, scopes and optional, and relocations to a later name or to the
+    next version of the same one."""
+    world = one(rng)
+
+    def rules(most):
+        rows = []
+        for name in rng.sample(NAMES, rng.randint(0, most)):
+            text = f"{name}:{rng.choice('123')}"
+            if rng.random() < .3:
+                text += f" scope={rng.choice(('compile', 'runtime', 'test', 'provided'))}"
+            if rng.random() < .4:
+                text += f" excl={rng.choice(NAMES)}"
+            if rng.random() < .1:
+                text += " optional"
+            rows.append(text)
+        return rows
+
+    world["managed"] = rules(2)
+    world["poms"] = {key: {"deps": deps, "managed": rules(2)} for key, deps in world["poms"].items()}
+    for name in NAMES:
+        world["poms"][f"{name}:3"] = {"deps": [], "managed": []}
+    for key, value in world["poms"].items():
+        name, version = key.split(":")
+        targets = [f"{n}:{rng.choice('123')}" for n in NAMES[NAMES.index(name) + 1:]]
+        if version != "3":
+            targets.append(f"{name}:{int(version) + 1}")
+        if targets and rng.random() < .15:
+            value["moved"] = rng.choice(targets)
+    return world
+
+
 def worlds(count, seed, kind="plain"):
     # One generator per world, so that a world does not depend on the count.
-    build = {"plain": one, "rich": rich, "layered": layered, "raw": raw}[kind]
+    build = {"plain": one, "rich": rich, "layered": layered, "raw": raw, "managed": managed}[kind]
     return [build(random.Random(f"{seed}/{n}")) for n in range(count)]
