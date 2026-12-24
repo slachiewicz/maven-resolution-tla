@@ -81,7 +81,7 @@ RESOLVER_FAULTS = [
      "range-leaks-into-plain-version"),
     ("selector not run after a relocation", "THEN IF ~Selects(ctx, d) THEN st", "THEN IF FALSE THEN st",
      "exclusion-of-relocation-target"),
-    ("conflict groups not merged", "LET grown == keys \\cup UNION", "LET grown == keys \\cap UNION",
+    ("conflict groups not merged", "keys |-> {Key(d)} \\cup from", "keys |-> {Key(d)}",
      "relocation-joins-conflict-groups"),
     ("1.9.27 continues after a relocated version", "IN IF moves /\\ session.resolver = 1 THEN next",
      "IN IF FALSE THEN next", "range-with-relocated-version"),

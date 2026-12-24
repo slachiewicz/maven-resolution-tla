@@ -24,7 +24,7 @@
 (*   collector |-> "bf" or "df", skipper |-> "ga", "gav" or "none",        *)
 (*   timing |-> "early", "late" or "last", see Ask].                       *)
 (***************************************************************************)
-LOCAL INSTANCE Naturals
+LOCAL INSTANCE Integers
 LOCAL INSTANCE Sequences
 LOCAL INSTANCE FiniteSets
 LOCAL INSTANCE Versions
@@ -315,15 +315,6 @@ Collected(session, w) ==
     IN IF session.collector = "df" THEN Df(session, w, w.direct, top, st)
        ELSE Bf(session, w, Enqueue(session, w, w.direct, top, st))
 
-\* ConflictMarker: a relocated node also carries its former keys, and nodes
-\* with a common key form one conflict group. The group's keys identify it.
-RECURSIVE Group(_, _)
-Group(nodes, keys) ==
-    LET grown == keys \cup UNION {nodes[n].keys : n \in {x \in DOMAIN nodes : nodes[x].keys \cap keys # {}}}
-    IN IF grown = keys THEN keys ELSE Group(nodes, grown)
-
-Marked(nodes) == [n \in DOMAIN nodes |-> [nodes[n] EXCEPT !.key = Group(nodes, {nodes[n].key})]]
-
 \* Node numbers in a child list, in the order in which they were added.
 ListOf(nodes, owner) == SelectSeq([n \in DOMAIN nodes |-> n], LAMBDA n : Front(nodes[n].at) = owner)
 
@@ -356,6 +347,54 @@ Visit(nodes, from, kids, depth, st) ==
          IN Visit(nodes, from, Tail(kids), depth, deep)
 
 Edges(nodes) == Visit(nodes, 0, ListOf(nodes, <<>>), 1, [visited |-> {}, edges |-> <<>>]).edges
+
+\* ConflictMarker.analyze visits the nodes in the same order. A relocated
+\* node also carries its former keys, and nodes with a common key belong to
+\* one conflict group. Merging makes a new group with a new number, so the
+\* numbers need not follow the order of the visit.
+\*   st.of maps a key to its group [keys, number], st.next is the counter.
+RECURSIVE Join(_, _, _, _)
+Join(st, keys, own, group) ==
+    IF keys = <<>> THEN [st |-> st, group |-> group, fix |-> TRUE]
+    ELSE LET k     == Head(keys)
+             g     == IF k \in DOMAIN st.of THEN <<st.of[k]>> ELSE <<>>
+             new(set) == Join([st EXCEPT !.next = @ + 1], Tail(keys), own, <<[keys |-> set, number |-> st.next]>>)
+         IN IF g = <<>> \/ g = group THEN Join(st, Tail(keys), own, group)
+            ELSE IF group = <<>>
+                 THEN IF own \subseteq g[1].keys THEN [st |-> st, group |-> g, fix |-> FALSE]
+                      ELSE new(g[1].keys \cup own)
+            ELSE IF group[1].keys \subseteq g[1].keys THEN [st |-> st, group |-> g, fix |-> FALSE]
+            ELSE IF g[1].keys \subseteq group[1].keys THEN Join(st, Tail(keys), own, group)
+            ELSE new(g[1].keys \cup group[1].keys)
+
+RECURSIVE Analyze(_, _, _)
+Analyze(nodes, order, st) ==
+    IF order = <<>> THEN st
+    ELSE LET own   == nodes[Head(order)].keys
+             list  == LET RECURSIVE Seq1(_)
+                          Seq1(S) == IF S = {} THEN <<>> ELSE LET x == CHOOSE y \in S : TRUE IN <<x>> \o Seq1(S \ {x})
+                      IN Seq1(own)
+             r     == Join(st, list, own, <<>>)
+             last  == IF r.group # <<>> THEN r ELSE
+                      [st |-> [r.st EXCEPT !.next = @ + 1], group |-> <<[keys |-> own, number |-> r.st.next]>>, fix |-> TRUE]
+             of    == IF ~last.fix THEN last.st.of
+                      ELSE [k \in DOMAIN last.st.of \cup last.group[1].keys |->
+                               IF k \in last.group[1].keys THEN last.group[1] ELSE last.st.of[k]]
+         IN Analyze(nodes, Tail(order), [last.st EXCEPT !.of = of])
+
+\* The group number replaces the key from here on.
+Marked(nodes) ==
+    LET edges == Edges(nodes)
+        first == SelectSeq([i \in DOMAIN edges |-> i], LAMBDA i : \A j \in 1..(i - 1) : edges[j].to # edges[i].to)
+        of    == Analyze(nodes, [i \in DOMAIN first |-> edges[first[i]].to], [of |-> [x \in {} |-> <<>>], next |-> 0]).of
+    IN [n \in DOMAIN nodes |-> [nodes[n] EXCEPT !.key = of[nodes[n].key].number]]
+
+\* Children of a conflict id come out of a HashSet with 16 buckets. 1.9.27
+\* hashes the number, 2.0.27 its decimal string. Sets of more than twelve
+\* children, and the order within a bucket, are outside the bound.
+Bucket(session, number) ==
+    IF session.resolver = 1 \/ number < 10 THEN number % 16
+    ELSE (31 * (48 + (number \div 10)) + 48 + (number % 10)) % 16
 
 \* Lowering a depth continues through the children that are known so far.
 RECURSIVE Pullup(_, _, _, _)
@@ -393,22 +432,25 @@ Rank(ids, q, k) ==
         after  == SelectSeq(q, LAMBDA x : ids.depth[x] > ids.depth[k])
     IN before \o <<k>> \o after
 
-RECURSIVE Ascending(_)
-Ascending(S) == IF S = {} THEN <<>> ELSE LET k == MinOf(S) IN <<k>> \o Ascending(S \ {k})
+RECURSIVE Hashed(_, _, _)
+Hashed(session, ids, S) ==
+    IF S = {} THEN <<>>
+    ELSE LET slot(k) == <<Bucket(session, ids.order[k]), ids.order[k]>>
+             k == CHOOSE x \in S : \A y \in S : slot(x)[1] < slot(y)[1] \/ (slot(x)[1] = slot(y)[1] /\ slot(x)[2] <= slot(y)[2])
+         IN <<k>> \o Hashed(session, ids, S \ {k})
 
 RECURSIVE RankAll(_, _, _)
-RankAll(ids, q, S) ==
-    IF S = {} THEN q ELSE LET k == MinOf(S) IN RankAll(ids, Rank(ids, q, k), S \ {k})
+RankAll(ids, q, new) == IF new = <<>> THEN q ELSE RankAll(ids, Rank(ids, q, Head(new)), Tail(new))
 
 \* st.deg is the in-degree. A negative value marks ids that were emitted
 \* before their in-degree dropped to zero by itself.
-RECURSIVE Drain(_, _, _)
-Drain(ids, q, st) ==
+RECURSIVE Drain(_, _, _, _)
+Drain(session, ids, q, st) ==
     IF q = <<>> THEN st
     ELSE LET k     == Head(q)
              deg   == [c \in DOMAIN st.deg |-> IF c \in ids.kids[k] THEN st.deg[c] - 1 ELSE st.deg[c]]
              ready == {c \in ids.kids[k] : deg[c] = 0}
-         IN Drain(ids, RankAll(ids, Tail(q), ready), [out |-> Append(st.out, k), deg |-> deg])
+         IN Drain(session, ids, RankAll(ids, Tail(q), Hashed(session, ids, ready)), [out |-> Append(st.out, k), deg |-> deg])
 
 RECURSIVE ReachFrom(_, _, _)
 ReachFrom(ids, frontier, seen) ==
@@ -431,28 +473,28 @@ BreakCycles(session, ids, st) ==
                         \/ ids.depth[j] = ids.depth[k] /\ st.deg[j] = st.deg[k] /\ j <= k
     IN IF Len(st.out) >= Len(ids.order) THEN st.out
        ELSE LET k == CHOOSE x \in eligible : \A y \in eligible : better(x, y)
-            IN BreakCycles(session, ids, Drain(ids, <<k>>, [st EXCEPT !.deg[k] = 0]))
+            IN BreakCycles(session, ids, Drain(session, ids, <<k>>, [st EXCEPT !.deg[k] = 0]))
 
 Sorted(session, ids) ==
     LET deg   == [k \in DOMAIN ids.order |-> Cardinality({j \in DOMAIN ids.order : k \in ids.kids[j]})]
         roots == {k \in DOMAIN ids.order : deg[k] = 0}
-    IN BreakCycles(session, ids, Drain(ids, RankAll(ids, <<>>, roots), [out |-> <<>>, deg |-> deg]))
+    IN BreakCycles(session, ids, Drain(session, ids, RankAll(ids, <<>>, SelectSeq([k \in DOMAIN ids.order |-> k], LAMBDA k : k \in roots)), [out |-> <<>>, deg |-> deg]))
 
 \* findCycles: one depth-first search over all ids, each expanded once.
-RECURSIVE CyclesFrom(_, _, _, _)
-CyclesFrom(ids, todo, stack, st) ==
+RECURSIVE CyclesFrom(_, _, _, _, _)
+CyclesFrom(session, ids, todo, stack, st) ==
     IF todo = <<>> THEN st
     ELSE LET k     == Head(todo)
              found == k \in Elems(stack)
              after == IF found
                       THEN [st EXCEPT !.cycles = @ \cup {Elems(SubSeq(stack, PosOf(stack, k), Len(stack)))}]
                       ELSE IF k \in st.visited THEN st
-                      ELSE CyclesFrom(ids, Ascending(ids.kids[k]), Append(stack, k),
+                      ELSE CyclesFrom(session, ids, Hashed(session, ids, ids.kids[k]), Append(stack, k),
                                       [st EXCEPT !.visited = @ \cup {k}])
-         IN CyclesFrom(ids, Tail(todo), stack, after)
+         IN CyclesFrom(session, ids, Tail(todo), stack, after)
 
-Cycles(ids) ==
-    CyclesFrom(ids, [k \in DOMAIN ids.order |-> k], <<>>, [visited |-> {}, cycles |-> {}]).cycles
+Cycles(session, ids) ==
+    CyclesFrom(session, ids, [k \in DOMAIN ids.order |-> k], <<>>, [visited |-> {}, cycles |-> {}]).cycles
 
 -----------------------------------------------------------------------------
 (* ConflictResolver in 1.9.27, ClassicConflictResolver in 2.0.27 *)
@@ -581,7 +623,7 @@ Resolve(session, w) ==
         rows   == Rows(nodes)
         ids    == Ids(nodes)
         start  == [x \in {} |-> 0]
-        final  == Mediate(session, w, nodes, rows, ids, Sorted(session, ids), Cycles(ids), 1,
+        final  == Mediate(session, w, nodes, rows, ids, Sorted(session, ids), Cycles(session, ids), 1,
                           [won |-> start, scope |-> start, anc |-> {}, stuck |-> FALSE])
         alive  == Alive(nodes, rows, final.won)
         kept   == Kept(nodes, alive)
