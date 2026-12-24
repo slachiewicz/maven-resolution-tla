@@ -22,6 +22,24 @@ public final class Observe extends AbstractMojo {
     /** Set for the goal without resolution, which also reports projects that cannot be resolved. */
     private boolean declarations;
 
+    /** A real project keeps its coordinates. checks/real.py says under which name to report it. */
+    private String alias() {
+        return session.getUserProperties().get("observe.as");
+    }
+
+    /** The group that the worlds of the corpus share, or null for a real project. */
+    private String own() {
+        return alias() == null ? project.getGroupId() : null;
+    }
+
+    private String label() {
+        return alias() == null ? project.getGroupId() + ":" + project.getArtifactId() : alias() + ":app";
+    }
+
+    private boolean isApp() {
+        return alias() != null || "app".equals(project.getArtifactId());
+    }
+
     private void report(String kind, List<String> entries) {
         for (String entry : entries) {
             if (!new File(entry).getParentFile().getName().equals("target")) {
@@ -46,12 +64,12 @@ public final class Observe extends AbstractMojo {
     }
 
     public void execute() throws MojoExecutionException {
-        getLog().info("MODEL " + project.getGroupId() + ":" + project.getArtifactId());
-        Harness.model("EFFECTIVE", project.getGroupId(), project.getDependencies(), getLog()::info);
+        getLog().info("MODEL " + label());
+        Harness.model("EFFECTIVE", own(), project.getDependencies(), getLog()::info);
         if (project.getDependencyManagement() != null) {
-            Harness.model("MANAGEMENT", project.getGroupId(), project.getDependencyManagement().getDependencies(), getLog()::info);
+            Harness.model("MANAGEMENT", own(), project.getDependencyManagement().getDependencies(), getLog()::info);
         }
-        if ("app".equals(project.getArtifactId())) {
+        if (isApp()) {
             Harness.session(session, getLog()::info);
         }
         getLog().info("MODEL_END " + project.getGroupId());
@@ -59,10 +77,10 @@ public final class Observe extends AbstractMojo {
             resolution();
         }
         // Last, so that nothing it leaves in a cache can change the observations above.
-        if ("app".equals(project.getArtifactId())) {
-            getLog().info("DESCRIPTORS " + project.getGroupId() + ":" + project.getArtifactId());
+        if (isApp()) {
+            getLog().info("DESCRIPTORS " + label());
             try {
-                Harness.descriptors(repoSystem, session, project.getRemoteProjectRepositories(), project.getGroupId(), getLog()::info);
+                Harness.descriptors(repoSystem, session, project.getRemoteProjectRepositories(), own(), getLog()::info);
             } catch (IOException e) {
                 throw new MojoExecutionException("Cannot list the repository", e);
             }
@@ -71,7 +89,7 @@ public final class Observe extends AbstractMojo {
     }
 
     private void resolution() throws MojoExecutionException {
-        getLog().info("BEGIN " + project.getGroupId() + ":" + project.getArtifactId());
+        getLog().info("BEGIN " + label());
         try {
             report("compile", project.getCompileClasspathElements());
             report("runtime", project.getRuntimeClasspathElements());

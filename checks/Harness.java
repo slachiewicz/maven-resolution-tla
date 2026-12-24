@@ -72,11 +72,11 @@ public final class Harness {
         return value == null ? "" : value;
     }
 
-    /** What the model builder hands over, with groups of one world shortened to its own names. */
+    /** What the model builder hands over, with groups of one world shortened to its own names, unless own is null. */
     static void model(String tag, String own, List<org.apache.maven.model.Dependency> dependencies, Consumer<String> out) {
         for (org.apache.maven.model.Dependency d : dependencies) {
             String excluded = d.getExclusions().stream()
-                    .map(e -> (e.getGroupId().equals(own) ? "g" : e.getGroupId().replace(own + ".", ""))
+                    .map(e -> (own == null ? e.getGroupId() : e.getGroupId().equals(own) ? "g" : e.getGroupId().replace(own + ".", ""))
                             + ":" + e.getArtifactId())
                     .sorted().collect(Collectors.joining(","));
             out.accept(tag + " " + String.join("|", d.getGroupId(), d.getArtifactId(), d.getType(),
@@ -89,7 +89,8 @@ public final class Harness {
     /**
      * What the descriptor reader finds for every POM that the repository has for this world, reached or not. The
      * delegate is the extension point where DefaultArtifactDescriptorReader hands over the effective model. It is not
-     * called for a POM that the reader ignores as invalid. A relocated POM is reported by its first target only.
+     * called for a POM that the reader ignores as invalid. A relocated POM is reported by its first target only. Without
+     * a group the whole repository belongs to the world.
      */
     static void descriptors(RepositorySystem system, RepositorySystemSession session, List<RemoteRepository> repositories,
             String group, Consumer<String> out) throws IOException {
@@ -104,7 +105,7 @@ public final class Harness {
         });
         Path base = session.getLocalRepository().getBasedir().toPath();
         List<Path> poms;
-        try (Stream<Path> files = Files.walk(base.resolve(group.replace('.', '/')))) {
+        try (Stream<Path> files = Files.walk(group == null ? base : base.resolve(group.replace('.', '/')))) {
             poms = files.filter(f -> f.toString().endsWith(".pom")).sorted().collect(Collectors.toList());
         }
         for (Path pom : poms) {
@@ -261,6 +262,8 @@ public final class Harness {
     static final class World {
         int number;
         String group;
+        /** The coordinates of a real project, or null. */
+        String project;
         Map<String, String> user;
         List<Row> direct;
         List<Row> managed;
@@ -378,7 +381,7 @@ public final class Harness {
                 new RemoteRepository.Builder("central", "default", "https://repo.maven.apache.org/maven2")
                         .setSnapshotPolicy(new RepositoryPolicy(false, null, null)).build());
         CollectRequest request = new CollectRequest();
-        request.setRootArtifact(new DefaultArtifact(world.group, "app", "jar", "1"));
+        request.setRootArtifact(new DefaultArtifact(world.project == null ? world.group + ":app:1" : world.project));
         request.setRequestContext("project");
         request.setRepositories(repositories);
         world.direct.forEach(row -> request.addDependency(dependency(row, session)));
@@ -418,7 +421,7 @@ public final class Harness {
             out.accept("ENDLESS " + world.group);
         }
         out.accept("DESCRIPTORS " + world.group + ":app");
-        descriptors(system, session, repositories, world.group, out);
+        descriptors(system, session, repositories, world.project == null ? world.group : null, out);
         out.accept("DESCRIPTORS_END " + world.group);
     }
 
