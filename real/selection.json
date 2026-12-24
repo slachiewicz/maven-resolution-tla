@@ -1,0 +1,631 @@
+{
+ "bom": "org.springframework.boot:spring-boot-dependencies:4.2.1",
+ "sha256": "51074f504e637e0d27d455581f6c92b17f6cd72f8539e8a1b79c0ff7baad6b2a",
+ "salt": "real-1:",
+ "entries": 609,
+ "imports": 46,
+ "artifacts": 604,
+ "groups": 124,
+ "ranked": [
+  {
+   "rank": 1,
+   "set": "run",
+   "project": "org.eclipse:yasson:3.0.5"
+  },
+  {
+   "rank": 2,
+   "set": "run",
+   "project": "com.samskivert:jmustache:1.16"
+  },
+  {
+   "rank": 3,
+   "set": "run",
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5"
+  },
+  {
+   "rank": 4,
+   "set": "run",
+   "project": "org.cache2k:cache2k-micrometer:2.6.1.Final"
+  },
+  {
+   "rank": 5,
+   "set": "run",
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6"
+  },
+  {
+   "rank": 6,
+   "set": "run",
+   "project": "org.jboss.logging:jboss-logging:3.6.3.Final"
+  },
+  {
+   "rank": 7,
+   "set": "run",
+   "project": "org.flywaydb:flyway-database-cassandra:12.11.0"
+  },
+  {
+   "rank": 8,
+   "set": "run",
+   "project": "org.awaitility:awaitility:4.3.0"
+  },
+  {
+   "rank": 9,
+   "set": "run",
+   "project": "com.redis:testcontainers-redis:2.2.4"
+  },
+  {
+   "rank": 10,
+   "set": "run",
+   "project": "jakarta.json:jakarta.json-api:2.1.3"
+  },
+  {
+   "rank": 11,
+   "set": "run",
+   "project": "org.vibur:vibur-dbcp:26.0"
+  },
+  {
+   "rank": 12,
+   "set": "run",
+   "project": "jakarta.annotation:jakarta.annotation-api:3.0.0"
+  },
+  {
+   "rank": 13,
+   "set": "run",
+   "project": "org.apache.qpid:protonj2-client:1.4.0"
+  },
+  {
+   "rank": 14,
+   "set": "run",
+   "project": "org.mariadb:r2dbc-mariadb:1.4.2"
+  },
+  {
+   "rank": 15,
+   "set": "run",
+   "project": "com.graphql-java:graphql-java:26.2"
+  },
+  {
+   "rank": 16,
+   "set": "run",
+   "project": "io.reactivex.rxjava3:rxjava:3.1.12"
+  },
+  {
+   "rank": 17,
+   "set": "run",
+   "project": "commons-logging:commons-logging:1.4.0"
+  },
+  {
+   "rank": 18,
+   "set": "run",
+   "project": "commons-pool:commons-pool:1.6"
+  },
+  {
+   "rank": 19,
+   "set": "run",
+   "project": "com.couchbase.client:java-client:3.13.1"
+  },
+  {
+   "rank": 20,
+   "set": "run",
+   "project": "junit:junit:4.13.2"
+  },
+  {
+   "rank": 21,
+   "set": "run",
+   "project": "org.skyscreamer:jsonassert:1.5.3"
+  },
+  {
+   "rank": 22,
+   "set": "run",
+   "project": "com.ibm.db2:jcc:12.1.5.0"
+  },
+  {
+   "rank": 23,
+   "set": "run",
+   "project": "org.mariadb.jdbc:mariadb-java-client:3.5.11"
+  },
+  {
+   "rank": 24,
+   "set": "run",
+   "project": "com.oracle.database.nls:orai18n:23.26.4.0.0"
+  },
+  {
+   "rank": 25,
+   "set": "run",
+   "project": "com.sun.xml.bind:jaxb-impl:4.0.9"
+  },
+  {
+   "rank": 26,
+   "set": "run",
+   "project": "org.apache.derby:derby:10.16.1.1"
+  },
+  {
+   "rank": 27,
+   "set": "run",
+   "project": "org.apache.cassandra:java-driver-core:4.19.4"
+  },
+  {
+   "rank": 28,
+   "set": "run",
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16"
+  },
+  {
+   "rank": 29,
+   "set": "run",
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5"
+  },
+  {
+   "rank": 30,
+   "set": "run",
+   "project": "org.hamcrest:hamcrest-core:3.0"
+  },
+  {
+   "rank": 31,
+   "set": "run",
+   "project": "org.eclipse.jetty:jetty-reactive-httpclient:4.1.5"
+  },
+  {
+   "rank": 32,
+   "set": "run",
+   "project": "wsdl4j:wsdl4j:1.6.3"
+  },
+  {
+   "rank": 33,
+   "set": "run",
+   "project": "org.apache.tomcat:tomcat-jdbc:11.0.30"
+  },
+  {
+   "rank": 34,
+   "set": "run",
+   "project": "org.springframework.ldap:spring-ldap-odm:4.2.1"
+  },
+  {
+   "rank": 35,
+   "set": "run",
+   "project": "org.slf4j:jul-to-slf4j:2.0.20"
+  },
+  {
+   "rank": 36,
+   "set": "run",
+   "project": "org.messaginghub:pooled-jms:3.2.6"
+  },
+  {
+   "rank": 37,
+   "set": "run",
+   "project": "org.apache.httpcomponents.client5:httpclient5-cache:5.6.5"
+  },
+  {
+   "rank": 38,
+   "set": "run",
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1"
+  },
+  {
+   "rank": 39,
+   "set": "run",
+   "project": "org.springframework.grpc:spring-grpc-core:1.1.2"
+  },
+  {
+   "rank": 40,
+   "set": "run",
+   "project": "net.sourceforge.jtds:jtds:1.3.1"
+  },
+  {
+   "rank": 41,
+   "set": "run",
+   "project": "org.htmlunit:htmlunit:5.6.0"
+  },
+  {
+   "rank": 42,
+   "set": "run",
+   "project": "io.lettuce:lettuce-core:7.8.0.RELEASE"
+  },
+  {
+   "rank": 43,
+   "set": "run",
+   "project": "jakarta.inject:jakarta.inject-api:2.0.1"
+  },
+  {
+   "rank": 44,
+   "set": "run",
+   "project": "redis.clients:jedis:8.0.2"
+  },
+  {
+   "rank": 45,
+   "set": "run",
+   "project": "io.spring.gradle:dependency-management-plugin:1.1.7"
+  },
+  {
+   "rank": 46,
+   "set": "run",
+   "project": "com.hazelcast:hazelcast:5.7.0"
+  },
+  {
+   "rank": 47,
+   "set": "run",
+   "project": "jakarta.websocket:jakarta.websocket-client-api:2.2.0"
+  },
+  {
+   "rank": 48,
+   "set": "run",
+   "project": "org.hsqldb:hsqldb:2.7.3"
+  },
+  {
+   "rank": 49,
+   "set": "run",
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0"
+  },
+  {
+   "rank": 50,
+   "set": "run",
+   "project": "org.jspecify:jspecify:1.0.1"
+  },
+  {
+   "rank": 51,
+   "set": "run",
+   "project": "org.projectlombok:lombok:1.18.48"
+  },
+  {
+   "rank": 52,
+   "set": "run",
+   "project": "net.bytebuddy:byte-buddy:1.18.17"
+  },
+  {
+   "rank": 53,
+   "set": "run",
+   "project": "com.unboundid:unboundid-ldapsdk:7.0.7"
+  },
+  {
+   "rank": 54,
+   "set": "run",
+   "project": "com.jayway.jsonpath:json-path:3.0.0"
+  },
+  {
+   "rank": 55,
+   "set": "run",
+   "project": "com.zaxxer:HikariCP:7.1.0"
+  },
+  {
+   "rank": 56,
+   "set": "run",
+   "project": "jakarta.persistence:jakarta.persistence-api:3.2.0"
+  },
+  {
+   "rank": 57,
+   "set": "run",
+   "project": "org.eclipse.angus:gimap:2.0.5"
+  },
+  {
+   "rank": 58,
+   "set": "run",
+   "project": "com.h2database:h2:2.5.252"
+  },
+  {
+   "rank": 59,
+   "set": "run",
+   "project": "org.reactivestreams:reactive-streams:1.0.4"
+  },
+  {
+   "rank": 60,
+   "set": "run",
+   "project": "jakarta.activation:jakarta.activation-api:2.1.4"
+  },
+  {
+   "rank": 61,
+   "set": "hold-out",
+   "project": "org.firebirdsql.jdbc:jaybird:6.0.7"
+  },
+  {
+   "rank": 62,
+   "set": "hold-out",
+   "project": "com.github.mxab.thymeleaf.extras:thymeleaf-extras-data-attribute:2.0.1"
+  },
+  {
+   "rank": 63,
+   "set": "hold-out",
+   "project": "org.springframework.kafka:spring-kafka-test:4.2.1"
+  },
+  {
+   "rank": 64,
+   "set": "hold-out",
+   "project": "jakarta.jms:jakarta.jms-api:3.1.0"
+  },
+  {
+   "rank": 65,
+   "set": "hold-out",
+   "project": "org.springframework.boot:spring-boot-starter-session-data-redis:4.2.1"
+  },
+  {
+   "rank": 66,
+   "set": "hold-out",
+   "project": "org.hibernate.orm:hibernate-community-dialects:7.4.18.Final"
+  },
+  {
+   "rank": 67,
+   "set": "hold-out",
+   "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4"
+  },
+  {
+   "rank": 68,
+   "set": "hold-out",
+   "project": "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2"
+  },
+  {
+   "rank": 69,
+   "set": "hold-out",
+   "project": "org.jdom:jdom2:2.0.6.1"
+  },
+  {
+   "rank": 70,
+   "set": "hold-out",
+   "project": "com.oracle.database.r2dbc:oracle-r2dbc:1.3.0"
+  },
+  {
+   "rank": 71,
+   "set": "hold-out",
+   "project": "com.google.code.gson:gson:2.14.0"
+  },
+  {
+   "rank": 72,
+   "set": "hold-out",
+   "project": "org.postgresql:postgresql:42.7.15"
+  },
+  {
+   "rank": 73,
+   "set": "hold-out",
+   "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3"
+  },
+  {
+   "rank": 74,
+   "set": "hold-out",
+   "project": "org.webjars:webjars-locator-core:0.59"
+  },
+  {
+   "rank": 75,
+   "set": "hold-out",
+   "project": "com.mysql:mysql-connector-j:26.10.0"
+  },
+  {
+   "rank": 76,
+   "set": "hold-out",
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0"
+  },
+  {
+   "rank": 77,
+   "set": "hold-out",
+   "project": "com.fasterxml:classmate:1.8.0"
+  },
+  {
+   "rank": 78,
+   "set": "hold-out",
+   "project": "org.apache.activemq:activemq-console:6.3.3"
+  },
+  {
+   "rank": 79,
+   "set": "hold-out",
+   "project": "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:4.0.1"
+  },
+  {
+   "rank": 80,
+   "set": "hold-out",
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0"
+  },
+  {
+   "rank": 81,
+   "set": "hold-out",
+   "project": "javax.cache:cache-api:1.1.1"
+  },
+  {
+   "rank": 82,
+   "set": "hold-out",
+   "project": "org.hibernate.validator:hibernate-validator:9.1.6.Final"
+  },
+  {
+   "rank": 83,
+   "set": "hold-out",
+   "project": "org.aspectj:aspectjrt:1.9.27"
+  },
+  {
+   "rank": 84,
+   "set": "hold-out",
+   "project": "io.asyncer:r2dbc-mysql:1.4.3"
+  },
+  {
+   "rank": 85,
+   "set": "hold-out",
+   "project": "ch.qos.logback:logback-core:1.6.8"
+  },
+  {
+   "rank": 86,
+   "set": "hold-out",
+   "project": "com.github.ben-manes.caffeine:simulator:3.3.1"
+  },
+  {
+   "rank": 87,
+   "set": "hold-out",
+   "project": "com.rabbitmq.client:amqp-client:1.7.0"
+  },
+  {
+   "rank": 88,
+   "set": "hold-out",
+   "project": "com.sendgrid:sendgrid-java:4.10.3"
+  },
+  {
+   "rank": 89,
+   "set": "hold-out",
+   "project": "org.thymeleaf.extras:thymeleaf-extras-springsecurity6:3.1.7.RELEASE"
+  },
+  {
+   "rank": 90,
+   "set": "hold-out",
+   "project": "org.crac:crac:1.5.0"
+  },
+  {
+   "rank": 91,
+   "set": "hold-out",
+   "project": "org.liquibase:liquibase-core:5.0.5"
+  },
+  {
+   "rank": 92,
+   "set": "hold-out",
+   "project": "javax.money:money-api:1.1"
+  },
+  {
+   "rank": 93,
+   "set": "hold-out",
+   "project": "org.springframework.hateoas:spring-hateoas:3.2.0"
+  },
+  {
+   "rank": 94,
+   "set": "hold-out",
+   "project": "com.oracle.database.security:oraclepki:23.26.4.0.0"
+  },
+  {
+   "rank": 95,
+   "set": "hold-out",
+   "project": "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11"
+  },
+  {
+   "rank": 96,
+   "set": "hold-out",
+   "project": "jaxen:jaxen:2.0.6"
+  },
+  {
+   "rank": 97,
+   "set": "hold-out",
+   "project": "com.rabbitmq:amqp-client:5.37.1"
+  },
+  {
+   "rank": 98,
+   "set": "hold-out",
+   "project": "org.quartz-scheduler:quartz:2.5.2"
+  },
+  {
+   "rank": 99,
+   "set": "hold-out",
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4"
+  },
+  {
+   "rank": 100,
+   "set": "hold-out",
+   "project": "org.yaml:snakeyaml:2.7"
+  },
+  {
+   "rank": 101,
+   "set": "hold-out",
+   "project": "org.freemarker:freemarker:2.3.35"
+  },
+  {
+   "rank": 102,
+   "set": "hold-out",
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1"
+  },
+  {
+   "rank": 103,
+   "set": "hold-out",
+   "project": "io.r2dbc:r2dbc-pool:1.0.2.RELEASE"
+  },
+  {
+   "rank": 104,
+   "set": "hold-out",
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22"
+  },
+  {
+   "rank": 105,
+   "set": "hold-out",
+   "project": "net.minidev:json-smart:2.6.1"
+  },
+  {
+   "rank": 106,
+   "set": "hold-out",
+   "project": "io.grpc:grpc-kotlin-stub:1.5.0"
+  },
+  {
+   "rank": 107,
+   "set": "hold-out",
+   "project": "com.oracle.database.jdbc:ojdbc8-production:23.26.4.0.0"
+  },
+  {
+   "rank": 108,
+   "set": "hold-out",
+   "project": "org.apache.commons:commons-pool2:2.13.1"
+  },
+  {
+   "rank": 109,
+   "set": "hold-out",
+   "project": "org.xmlunit:xmlunit-jakarta-jaxb-impl:2.14.0"
+  },
+  {
+   "rank": 110,
+   "set": "hold-out",
+   "project": "org.ehcache:ehcache-clustered:3.12.0"
+  },
+  {
+   "rank": 111,
+   "set": "hold-out",
+   "project": "co.elastic.clients:elasticsearch-java:9.5.7"
+  },
+  {
+   "rank": 112,
+   "set": "hold-out",
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0"
+  },
+  {
+   "rank": 113,
+   "set": "hold-out",
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1"
+  },
+  {
+   "rank": 114,
+   "set": "hold-out",
+   "project": "commons-codec:commons-codec:1.22.1"
+  },
+  {
+   "rank": 115,
+   "set": "hold-out",
+   "project": "org.seleniumhq.selenium:htmlunit3-driver:4.51.0"
+  },
+  {
+   "rank": 116,
+   "set": "hold-out",
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2"
+  },
+  {
+   "rank": 117,
+   "set": "hold-out",
+   "project": "com.oracle.database.ha:simplefan:23.26.4.0.0"
+  },
+  {
+   "rank": 118,
+   "set": "hold-out",
+   "project": "org.influxdb:influxdb-java:2.25"
+  },
+  {
+   "rank": 119,
+   "set": "hold-out",
+   "project": "org.apache.tomcat.embed:tomcat-embed-el:11.0.30"
+  },
+  {
+   "rank": 120,
+   "set": "hold-out",
+   "project": "org.glassfish.jaxb:jaxb-jxc:4.0.9"
+  },
+  {
+   "rank": 121,
+   "set": "hold-out",
+   "project": "org.thymeleaf:thymeleaf-spring6:3.1.7.RELEASE"
+  },
+  {
+   "rank": 122,
+   "set": "hold-out",
+   "project": "com.oracle.database.xml:xmlparserv2:23.26.4.0.0"
+  },
+  {
+   "rank": 123,
+   "set": "hold-out",
+   "project": "jakarta.transaction:jakarta.transaction-api:2.0.1"
+  },
+  {
+   "rank": 124,
+   "set": "hold-out",
+   "project": "org.apache.httpcomponents.core5:httpcore5:5.4.4"
+  }
+ ]
+}
