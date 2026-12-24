@@ -61,7 +61,13 @@ Same versions and models as priority 5. No rule and no expectation changed. How 
 - For generated worlds everystate gets those with a number below 120, except large graphs. Before, it got the first 100 small ones.
 - corpus/regressions.json has the reduced form of raw-1-104, which led to a correction of the model in priority 5.
 
-The two wrong expectations of priority 5 are unchanged. In the fast suite they are the only mismatches, and only for `test`.
+| Suite | Requested | Agreed | Timing | Mismatched | Unknown | Excluded | Timed out |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| fast, default modes | 12,309 | 9,034 | 16 | 16 | 0 | 3,243 | 0 |
+| full, all modes | 115,289 | 94,354 | 108 | 52 | 0 | 20,775 | 0 |
+
+The two wrong expectations of priority 5 are unchanged. They are the only mismatches, and only for `test`. matrix.sh and
+MC_exhaustive passed as well.
 
 ## Priority 5: management and the standalone harness, 2026-12-24
 
