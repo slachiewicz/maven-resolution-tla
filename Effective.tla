@@ -183,6 +183,12 @@ Interpolate(session, w, m, kind) ==
 (* Management: importDependencyManagement, DefaultDependencyManagement-    *)
 (* Importer and -Injector, and injectDefaultValues.                        *)
 
+\* readParentExternally throws for a missing parent, which ends the first phase
+\* of DefaultModelBuilder.build. Imports and the validation of the effective
+\* model belong to the second phase and add nothing. The errors of raw models
+\* that were read before stay.
+LOCAL Stopped(m) == "parent" \in m.errors
+
 LOCAL IsImport(d) == d.type = "pom" /\ d.scope = "import"
 
 \* Managed dependencies after imports, and errors. The POM's own entries win
@@ -201,6 +207,7 @@ Collect(session, w, boms, kind, chain) ==
              bom    == Interpolate(session, w, Assemble(session, w, Lookup(w, id), inner), inner)
              one    == IF id \in chain THEN [managed |-> <<>>, errors |-> {"import-cycle"}]
                        ELSE IF ~Known(w, id) THEN [managed |-> <<>>, errors |-> {"import"}]
+                       ELSE IF Stopped(bom) THEN [managed |-> <<>>, errors |-> bom.errors]
                        ELSE LET r == Imported(session, w, bom, inner, chain) IN [r EXCEPT !.errors = @ \cup bom.errors]
              others == Collect(session, w, Tail(boms), kind, chain)
          IN [managed |-> one.managed \o others.managed, errors |-> one.errors \cup others.errors,
@@ -234,5 +241,6 @@ Effective(session, w, pom, kind) ==
         bad  == {i \in DOMAIN full : Invalid(full[i], kind)}
                 \cup {i \in DOMAIN got.managed : BadPath(got.managed[i])}
     IN [deps |-> full, managed |-> got.managed, moved |-> m.moved, ver |-> m.ver,
-        errors |-> m.errors \cup got.errors \cup (IF bad = {} THEN {} ELSE {"invalid"})]
+        errors |-> IF Stopped(m) THEN m.errors
+                   ELSE m.errors \cup got.errors \cup (IF bad = {} THEN {} ELSE {"invalid"})]
 =============================================================================
