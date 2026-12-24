@@ -1,7 +1,7 @@
 #!/bin/sh
 # Download the pinned tools into tools/dl, verify them and unpack them into
 # tools/. A download that is already there is verified again and kept, so
-# tools/dl can be cached. The checksums are pinned here and not fetched.
+# tools/dl can be cached. tla2tools.jar is not downloaded: see checks/vendor. The checksums are pinned here and not fetched.
 # Usage: sh checks/fetch-tools.sh
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -45,10 +45,10 @@ fetch everystate-0.4.14.tgz sha512sum \
 mkdir -p ../everystate
 tar xzf everystate-0.4.14.tgz -C ../everystate --strip-components=1
 
-# v1.8.0 is a rolling pre-release: the file behind this URL changes. When it
-# does, this fails. Then run checks/compare.py with the new build and update
-# the checksum and evidence. A copy with the pinned checksum can be put into
-# tools/dl by hand.
-fetch tla2tools.jar sha256sum 704bd66f31a55be2ae09fa9cda863360711b1bbbb8b24a843911d2e467205cd0 \
-    https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
-cp tla2tools.jar ../tla2tools.jar
+# v1.8.0 is a rolling pre-release: the file behind its URL changes with every
+# rebuild. So the tested build is kept in checks/vendor. To update it, run
+# checks/compare.py with the new build, then replace the file, its checksum
+# and the evidence.
+jar=$root/checks/vendor/tla2tools-2026.12.24.191811.jar
+echo "704bd66f31a55be2ae09fa9cda863360711b1bbbb8b24a843911d2e467205cd0  $jar" | sha256sum -c -
+cp "$jar" ../tla2tools.jar
