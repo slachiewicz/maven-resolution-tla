@@ -97,9 +97,9 @@ generated world: the scope below a managed winner.
 
 ### Two wrong expectations
 
-root-scope-with-both-managers and version-relocation-keeps-scope-management leave a runtime dependency out of the test
-classpath. The source contradicts them, and so do model and Maven. They were not changed after the run, so `corpus.py` and
-`verify.sh fast` exit with 1 until the maintainer decides. No other fixture fails.
+root-scope-with-both-managers and version-relocation-keeps-scope-management left a runtime dependency out of the test
+classpath. The source contradicts them, and so did model and Maven. They were corrected after the run, with the
+maintainer's approval (b53b206), and count as wrong predictions. The results below are from before the correction.
 
 ### Results
 
