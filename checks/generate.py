@@ -189,7 +189,14 @@ def managed(rng):
     return world
 
 
+KINDS = {"plain": one, "rich": rich, "layered": layered, "raw": raw, "managed": managed}
+
+
 def worlds(count, seed, kind="plain"):
     # One generator per world, so that a world does not depend on the count.
-    build = {"plain": one, "rich": rich, "layered": layered, "raw": raw, "managed": managed}[kind]
-    return [build(random.Random(f"{seed}/{n}")) for n in range(count)]
+    return [KINDS[kind](random.Random(f"{seed}/{n}")) for n in range(count)]
+
+
+def named(count, seed, kind="plain"):
+    """The worlds with their IDs, like raw-1-104."""
+    return [dict(w, name=f"{kind}-{seed}-{n}") for n, w in enumerate(worlds(count, seed, kind))]

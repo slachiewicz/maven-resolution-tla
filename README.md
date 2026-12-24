@@ -48,11 +48,12 @@ To add a case, copy `MC_scenario.tla`, change `MC_Direct`, `MC_Deps` and `MC_Man
 
 ```sh
 sh checks/fetch-tools.sh       # once, or set TLA_JAR, EVERYSTATE, MAVEN_3_9 and MAVEN_3_10
-sh checks/verify.sh fast       # also run by CI
+sh checks/verify.sh models     # the models, the version order and the checks themselves
+sh checks/verify.sh fast       # and the fast suite of worlds, as in CI
 sh checks/verify.sh full
 ```
 
-The corpus in [corpus/](corpus) holds 218 fixtures. 216 have a hand-derived classpath or error and the rule it rests on, two are regressions without one. Two expectations are known to be wrong and fail, see [P5](evidence/P5.md). `checks/corpus.py` compares expectation, model and Maven, including the effective models. With `--generated COUNT --seed N` it compares the model with Maven on pseudo-random worlds.
+The corpus in [corpus/](corpus) holds 219 fixtures. 216 have a hand-derived classpath or error and the rule it rests on, three are regressions without one. Two expectations were corrected after their first run, see [P5](evidence/P5.md). `checks/corpus.py` compares expectation, model and Maven, including the effective models. With `--generated COUNT --seed N` it compares the model with Maven on pseudo-random worlds.
 
 `checks/Harness.java` runs the Resolver of each distribution without maven-core, on the same repositories and with the session settings that Maven uses. It is the only way to run the transitive dependency manager of 1.9.27. `corpus.py` compares it with the model and with Maven and names the stage in which two sessions part. Worlds with a reactor or a model error are left out.
 
@@ -64,6 +65,14 @@ The corpus in [corpus/](corpus) holds 218 fixtures. 216 have a hand-derived clas
 | `python3 checks/corpus.py --generated 500 --seed 1 --kind rich` | Generated worlds: `plain`, `rich` (ranges, types, wildcards, relocations), `layered` (acyclic), `raw` (parents, properties, profiles, BOMs) or `managed` (management in every POM) |
 | `python3 checks/versions.py` | Version order and ranges against the Resolver classes |
 | `python3 checks/mutations.py` | Each rule broken on purpose, with the fixture that must notice |
+| `python3 checks/shards.py run fast DIR --shard 0/4` | One of four shards of a suite. Writes reports into DIR |
+| `python3 checks/shards.py reconcile fast DIR` | Checks that the reports of all shards cover the suite exactly once, and judges it |
+| `python3 checks/test_shards.py` | Lost and overlapping shards and worlds, which the reconciliation must report |
+| `python3 checks/minimize.py WORLD SESSION` | Reduces a world on which model and Maven differ |
+
+CI runs the fast suite in four shards on every pull request and on main. The full suite in eight shards, the original matrix and
+MC_exhaustive start by hand from the Actions tab. [coverage/](coverage) records what each suite compared last. See
+[METHODOLOGY.md](METHODOLOGY.md#shards-and-coverage).
 
 ## Independent mediation and Maven replay
 

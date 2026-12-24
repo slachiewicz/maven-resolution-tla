@@ -868,8 +868,186 @@ def select(fixtures, only):
 
 
 def shortfall(compared, requested):
-    """A run that compared less than requested must not pass."""
-    return [] if compared == requested else [f"compared {compared} of {requested} requested results"]
+    """A run that accounts for less than requested must not pass."""
+    return [] if compared == requested else [f"{compared} of {requested} requested results"]
+
+
+# What became of one case, a world in one session. Every requested case has
+# exactly one outcome. The first three were compared.
+OUTCOMES = ("agreed", "timing", "mismatched", "unknown", "excluded", "timed-out")
+COMPARED = OUTCOMES[:3]
+NO_SETTING = "3.9.16 has no setting for the transitive manager"
+# everystate is slower than TLC on this kind of evaluation, and far too slow
+# for large graphs. The transitive manager of 1.9.27 has its depth in equals,
+# so without a skipper it hardly shares lists. Of a generated run it gets the
+# worlds with numbers below NUMBERS.
+GRAPH, NUMBERS = 100, 120
+
+
+def sessions(modes):
+    """The names of all sessions of a run. They do not depend on the worlds."""
+    return ["everystate", "certificate", "expectation",
+            *[f"{source} {version} {mode}" for version in VERSIONS for source in ("maven", "harness")
+              for mode in chosen(version, modes)]]
+
+
+def cannot_tell(observation):
+    """Maven or the harness gave no result, or one that this program cannot
+    read. That is no evidence for or against the model."""
+    text = observation["status"]
+    return text in ("not observed", "incomplete") or bool(
+        re.match(r"unknown( failure$|/)", text) or re.search(r" unknown/|[/,]unknown \(|/none of its own, but", text))
+
+
+class Outcomes:
+    """The outcome of every case, with a reason or the differences."""
+
+    def __init__(self, names):
+        self.names, self.cases = names, {}
+
+    def add(self, session, number, outcome, *notes):
+        known = self.cases.setdefault(session, {})
+        if outcome not in OUTCOMES or self.names[number] in known:
+            raise RuntimeError(f"{self.names[number]} {session}: a second or unknown outcome {outcome}")
+        known[self.names[number]] = [outcome, *notes]
+
+    def judge(self, session, number, observation, found, *timing):
+        """found has the differences, timing a note if several results are allowed."""
+        if observation["status"] == "timeout":
+            self.add(session, number, "timed-out")
+        elif found and cannot_tell(observation):
+            self.add(session, number, "unknown", *found)
+        else:
+            self.add(session, number, "mismatched" if found else "timing" if timing else "agreed", *(found or timing))
+
+    def count(self, prefix=""):
+        return Counter(row[0] for session, rows in self.cases.items() if session.startswith(prefix) for row in rows.values())
+
+    def lines(self):
+        """One line per case that did not simply agree. An exclusion is a
+        line per reason, since there can be many."""
+        left = Counter()
+        for session, rows in self.cases.items():
+            for name, (outcome, *notes) in rows.items():
+                if outcome == "excluded":
+                    left[session, notes[0]] += 1
+                elif outcome in ("mismatched", "unknown"):
+                    yield from (f"{outcome.upper()} {name} {session}: {note}" for note in notes)
+                elif outcome != "agreed":
+                    yield " ".join([outcome.upper(), name, session, *notes])
+        yield from (f"EXCLUDED {number} from {session}: {reason}" for (session, reason), number in left.items())
+
+
+def summary(count):
+    compared = sum(count[o] for o in COMPARED)
+    return (f"{sum(count.values())} requested, {compared} compared ({count['agreed']} agreed, {count['timing']} timing-dependent,"
+            f" {count['mismatched']} mismatched), {count['unknown']} unknown, {count['excluded']} excluded, {count['timed-out']} timed out")
+
+
+def check_model(fixtures, worlds, predictions, work, generated, changed, results):
+    """Compare the predictions of TLC with everystate, with Certificate.tla
+    and with the hand-derived expectations."""
+    size = lambda p: max(len(r["dirty"]) for k, r in p.items() if k != "certificate")
+    shared = []
+    for n, (fixture, prediction) in enumerate(zip(fixtures, predictions)):
+        if generated and int(fixture["name"].rpartition("-")[2]) >= NUMBERS:
+            results.add("everystate", n, "excluded", f"number {NUMBERS} or higher")
+        elif generated and size(prediction) > GRAPH:
+            results.add("everystate", n, "excluded", "the graph is too large")
+        else:
+            shared.append(n)
+    for n, other in zip(shared, predict([worlds[n] for n in shared], "everystate", work, changed)):
+        results.judge("everystate", n, {"status": "ok"}, [] if other == predictions[n] else ["TLC predicts another result"])
+    for n, (fixture, prediction) in enumerate(zip(fixtures, predictions)):
+        if prediction["certificate"] == "not covered":
+            results.add("certificate", n, "excluded", "outside the domain of Certificate.tla")
+        else:
+            results.judge("certificate", n, {"status": "ok"},
+                          [] if prediction["certificate"] == "certified" else ["refuted by Certificate.tla"])
+        if "expected" not in fixture:
+            results.add("expectation", n, "excluded", "no hand-derived expectation")
+            continue
+        found = [line.removeprefix(fixture["name"] + " ") for line in unexpected([fixture], [prediction])]
+        for value in [fixture["expected"], *([fixture["transitive"]] if fixture.get("transitive", "same") != "same" else []),
+                      *fixture.get("overrides", {}).values()]:
+            if isinstance(value, str) and "/" not in value and value != "endless":
+                found.append(f"the expected {value} states no cause or artifact")
+            elif isinstance(value, dict) and not {*value["compile"].split(), *value["runtime"].split()} <= {*value["test"].split()}:
+                found.append(f"the expected test classpath {value['test']!r} lacks a compile or runtime artifact")
+        results.judge("expectation", n, {"status": "ok"}, found)
+
+
+def check(fixtures, modes, work, generated=False, changed=None, model_only=False, only=None):
+    """Evaluate the model, run Maven and the harness, and compare. Returns the
+    outcomes and the observations of the harness. only limits the run to
+    one session of Maven or the harness, for checks/minimize.py."""
+    worlds, count = [world(f) for f in fixtures], len(fixtures)
+    results, standalone = Outcomes([f["name"] for f in fixtures]), {}
+    predictions = predict(worlds, "tlc", work, changed)
+    if not only:
+        check_model(fixtures, worlds, predictions, work, generated, changed, results)
+    wanted_by = lambda source, version: [m for m in chosen(version, modes) if only in (None, f"{source} {version} {m}")]
+    for version, (home, _, _) in {} if model_only else VERSIONS.items():
+        in_maven, in_harness = wanted_by("maven", version), wanted_by("harness", version)
+        if not in_maven and not in_harness:
+            continue
+        crash = {n for n, p in enumerate(predictions) for m in VERSIONS[version][2] for t in TIMINGS
+                 if p[version, m, t]["status"] in ("endless", "model-error")}
+        alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
+        base, declared, by_maven = workspace(worlds, home, work, alone), {}, {}
+        for mode in in_maven:
+            session = f"maven {version} {mode}"
+            if not maven_can(version, mode):
+                for n in range(count):
+                    results.add(session, n, "excluded", NO_SETTING)
+                continue
+            by_maven[mode] = observe(base, home, mode, worlds, alone, declared)
+            for n, seen in enumerate(by_maven[mode]):
+                if seen["status"] == "timeout":
+                    results.judge(session, n, seen, [])
+                    continue
+                allowed = [normalize(predictions[n][version, mode, t]) for t in TIMINGS]
+                found, mixed = judge(allowed, seen)
+                wanted = expectation(fixtures[n], version, mode)
+                if wanted and seen["status"] == "ok":
+                    found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
+                              for k in KINDS if k in wanted and wanted[k] != seen[k]]
+                results.judge(session, n, seen, found, *["with a graph of no single timing" if mixed else "one of several results"]
+                              if any(a != allowed[0] for a in allowed) else [])
+        # A hanging harness gives no result for any mode of this version.
+        try:
+            seen = harness(base, home, version, in_harness, worlds, predictions) if in_harness else {}
+        except subprocess.TimeoutExpired:
+            seen = None
+        standalone.update({(version, mode, n): o for (mode, n), o in (seen or {}).items()})
+        for mode in in_harness:
+            session = f"harness {version} {mode}"
+            for n in range(count):
+                if not harness_can(worlds[n], predictions[n]):
+                    results.add(session, n, "excluded", "a reactor" if worlds[n]["modules"] else "a model error")
+                    continue
+                if seen is None:
+                    results.add(session, n, "timed-out")
+                    continue
+                observed = seen[mode, n]
+                allowed = [normalize(predictions[n][without_maven(version), mode, t]) for t in TIMINGS]
+                found, _ = judge(allowed, observed)
+                wanted = expectation(fixtures[n], version, mode)
+                # The expectation holds for a build, whose cache can matter.
+                inside = normalize(predictions[n][version, mode, "late"])
+                if wanted and observed["status"] == "ok" and not stage(inside, allowed[0]):
+                    found += [f"{k}: expected {wanted[k]}, Resolver {observed[k]}"
+                              for k in KINDS if k in wanted and wanted[k] != observed[k]]
+                single = all(a == allowed[0] for a in allowed)
+                other = by_maven[mode][n] if mode in by_maven else None
+                if single and other and other["status"] != "timeout" and not cannot_tell(other):
+                    apart = stage(other, observed)
+                    if apart and apart == stage(inside, allowed[0]):
+                        print(f"DIFFERENCE {fixtures[n]['name']} {session} and Maven, as predicted: {apart}")
+                    elif apart or stage(inside, allowed[0]):
+                        found.append(f"Maven and the harness part in {apart}: " + "; ".join(differing(other, observed)))
+                results.judge(session, n, observed, found, *[] if single else ["one of several results"])
+    return results, standalone
 
 
 def main():
@@ -878,118 +1056,36 @@ def main():
     options.add_argument("--only")
     options.add_argument("--model-only", action="store_true")
     options.add_argument("--generated", type=int, default=0)
-    options.add_argument("--kind", choices=("plain", "rich", "layered", "raw", "managed"), default="plain")
+    options.add_argument("--kind", choices=generate.KINDS, default="plain")
     options.add_argument("--seed", type=int, default=1)
     options.add_argument("--keep", type=Path, help="existing directory for workspaces and logs")
     args = options.parse_args()
-    if args.generated:
-        fixtures = [dict(w, name=f"{args.kind}-{args.seed}-{n}") for n, w in
-                    enumerate(generate.worlds(args.generated, args.seed, args.kind))]
-        fixtures = select(fixtures, args.only)
-    else:
-        fixtures = load(args.only)
-    worlds = [world(f) for f in fixtures]
-    problems, timeouts, timing, compared, requested = [], [], [], 0, 0
-    standalone, alike = {}, 0
+    fixtures = select(generate.named(args.generated, args.seed, args.kind) if args.generated else load(), args.only)
     with tempfile.TemporaryDirectory() as scratch:
         work = args.keep.resolve() if args.keep else Path(scratch)
-        predictions = predict(worlds, "tlc", work)
-        # everystate is slower than TLC on this kind of evaluation, and far too
-        # slow for large graphs. The transitive manager of 1.9.27 has its depth
-        # in equals, so without a skipper it hardly shares lists.
-        size = lambda p: max(len(r["dirty"]) for k, r in p.items() if k != "certificate")
-        small = [n for n, p in enumerate(predictions) if not args.generated or size(p) <= 100]
-        shared = small[:100] if args.generated else small
-        if predict([worlds[n] for n in shared], "everystate", work) != [predictions[n] for n in shared]:
-            problems.append("TLC and everystate predict different results")
-        print(f"{len(worlds)} worlds predicted by TLC, {len(shared)} of them also by everystate"
-              + (f", {len(worlds) - len(small)} graphs are too large for it" if len(small) < len(worlds) else ""))
-        certified = [p["certificate"] for p in predictions]
-        print(f"Reference: {certified.count('certified')} certified, {certified.count('refuted')} refuted,"
-              f" {certified.count('not covered')} not covered")
-        problems += [f"{f['name']}: refuted by Certificate.tla" for f, c in zip(fixtures, certified) if c == "refuted"]
-        if not args.generated:
-            problems += unexpected(fixtures, predictions)
-            print(f"{sum('expected' in f for f in fixtures)} hand-derived expectations checked against the model")
-            for fixture in fixtures:
-                for value in [fixture.get("expected"), *([fixture["transitive"]] if fixture.get("transitive", "same") != "same" else []),
-                              *fixture.get("overrides", {}).values()]:
-                    if isinstance(value, str) and "/" not in value and value != "endless":
-                        problems.append(f"{fixture['name']}: the expected {value} states no cause or artifact")
-        for version, (home, _, modes) in {} if args.model_only else VERSIONS.items():
-            crash = {n for n, p in enumerate(predictions) for m in modes for t in TIMINGS
-                     if p[version, m, t]["status"] in ("endless", "model-error")}
-            alone = crash | {n for n, w in enumerate(worlds) if w["modules"]}
-            base, declared = workspace(worlds, home, work, alone), {}
-            by_maven = {}
-            for mode in [m for m in chosen(version, args.modes) if maven_can(version, m)]:
-                requested += len(worlds)
-                actual = observe(base, home, mode, worlds, alone, declared)
-                by_maven[mode] = actual
-                bad = 0
-                for fixture, prediction, seen in zip(fixtures, predictions, actual):
-                    label = f"{fixture['name']} {version} {mode}"
-                    if seen["status"] == "timeout":
-                        timeouts.append(label)
-                        continue
-                    compared += 1
-                    allowed = [normalize(prediction[version, mode, t]) for t in TIMINGS]
-                    found, mixed = judge(allowed, seen)
-                    if any(a != allowed[0] for a in allowed):
-                        timing.append(label + (" with a graph of no single timing" if mixed else ""))
-                    wanted = expectation(fixture, version, mode)
-                    if wanted and seen["status"] == "ok":
-                        found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
-                                  for k in KINDS if k in wanted and wanted[k] != seen[k]]
-                    bad += bool(found)
-                    problems += [f"{label}: {f}" for f in found]
-                print(f"Maven {version} {mode}: {len(worlds)} worlds, {bad} differ")
-            seen = harness(base, home, version, chosen(version, args.modes), worlds, predictions)
-            standalone.update({(version, mode, n): o for (mode, n), o in seen.items()})
-            for mode in chosen(version, args.modes):
-                bad, members = 0, [n for m, n in seen if m == mode]
-                for n in members:
-                    fixture, prediction, observed = fixtures[n], predictions[n], seen[mode, n]
-                    label = f"{fixture['name']} {version} {mode} harness"
-                    allowed = [normalize(prediction[without_maven(version), mode, t]) for t in TIMINGS]
-                    found, _ = judge(allowed, observed)
-                    wanted = expectation(fixture, version, mode)
-                    # The expectation holds for a build, whose cache can matter.
-                    inside = normalize(prediction[version, mode, "late"])
-                    if wanted and observed["status"] == "ok" and not stage(inside, allowed[0]):
-                        found += [f"{k}: expected {wanted[k]}, Resolver {observed[k]}"
-                                  for k in KINDS if k in wanted and wanted[k] != observed[k]]
-                    if mode in by_maven and by_maven[mode][n]["status"] != "timeout" and all(a == allowed[0] for a in allowed):
-                        alike += 1
-                        apart = stage(by_maven[mode][n], observed)
-                        if apart and apart == stage(inside, allowed[0]):
-                            print(f"DIFFERENCE {label} and Maven, as predicted: {apart}")
-                        elif apart or stage(inside, allowed[0]):
-                            found.append(f"Maven and the harness part in {apart}: " + "; ".join(differing(by_maven[mode][n], observed)))
-                    bad += bool(found)
-                    problems += [f"{label}: {f}" for f in found]
-                print(f"Resolver of {version} {mode}: {len(members)} worlds, {bad} differ")
-    problems += shortfall(compared + len(timeouts), requested)
-    if standalone:
-        left = sum(not harness_can(w, p) for w, p in zip(worlds, predictions))
-        print(f"Harness: {len(standalone)} compared with the model, {alike} of them with Maven,"
-              f" {left} worlds left out (reactor or model error)")
-    if args.modes == "all" and not args.model_only:
-        reasons = attribute(standalone, len(worlds))
+        results, standalone = check(fixtures, args.modes, work, bool(args.generated), model_only=args.model_only)
+    sys.exit(report(fixtures, args.modes, results, standalone, args.model_only))
+
+
+def report(fixtures, modes, results, standalone, model_only=False):
+    """Print the outcomes. Returns whether one of them is bad."""
+    for session, rows in results.cases.items():
+        print(f"{session}: {summary(Counter(row[0] for row in rows.values()))}")
+    if modes == "all" and not model_only:
+        reasons = attribute(standalone, len(fixtures))
         for n, pair, reason in reasons:
             print(f"DIFFERENCE {fixtures[n]['name']} between {pair}: {reason}")
         for (pair, reason), number in sorted(Counter((pair, reason) for _, pair, reason in reasons).items()):
             print(f"Attributed {number} between {pair} to {reason}")
-    print(f"Compared {compared}, timing-dependent {len(timing)}, timeouts {len(timeouts)},"
-          f" mismatches {len(problems)}")
-    # Maven gave one of the results that the model allows for these.
-    for line in timing:
-        print("TIMING", line)
-    for line in timeouts:
-        print("TIMEOUT", line)
-    for line in problems:
-        print("MISMATCH", line)
-    sys.exit(bool(problems or timeouts))
+    for line in results.lines():
+        print(line)
+    missing = [] if model_only else shortfall(sum(results.count().values()), len(fixtures) * len(sessions(modes)))
+    for line in missing:
+        print("LOST", line)
+    for source in ("maven", "harness"):
+        print(f"{source}: {summary(results.count(source))}")
+    count = results.count()
+    return bool(missing or count["mismatched"] or count["unknown"] or count["timed-out"])
 
 
 if __name__ == "__main__":

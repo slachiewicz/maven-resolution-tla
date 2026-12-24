@@ -46,6 +46,29 @@ timing cases would otherwise pass without being tested. A mismatch that they unc
 Update: the fixes are in (P4a). The mismatches that followed are explained and corrected in the model (P4a, P4b, P4e),
 except that 3.9.16 can lose one of two broken descriptors. There the model states both, and no fixture covers it.
 
+## Priority 6: shards and coverage, 2026-12-24
+
+Same versions and models as priority 5. No rule and no expectation changed. How it works:
+[METHODOLOGY.md](METHODOLOGY.md#shards-and-coverage). Runs: [P6](evidence/P6.md).
+
+- The suites of `verify.sh` run in shards, selected by the hash of the world ID. CI runs the fast one in four.
+- The reconciliation derives the suite from the repository again. checks/test_shards.py breaks the reports in 19 ways, among
+  them a missing shard, an overlapping shard and a lost world, and each is reported.
+- Cases are counted per world and session. Earlier sections count a "mismatch" per message, and "compared" there includes
+  results that could not be read.
+- An exclusion has a reason and is counted. A quarter of the cases of the fast suite are exclusions, most of them the transitive
+  manager in Maven 3.9.16 and worlds outside Certificate.tla or without an expectation.
+- For generated worlds everystate gets those with a number below 120, except large graphs. Before, it got the first 100 small ones.
+- corpus/regressions.json has the reduced form of raw-1-104, which led to a correction of the model in priority 5.
+
+| Suite | Requested | Agreed | Timing | Mismatched | Unknown | Excluded | Timed out |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| fast, default modes | 12,309 | 9,034 | 16 | 16 | 0 | 3,243 | 0 |
+| full, all modes | 115,289 | 94,354 | 108 | 52 | 0 | 20,775 | 0 |
+
+The mismatches in this table all come from the two wrong expectations of priority 5, corrected afterwards (b53b206). matrix.sh and
+MC_exhaustive passed as well.
+
 ## Priority 5: management and the standalone harness, 2026-12-24
 
 Maven 3.9.16 with Resolver 1.9.27 and Maven 3.10.3 with Resolver 2.0.27. Maven 4 is excluded: neither its Resolver
