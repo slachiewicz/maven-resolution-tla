@@ -186,3 +186,29 @@ STATUSES {'ok': 733, 'model-error': 65, 'bad-descriptor': 7, 'no-version': 7, 'v
 EXIT 0
 WALL 245s EXIT_CODE 0
 ```
+
+## 2. Held-out generated worlds
+
+Seeds that no earlier result in FINDINGS.md or verify.sh uses. All seven modes.
+
+### plain, seed 101, 300 worlds
+
+Commit `6e274aa68035283e6cb9a8ef51950a573f753eb8`, inputs `af0b6724733d801101a735906f12d846fd9f52c5`.
+
+```
+$ python3 count.py --generated 300 --seed 101 --kind plain
+300 worlds predicted by TLC, 100 of them also by everystate
+Reference: 96 certified, 0 refuted, 204 not covered
+Maven 3.9.16 bf/true: 300 worlds, 0 differ
+Maven 3.9.16 bf/false: 300 worlds, 0 differ
+Maven 3.9.16 df/false: 300 worlds, 0 differ
+Maven 3.10.3 bf/versioned: 300 worlds, 0 differ
+Maven 3.10.3 bf/versionless: 300 worlds, 0 differ
+Maven 3.10.3 bf/false: 300 worlds, 0 differ
+Maven 3.10.3 df/false: 300 worlds, 0 differ
+Compared 2100, timing-dependent 0, timeouts 0, mismatches 0
+COVERAGE {'full': 2100}
+STATUSES {'ok': 2100}
+EXIT 0
+WALL 46s EXIT_CODE 0
+```
