@@ -846,6 +846,15 @@ def unexpected(fixtures, predictions):
     return problems
 
 
+def contradicted(wanted, seen, session):
+    """Differences between the hand-derived expectation and an observation.
+    Empty without an expectation or a readable observation."""
+    if wanted is None or seen["status"] == "timeout" or cannot_tell(seen):
+        return []
+    fields = ["status"] if wanted["status"] != seen["status"] else [k for k in wanted if wanted[k] != seen[k]]
+    return [f"{session}: {k} expected {wanted[k]}, observed {seen[k]}" for k in fields]
+
+
 def load(only=None):
     fixtures = []
     for path in sorted((ROOT / "corpus").glob("*.json")):
@@ -945,8 +954,7 @@ def summary(count):
 
 
 def check_model(fixtures, worlds, predictions, work, generated, changed, results):
-    """Compare the predictions of TLC with everystate, with Certificate.tla
-    and with the hand-derived expectations."""
+    """Compare the predictions of TLC with everystate and Certificate.tla."""
     size = lambda p: max(len(r["dirty"]) for k, r in p.items() if k != "certificate")
     shared = []
     for n, (fixture, prediction) in enumerate(zip(fixtures, predictions)):
@@ -964,6 +972,12 @@ def check_model(fixtures, worlds, predictions, work, generated, changed, results
         else:
             results.judge("certificate", n, {"status": "ok"},
                           [] if prediction["certificate"] == "certified" else ["refuted by Certificate.tla"])
+
+
+def check_expectations(fixtures, predictions, observed, results):
+    """Compare the hand-derived expectations with the predictions of TLC.
+    observed has the contradictions with Maven and the harness per fixture."""
+    for n, (fixture, prediction) in enumerate(zip(fixtures, predictions)):
         if "expected" not in fixture:
             results.add("expectation", n, "excluded", "no hand-derived expectation")
             continue
@@ -974,7 +988,7 @@ def check_model(fixtures, worlds, predictions, work, generated, changed, results
                 found.append(f"the expected {value} states no cause or artifact")
             elif isinstance(value, dict) and not {*value["compile"].split(), *value["runtime"].split()} <= {*value["test"].split()}:
                 found.append(f"the expected test classpath {value['test']!r} lacks a compile or runtime artifact")
-        results.judge("expectation", n, {"status": "ok"}, found)
+        results.judge("expectation", n, {"status": "ok"}, found + observed[n])
 
 
 def check(fixtures, modes, work, generated=False, changed=None, model_only=False, only=None):
@@ -983,7 +997,7 @@ def check(fixtures, modes, work, generated=False, changed=None, model_only=False
     one session of Maven or the harness, for checks/minimize.py."""
     worlds, count = [world(f) for f in fixtures], len(fixtures)
     results, standalone = Outcomes([f["name"] for f in fixtures]), {}
-    predictions = predict(worlds, "tlc", work, changed)
+    predictions, against = predict(worlds, "tlc", work, changed), [[] for _ in fixtures]
     if not only:
         check_model(fixtures, worlds, predictions, work, generated, changed, results)
     wanted_by = lambda source, version: [m for m in chosen(version, modes) if only in (None, f"{source} {version} {m}")]
@@ -1008,10 +1022,7 @@ def check(fixtures, modes, work, generated=False, changed=None, model_only=False
                     continue
                 allowed = [normalize(predictions[n][version, mode, t]) for t in TIMINGS]
                 found, mixed = judge(allowed, seen)
-                wanted = expectation(fixtures[n], version, mode)
-                if wanted and seen["status"] == "ok":
-                    found += [f"{k}: expected {wanted[k]}, Maven {seen[k]}"
-                              for k in KINDS if k in wanted and wanted[k] != seen[k]]
+                against[n] += contradicted(expectation(fixtures[n], version, mode), seen, session)
                 results.judge(session, n, seen, found, *["with a graph of no single timing" if mixed else "one of several results"]
                               if any(a != allowed[0] for a in allowed) else [])
         # A hanging harness gives no result for any mode of this version.
@@ -1032,12 +1043,10 @@ def check(fixtures, modes, work, generated=False, changed=None, model_only=False
                 observed = seen[mode, n]
                 allowed = [normalize(predictions[n][without_maven(version), mode, t]) for t in TIMINGS]
                 found, _ = judge(allowed, observed)
-                wanted = expectation(fixtures[n], version, mode)
                 # The expectation holds for a build, whose cache can matter.
                 inside = normalize(predictions[n][version, mode, "late"])
-                if wanted and observed["status"] == "ok" and not stage(inside, allowed[0]):
-                    found += [f"{k}: expected {wanted[k]}, Resolver {observed[k]}"
-                              for k in KINDS if k in wanted and wanted[k] != observed[k]]
+                if not stage(inside, allowed[0]):
+                    against[n] += contradicted(expectation(fixtures[n], version, mode), observed, session)
                 single = all(a == allowed[0] for a in allowed)
                 other = by_maven[mode][n] if mode in by_maven else None
                 if single and other and other["status"] != "timeout" and not cannot_tell(other):
@@ -1047,6 +1056,8 @@ def check(fixtures, modes, work, generated=False, changed=None, model_only=False
                     elif apart or stage(inside, allowed[0]):
                         found.append(f"Maven and the harness part in {apart}: " + "; ".join(differing(other, observed)))
                 results.judge(session, n, observed, found, *[] if single else ["one of several results"])
+    if not only:
+        check_expectations(fixtures, predictions, against, results)
     return results, standalone
 
 
