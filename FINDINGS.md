@@ -2,6 +2,72 @@
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the comparison rules and how to interpret failures.
 
+## Priority 2: scopes, system files and cycles, 2026-12-24
+
+Sources: maven-resolver-impl and maven-resolver-util 1.9.27 and 2.0.27,
+maven-core and maven-resolver-provider 3.9.16 and 3.10.3 source jars, SHA-1
+checked against Maven Central. Session flags: aether.dependencyCollector.impl
+and aether.dependencyCollector.bf.skipper as listed. Bounds: one group, jars
+only, fixed versions, managed entries of the project only.
+
+| Rule | Source | Fixtures |
+|---|---|---|
+| A managed scope is final | ConflictResolver.State.deriveScope, MANAGED_SCOPE | managed-compile-below-test, managed-version-below-test, managed-provided-below-compile |
+| A local path makes a leaf and must be a file | isLackingDescriptor, DefaultArtifactResolver | system-file-present, system-file-missing, managed-system-* |
+| Management moves a dependency into and out of system scope | ClassicDependencyManager.manageDependency | managed-system-transitive, system-managed-back-to-compile |
+| system is final for a winner and ignored otherwise | JavaScopeSelector | system-wins-tie, system-loses-tie |
+| Losers go before their children are mediated | ConflictResolver.removeLosers | losing-parent-does-not-widen, surviving-parent-widens |
+| Order of cyclic conflict ids | ConflictIdSorter | cycle-hides-wider-scope, cycle-id-without-winner and controls |
+| Reuse of child lists | DataPool, DefaultDependencyCycle | cycle-child-list-shared, cycle-child-list-not-shared |
+| Descriptor cache without local path | BfDependencyCollector.ParallelDescriptorResolver | system-hides-descriptor, descriptor-hides-system-file, system-below-loser-later |
+
+### Corrected in the older model
+
+MavenResolution.tla derived a managed scope from the parent. MC_pipeline
+failed on a (runtime) → b with b managed to compile. State.deriveScope and
+both Maven versions keep compile. MkChild and ScopeAt now follow that.
+
+### Differences between versions and modes
+
+- A cycle can remove an artifact from the compile classpath in 3.9.16 but not
+  in 3.10.3, in default mode (cycle-hides-wider-scope).
+- A losing POM can replace a repository jar by a system file in 3.10.3 but
+  not in 3.9.16, in default mode (system-hides-descriptor).
+- df and bf can disagree within one version (cycle-child-list-shared).
+
+[UPSTREAM-DRAFTS.md](UPSTREAM-DRAFTS.md) has a draft for each. Nothing was reported.
+
+### Expectations corrected after Maven contradicted them
+
+- system-hides-descriptor first expected d-1.jar without x. The derivation had
+  missed `d.setArtifact(descriptorResult.getArtifact())` in processDependency.
+- cycle-id-without-winner first expected one result for all of 3.9.16. The
+  derivation had ignored that the default skipper does not expand e:1.
+
+### Results
+
+| Check | Result |
+|---|---|
+| Fixtures, 27 on 7 modes | 189 compared, 0 mismatches, 0 timeouts |
+| Generated, seeds 2 and 3, 1,500 worlds each on 7 modes | 21,000 compared, 0 mismatches, 0 timeouts |
+| Mutations | 3 of the collector and 13 of Resolver.tla, all detected |
+| MC_pipeline | 272 worlds, 656 distinct states, passed |
+| MC_pipeline_conflicts | 3,456 worlds, 20,160 distinct states, passed |
+
+compare.py ran eight configurations on TLC 2026.12.24.010009 and everystate
+0.4.14 (npm, built from github.com/mattzcarey/everystate). Exit codes,
+violated properties and state counts agreed on all of them. Predictions for
+all worlds were also equal. One portability difference: everystate bundles
+the community module SequencesExt, this TLC jar does not.
+
+### Limits
+
+- HashSet order in ConflictIdSorter is modelled as ascending ids. In 2.0.27
+  the ids are strings, and "10" hashes before "2" in a 16-slot table. Cyclic
+  worlds with more than ten conflict ids are outside the bound.
+- Whether an artifact is optional in the result is not compared.
+- A system dependency without a path fails in the model builder (priority 4).
+
 ## Reproduced model defect and fix
 
 The original scenario ends at u. Add a compile edge u → x in that world

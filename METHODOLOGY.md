@@ -37,6 +37,28 @@ The [run report](FINDINGS.md) records the measured bounds and versions. The
    directories, omitted-node explanations and actual jar contents are outside
    this comparison.
 
+## The corpus
+
+A fixture lists its POMs, the expected classpaths and the reason. The model
+gets the POMs without the expectation. Maven gets the same POMs. A run
+reports three comparisons: expectation with model, model with Maven, and
+expectation with Maven. For generated worlds only the second one exists.
+
+The expectation comes from source, documentation or a separate build. If
+Maven contradicts it, find the statement in the source that the derivation
+missed and quote it in the reason. The log of a corrected expectation is kept
+in FINDINGS.md. Do not fill in the observed output.
+
+Worlds are batched. Each one has its own groupId, repository entries and
+reactor module, so that they share the Maven process and nothing else. Model
+and Maven input come from one parser (`dependency` in checks/corpus.py). An
+error there would affect both sides equally.
+
+Besides the classpaths the comparison covers scopes, winning trails and the
+collected graph before conflict resolution, taken from a second collection
+with the transformer removed. This shows whether a difference starts in
+collection or in transformation.
+
 ## Reading the numbers
 
 - **Worlds** count input assignments. MC_exhaustive uses seven POM choices
