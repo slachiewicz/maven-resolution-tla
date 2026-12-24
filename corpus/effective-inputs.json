@@ -473,5 +473,9 @@
 {"name": "import-bom-failing-beside-another",
  "why": "Control for import-bom-failing-manages-nothing. The loop goes on with the next BOM, which manages x, so the missing n is the only error.",
  "managed": ["m:1 type=pom scope=import", "o:1 type=pom scope=import"], "poms": {"m:1": {"managed": ["n:1 type=pom scope=import"]}, "o:1": {"managed": ["x:1"]}}, "absent": ["n:1"], "direct": ["x"],
- "expected": "model-error/import"}
+ "expected": "model-error/import"},
+{"name": "import-bom-failing-beside-a-good-one",
+ "why": "m fails for the missing n and is skipped, o is imported. x is managed by m only and gets no version.",
+ "managed": ["m:1 type=pom scope=import", "o:1 type=pom scope=import"], "poms": {"m:1": {"managed": ["x:1", "n:1 type=pom scope=import"]}, "o:1": {"managed": ["y:1"]}}, "absent": ["n:1"], "direct": ["x", "y"],
+ "expected": "model-error/import,invalid"}
 ]
