@@ -1,0 +1,102 @@
+2 com.samskivert:jmustache:1.16 (unread-only): optional is transitive: agreed
+2 com.samskivert:jmustache:1.16 (unread-only): test scope is transitive: noticed
+2 com.samskivert:jmustache:1.16 (unread-only): exclusions ignored: agreed
+2 com.samskivert:jmustache:1.16 (unread-only): managed versions ignored: agreed
+3 jakarta.mail:jakarta.mail-api:2.1.5 (unread-only): optional is transitive: agreed
+3 jakarta.mail:jakarta.mail-api:2.1.5 (unread-only): test scope is transitive: noticed
+3 jakarta.mail:jakarta.mail-api:2.1.5 (unread-only): exclusions ignored: agreed
+3 jakarta.mail:jakarta.mail-api:2.1.5 (unread-only): managed versions ignored: agreed
+5 com.sun.xml.messaging.saaj:saaj-impl:3.0.6 (unread-only): optional is transitive: agreed
+5 com.sun.xml.messaging.saaj:saaj-impl:3.0.6 (unread-only): test scope is transitive: noticed
+5 com.sun.xml.messaging.saaj:saaj-impl:3.0.6 (unread-only): exclusions ignored: agreed
+5 com.sun.xml.messaging.saaj:saaj-impl:3.0.6 (unread-only): managed versions ignored: noticed
+11 org.vibur:vibur-dbcp:26.0 (unread-only): optional is transitive: noticed
+11 org.vibur:vibur-dbcp:26.0 (unread-only): test scope is transitive: noticed
+11 org.vibur:vibur-dbcp:26.0 (unread-only): exclusions ignored: noticed
+11 org.vibur:vibur-dbcp:26.0 (unread-only): managed versions ignored: agreed
+15 com.graphql-java:graphql-java:26.2 (literal): optional is transitive: agreed
+15 com.graphql-java:graphql-java:26.2 (literal): test scope is transitive: agreed
+15 com.graphql-java:graphql-java:26.2 (literal): exclusions ignored: agreed
+15 com.graphql-java:graphql-java:26.2 (literal): managed versions ignored: agreed
+16 io.reactivex.rxjava3:rxjava:3.1.12 (literal): optional is transitive: agreed
+16 io.reactivex.rxjava3:rxjava:3.1.12 (literal): test scope is transitive: agreed
+16 io.reactivex.rxjava3:rxjava:3.1.12 (literal): exclusions ignored: agreed
+16 io.reactivex.rxjava3:rxjava:3.1.12 (literal): managed versions ignored: agreed
+18 commons-pool:commons-pool:1.6 (literal): optional is transitive: agreed
+18 commons-pool:commons-pool:1.6 (literal): test scope is transitive: agreed
+18 commons-pool:commons-pool:1.6 (literal): exclusions ignored: agreed
+18 commons-pool:commons-pool:1.6 (literal): managed versions ignored: agreed
+19 com.couchbase.client:java-client:3.13.1 (unread-only): optional is transitive: noticed
+19 com.couchbase.client:java-client:3.13.1 (unread-only): test scope is transitive: noticed
+19 com.couchbase.client:java-client:3.13.1 (unread-only): exclusions ignored: agreed
+19 com.couchbase.client:java-client:3.13.1 (unread-only): managed versions ignored: agreed
+20 junit:junit:4.13.2 (unread-only): optional is transitive: agreed
+20 junit:junit:4.13.2 (unread-only): test scope is transitive: agreed
+20 junit:junit:4.13.2 (unread-only): exclusions ignored: agreed
+20 junit:junit:4.13.2 (unread-only): managed versions ignored: agreed
+26 org.apache.derby:derby:10.16.1.1 (literal): optional is transitive: agreed
+26 org.apache.derby:derby:10.16.1.1 (literal): test scope is transitive: agreed
+26 org.apache.derby:derby:10.16.1.1 (literal): exclusions ignored: agreed
+26 org.apache.derby:derby:10.16.1.1 (literal): managed versions ignored: agreed
+28 org.apache.httpcomponents:httpcore-nio:4.4.16 (unread-only): optional is transitive: noticed
+28 org.apache.httpcomponents:httpcore-nio:4.4.16 (unread-only): test scope is transitive: noticed
+28 org.apache.httpcomponents:httpcore-nio:4.4.16 (unread-only): exclusions ignored: agreed
+28 org.apache.httpcomponents:httpcore-nio:4.4.16 (unread-only): managed versions ignored: agreed
+29 jakarta.xml.bind:jakarta.xml.bind-api:4.0.5 (unread-only): optional is transitive: agreed
+29 jakarta.xml.bind:jakarta.xml.bind-api:4.0.5 (unread-only): test scope is transitive: noticed
+29 jakarta.xml.bind:jakarta.xml.bind-api:4.0.5 (unread-only): exclusions ignored: agreed
+29 jakarta.xml.bind:jakarta.xml.bind-api:4.0.5 (unread-only): managed versions ignored: agreed
+30 org.hamcrest:hamcrest-core:3.0 (literal): optional is transitive: agreed
+30 org.hamcrest:hamcrest-core:3.0 (literal): test scope is transitive: agreed
+30 org.hamcrest:hamcrest-core:3.0 (literal): exclusions ignored: agreed
+30 org.hamcrest:hamcrest-core:3.0 (literal): managed versions ignored: agreed
+33 org.apache.tomcat:tomcat-jdbc:11.0.30 (literal): optional is transitive: agreed
+33 org.apache.tomcat:tomcat-jdbc:11.0.30 (literal): test scope is transitive: agreed
+33 org.apache.tomcat:tomcat-jdbc:11.0.30 (literal): exclusions ignored: agreed
+33 org.apache.tomcat:tomcat-jdbc:11.0.30 (literal): managed versions ignored: agreed
+34 org.springframework.ldap:spring-ldap-odm:4.2.1 (unread-only): optional is transitive: noticed
+34 org.springframework.ldap:spring-ldap-odm:4.2.1 (unread-only): test scope is transitive: noticed
+34 org.springframework.ldap:spring-ldap-odm:4.2.1 (unread-only): exclusions ignored: agreed
+34 org.springframework.ldap:spring-ldap-odm:4.2.1 (unread-only): managed versions ignored: agreed
+35 org.slf4j:jul-to-slf4j:2.0.20 (unread-only): optional is transitive: noticed
+35 org.slf4j:jul-to-slf4j:2.0.20 (unread-only): test scope is transitive: noticed
+35 org.slf4j:jul-to-slf4j:2.0.20 (unread-only): exclusions ignored: agreed
+35 org.slf4j:jul-to-slf4j:2.0.20 (unread-only): managed versions ignored: agreed
+36 org.messaginghub:pooled-jms:3.2.6 (unread-only): optional is transitive: noticed
+36 org.messaginghub:pooled-jms:3.2.6 (unread-only): test scope is transitive: noticed
+36 org.messaginghub:pooled-jms:3.2.6 (unread-only): exclusions ignored: noticed
+36 org.messaginghub:pooled-jms:3.2.6 (unread-only): managed versions ignored: agreed
+37 org.apache.httpcomponents.client5:httpclient5-cache:5.6.5 (unread-only): optional is transitive: noticed
+37 org.apache.httpcomponents.client5:httpclient5-cache:5.6.5 (unread-only): test scope is transitive: noticed
+37 org.apache.httpcomponents.client5:httpclient5-cache:5.6.5 (unread-only): exclusions ignored: agreed
+37 org.apache.httpcomponents.client5:httpclient5-cache:5.6.5 (unread-only): managed versions ignored: agreed
+38 org.springframework.graphql:spring-graphql-test:2.1.1 (unread-only): optional is transitive: noticed
+38 org.springframework.graphql:spring-graphql-test:2.1.1 (unread-only): test scope is transitive: noticed
+38 org.springframework.graphql:spring-graphql-test:2.1.1 (unread-only): exclusions ignored: agreed
+38 org.springframework.graphql:spring-graphql-test:2.1.1 (unread-only): managed versions ignored: agreed
+40 net.sourceforge.jtds:jtds:1.3.1 (literal): optional is transitive: agreed
+40 net.sourceforge.jtds:jtds:1.3.1 (literal): test scope is transitive: agreed
+40 net.sourceforge.jtds:jtds:1.3.1 (literal): exclusions ignored: agreed
+40 net.sourceforge.jtds:jtds:1.3.1 (literal): managed versions ignored: agreed
+49 org.apache.kafka:kafka-streams-test-utils:4.4.0 (unread-only): optional is transitive: noticed
+49 org.apache.kafka:kafka-streams-test-utils:4.4.0 (unread-only): test scope is transitive: noticed
+49 org.apache.kafka:kafka-streams-test-utils:4.4.0 (unread-only): exclusions ignored: agreed
+49 org.apache.kafka:kafka-streams-test-utils:4.4.0 (unread-only): managed versions ignored: agreed
+52 net.bytebuddy:byte-buddy:1.18.17 (unread-only): optional is transitive: noticed
+52 net.bytebuddy:byte-buddy:1.18.17 (unread-only): test scope is transitive: agreed
+52 net.bytebuddy:byte-buddy:1.18.17 (unread-only): exclusions ignored: agreed
+52 net.bytebuddy:byte-buddy:1.18.17 (unread-only): managed versions ignored: agreed
+54 com.jayway.jsonpath:json-path:3.0.0 (literal): optional is transitive: agreed
+54 com.jayway.jsonpath:json-path:3.0.0 (literal): test scope is transitive: noticed
+54 com.jayway.jsonpath:json-path:3.0.0 (literal): exclusions ignored: agreed
+54 com.jayway.jsonpath:json-path:3.0.0 (literal): managed versions ignored: agreed
+57 org.eclipse.angus:gimap:2.0.5 (unread-only): optional is transitive: agreed
+57 org.eclipse.angus:gimap:2.0.5 (unread-only): test scope is transitive: noticed
+57 org.eclipse.angus:gimap:2.0.5 (unread-only): exclusions ignored: agreed
+57 org.eclipse.angus:gimap:2.0.5 (unread-only): managed versions ignored: agreed
+optional is transitive: noticed by 10 projects
+test scope is transitive: noticed by 15 projects
+exclusions ignored: noticed by 2 projects
+managed versions ignored: noticed by 1 projects
+unread-only: 27 of 64 runs noticed a fault
+literal: 1 of 32 runs noticed a fault
