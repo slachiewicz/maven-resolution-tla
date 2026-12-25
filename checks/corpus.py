@@ -960,6 +960,8 @@ class Outcomes:
 
     def __init__(self, names):
         self.names, self.cases = names, {}
+        # For the report on real projects: what Maven said, and the size of the graph.
+        self.facts = {"status": {}, "graph": {}}
 
     def add(self, session, number, outcome, *notes):
         known = self.cases.setdefault(session, {})
@@ -1057,6 +1059,8 @@ def check(fixtures, modes, work, generated=False, changed=None, model_only=False
         raise ValueError("A real project keeps its groups, so it needs a repository of its own")
     for item, prediction in zip(worlds, predictions):
         if "real" in item:
+            results.facts["graph"] = {f"{v} {m}": len(p["dirty"]) for (v, m, t), p in ((k, p) for k, p in prediction.items() if k != "certificate")
+                                      if v in VERSIONS and t == "late"}
             item["variants"] = sorted({(a["ext"], a["cls"]) for k, p in prediction.items() if k != "certificate" for a in p["artifacts"]})
     if not only:
         check_model(fixtures, worlds, predictions, work, generated, changed, results, limits.get("everystate", {}))
@@ -1076,6 +1080,8 @@ def check(fixtures, modes, work, generated=False, changed=None, model_only=False
                     results.add(session, n, "excluded", NO_SETTING)
                 continue
             by_maven[mode] = observe(base, home, mode, worlds, alone, declared)
+            if count == 1:
+                results.facts["status"][session] = by_maven[mode][0]["status"]
             for n, seen in enumerate(by_maven[mode]):
                 if seen["status"] == "timeout":
                     results.judge(session, n, seen, [])

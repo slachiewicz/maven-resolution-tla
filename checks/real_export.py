@@ -208,7 +208,8 @@ def raw(content, name):
             silent.append((f"{name}: {text(node, 'id')}", found))
         elif found:
             profiles.append(found)
-            if found["default"] or found["property"]:
+            # Without -D a property switches a profile on only if it must be absent or different.
+            if found["default"] or any("!" in (t["name"][:1], t["value"][:1]) for t in found["property"]):
                 foreign(node, name)
     # An active profile of any kind switches off those that are active by default.
     if silent and any(p["default"] and (p["deps"] or p["managed"]) for p in profiles):

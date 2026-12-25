@@ -260,6 +260,19 @@ def compare_original(name, lock, item, store, work, results):
 
 # -- everything -------------------------------------------------------------------
 
+def features(item):
+    """What the translated POMs of a world contain, as counts."""
+    poms = [item["app"], *item["poms"].values()]
+    rows = [d for p in poms for piece in [p, *p["profiles"]] for d in piece["deps"] + piece["managed"]]
+    return {"POMs": len(item["poms"]), "parents": sum(bool(p["parent"]) for p in poms), "managed entries": sum(len(p["managed"]) for p in poms),
+            "imports": sum(d["type"] == "pom" and d["scope"] == "import" for d in rows), "relocations": sum(bool(p["moved"]) for p in poms),
+            "ranges": sum(d["ver"] in item["ranges"] for d in rows), "exclusions": sum(len(d["excl"]) for d in rows),
+            "wildcard exclusions": sum("*" in x.values() for d in rows for x in d["excl"]), "classifiers": sum(bool(d["cls"]) for d in rows),
+            "other types": sum(d["type"] not in ("", "jar", "pom") for d in rows), "optional": sum(d["optional"] for d in rows),
+            "system scope": sum(d["scope"] == "system" for d in rows),
+            "profiles by default or property": sum(bool(p["default"] or p["property"]) for q in poms for p in q["profiles"])}
+
+
 def check(fixture, modes, store, work, only_original=False):
     """The outcomes of one project in every session."""
     name, lock = fixture["name"], fixture["lock"]
@@ -273,12 +286,14 @@ def check(fixture, modes, store, work, only_original=False):
                 results.add(session, 0, outcome, lock[reason])
             return results
     item = {**export.rebuild(lock, store), "real": name}
+    results.facts["features"] = features(item)
     compare_original(name, lock, item, store, work, results)
     if only_original:
         return results
     try:
         rest, _ = corpus.check([{"name": name, "world": item}], modes, work, limits={"tlc": engine("tlc"), "everystate": engine("everystate")})
         results.cases.update(rest.cases)
+        results.facts.update(rest.facts)
     except (subprocess.TimeoutExpired, RuntimeError) as e:
         why = "TLC did not end in time" if isinstance(e, subprocess.TimeoutExpired) else exhausted(e)
         if not why:
@@ -301,9 +316,9 @@ def check_all(fixtures, modes, store, folder, known):
         else:
             start = time.time()
             with tempfile.TemporaryDirectory() as work:
-                cases = check(fixture, modes, store, Path(work)).cases
-            cases = {session: rows[fixture["name"]] for session, rows in cases.items()}
-            file.write_text(json.dumps({"basis": basis, "seconds": round(time.time() - start), "cases": cases}))
+                found = check(fixture, modes, store, Path(work))
+            cases = {session: rows[fixture["name"]] for session, rows in found.cases.items()}
+            file.write_text(json.dumps({"basis": basis, "seconds": round(time.time() - start), "facts": found.facts, "cases": cases}))
         count = corpus.Counter(row[0] for row in cases.values())
         print(f"{fixture['name']}: {corpus.summary(count)}", flush=True)
         for session, row in cases.items():

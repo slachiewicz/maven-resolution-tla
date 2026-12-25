@@ -45,6 +45,8 @@ def source(poms):
 
 ROOT = "org.example:root:1"
 OS = "<activation><os><family>mac</family></os></activation>"
+PROFILE = ("<profiles><profile><id>p</id><activation><property><name>{}</name></property></activation><repositories><repository><id>x</id>"
+           "<url>https://example.org/m2</url></repository></repositories></profile></profiles>")
 # reason, POM of the project, one that differs little and is accepted
 CASES = [
     ("unreadable", b"<project><a></project>", pom(ROOT, "<name>&eacute; &amp;</name>")),
@@ -65,6 +67,7 @@ CASES = [
     ("repository", pom(ROOT, "<repositories><repository><id>x</id><url>https://example.org/m2</url></repository></repositories>"),
      pom(ROOT, "<repositories><repository><id>x</id><url>https://repo.maven.apache.org/maven2</url></repository><repository><id>y</id>"
                "<url>https://example.org/m2</url><releases><enabled>false</enabled></releases></repository></repositories>")),
+    ("repository", pom(ROOT, PROFILE.format("!release")), pom(ROOT, PROFILE.format("release"))),
     ("parent-range", pom(ROOT, head="<parent><groupId>g</groupId><artifactId>p</artifactId><version>[1,2]</version></parent>"),
      pom(ROOT, head="<parent><groupId>g</groupId><artifactId>p</artifactId><version>1</version></parent>")),
     ("version", pom(ROOT, deps(dep("g:a:[1,2]"), dep("g:b:12345678901"))), pom(ROOT, deps(dep("g:a:1"), dep("g:b:12345678901")))),
