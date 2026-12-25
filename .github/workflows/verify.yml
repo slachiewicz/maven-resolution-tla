@@ -12,6 +12,11 @@ on:
         default: full
 permissions:
   contents: read
+# A newer commit on a pull request makes the run for the older one obsolete. Runs on main and
+# manual runs each get their own group and always finish.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   SUITE: ${{ inputs.suite || 'fast' }}
 jobs:
