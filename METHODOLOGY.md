@@ -183,6 +183,42 @@ snapshot-only repository, which the text of the reason does not describe.
 
 The frame is one BOM. Neither set says how the model does on projects outside of it.
 
+### Grafts: what a real project can notice
+
+Agreement on a real project says little if a wrong model would agree too. `checks/mutations.py` has 88 wrong models, each with one
+rule broken and a fixture that detects it. Most real projects do not use the rule in question, so as they are they notice few of
+these faults (`real/unedited.json`).
+
+`checks/real_grafts.py` therefore grafts the fixtures onto the locked projects. The dependencies, rules and relocations of a
+fixture go into the POM of the project, before its own. The artifacts of the fixture become further versions of POMs that the
+project has, preferably of its graph. They keep their own parents, properties and dependencies. If there are too few, an
+artifact gets a POM of its own. So a rule that was tried in a world of three POMs has to hold among those of a real project.
+
+- A graft is chosen because a fault gives it another result than the model does. Maven takes no part in the choice, which was
+  written to `real/grafts.json` before the first comparison. There are up to four projects per fault, and one for every
+  other fixture without a reactor or a command line.
+- Maven then judges the graft. If it agrees with the model, it contradicts the fault, because the two differ.
+- A fault is out of reach if its fixture needs a reactor or a command line, or shows nothing with the default collectors. The
+  reason is listed for each. Only the fixtures and `verify.sh full` cover those.
+- Projects with more than 60,000 characters of input, and those without a dependency, get no graft.
+- The hand-derived expectation of a fixture does not carry over, since the project changes the result. So a graft compares
+  model and Maven only.
+
+This is not a sample of anything. The grafts are built to be hard, and no project looks like them. They show that the rules hold
+in real surroundings, not how often a real build meets them. The hold-out had been run and recorded before, and its projects are
+used here like the others.
+
+Result, 2026-12-25 (`coverage/real-grafts.json`):
+
+| | Unedited, 80 projects | Grafts, 41 projects |
+|---|---|---|
+| Faults noticed, of 57 within reach | 9 | 57 |
+| Maven cases that agree with the model | 234 of 234 on 78 projects | 1,005 of 1,005 on 335 grafts |
+
+In 82 of the 335 grafts the build fails with the default settings of 3.10.3, and Maven names the cause that the model predicts.
+31 faults are out of reach: 14 need a reactor, 7 a command line and 10 another collector setting or manager. In 12 grafts
+on three small projects the only real POMs are the project and its parent, because the project has no other to spare.
+
 ## Reading the numbers
 
 - **Worlds** count input assignments. MC_exhaustive uses seven POM choices

@@ -1,0 +1,120 @@
+{
+ "projects": 80,
+ "noticed": {
+  "Resolver.tla: managed scope derived from the parent": [],
+  "Resolver.tla: managed scope keeps the local path": [],
+  "Resolver.tla: management applied to direct dependencies": [],
+  "Resolver.tla: missing system file accepted": [],
+  "Resolver.tla: system dependency expanded": [],
+  "Resolver.tla: lost local path allows expansion": [],
+  "Resolver.tla: system scope not final for the winner": [],
+  "Resolver.tla: losers still contribute scopes": [
+   "org.springframework.ldap:spring-ldap-odm:4.2.1"
+  ],
+  "Resolver.tla: 2.0.27 sorts cycles like 1.9.27": [],
+  "Resolver.tla: id without winner drops its nodes": [],
+  "Resolver.tla: df never reuses a child list": [],
+  "Resolver.tla: descriptors cached with the local path": [],
+  "Resolver.tla: versioned skips other versions": [],
+  "Resolver.tla: classifier left out of the identity": [
+   "org.apache.httpcomponents.client5:httpclient5-cache:5.6.5"
+  ],
+  "Resolver.tla: test-jar without its classifier": [
+   "org.apache.httpcomponents.client5:httpclient5-cache:5.6.5"
+  ],
+  "Resolver.tla: war expanded": [],
+  "Resolver.tla: wildcard exclusion taken literally": [],
+  "Resolver.tla: lowest version of a range wins": [],
+  "Resolver.tla: range is only a preference": [],
+  "Resolver.tla: ranges not exempt from the version skipper": [],
+  "Resolver.tla: range answers only for itself": [],
+  "Resolver.tla: selector not run after a relocation": [],
+  "Resolver.tla: conflict groups not merged": [],
+  "Resolver.tla: 1.9.27 continues after a relocated version": [],
+  "Resolver.tla: failure of another version": [],
+  "Resolver.tla: conflict among other artifacts": [
+   "com.google.code.gson:gson:2.14.0"
+  ],
+  "Resolver.tla: system file blamed on every artifact": [
+   "org.cache2k:cache2k-micrometer:2.6.1.Final",
+   "org.awaitility:awaitility:4.3.0",
+   "com.sun.xml.bind:jaxb-impl:4.0.9"
+  ],
+  "Resolver.tla: classic manager collects below the root": [
+   "com.mysql:mysql-connector-j:26.10.0"
+  ],
+  "Resolver.tla: transitive manager stops at the root": [
+   "com.sun.xml.bind:jaxb-impl:4.0.9",
+   "com.mysql:mysql-connector-j:26.10.0",
+   "org.xerial:sqlite-jdbc:3.53.4.0"
+  ],
+  "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies": [],
+  "Resolver.tla: inner rule wins in 1.9.27": [],
+  "Resolver.tla: inner rule wins in 2.0.27": [],
+  "Resolver.tla: 2.0.27 collects scopes below the root": [],
+  "Resolver.tla: 1.9.27 ignores scopes below the root": [],
+  "Resolver.tla: exclusions of the root only": [],
+  "Resolver.tla: 1.9.27 drops exclusions for a key of a higher level": [],
+  "Resolver.tla: 1.9.27 does not share exclusion sets": [],
+  "Resolver.tla: system paths only from above": [],
+  "Resolver.tla: pool not asked with the parent's manager": [],
+  "Resolver.tla: 2.0.27 always derives a new manager": [],
+  "Resolver.tla: depth left out of equals": [],
+  "Resolver.tla: children managed after a version relocation": [],
+  "Resolver.tla: version relocation reaches grandchildren": [
+   "com.sun.xml.bind:jaxb-impl:4.0.9",
+   "com.mysql:mysql-connector-j:26.10.0",
+   "org.xerial:sqlite-jdbc:3.53.4.0"
+  ],
+  "Resolver.tla: managed winner keeps its former scope": [],
+  "Resolver.tla: managed optional ignored": [],
+  "Effective.tla: parent wins over child": [],
+  "Effective.tla: first duplicate wins": [],
+  "Effective.tla: duplicates allowed in 3.10.3": [],
+  "Effective.tla: external parents checked strictly": [],
+  "Effective.tla: parent properties win": [],
+  "Effective.tla: command line after the POM": [],
+  "Effective.tla: command line first in descriptors": [],
+  "Effective.tla: 3.10.3 fills descriptors from the command line": [],
+  "Effective.tla: no name is safe": [],
+  "Effective.tla: later import wins": [],
+  "Effective.tla: import wins over own": [],
+  "Effective.tla: import never rebuilds the list": [],
+  "Effective.tla: import cycle ignored": [],
+  "Effective.tla: managed scope not filled in": [
+   "commons-pool:commons-pool:1.6",
+   "org.messaginghub:pooled-jms:3.2.6",
+   "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "org.apache.commons:commons-pool2:2.13.1"
+  ],
+  "Effective.tla: managed scope overrides": [],
+  "Effective.tla: missing version accepted": [],
+  "Effective.tla: system path not checked": [],
+  "Effective.tla: default profiles always active": [],
+  "Effective.tla: profile is the weaker source": [],
+  "Effective.tla: profile ids reach descriptors": [],
+  "Effective.tla: missing parent does not stop the build": [],
+  "Effective.tla: missing parent does not stop the BOM": [],
+  "Effective.tla: missing parent hides raw errors": [],
+  "Effective.tla: missing parent of a BOM stops the project": [],
+  "Effective.tla: other modules ignored": [],
+  "Effective.tla: other modules ignored after a missing parent": [],
+  "Effective.tla: parent validated for every child": [],
+  "Effective.tla: parent validated for no child": [],
+  "Effective.tla: import finds a module without parent": [],
+  "Effective.tla: descriptors never use a cached BOM": [],
+  "Effective.tla: 3.10.3 shares cached BOMs too": [],
+  "Effective.tla: every BOM of a project is cached": [],
+  "Effective.tla: cache without nested BOMs": [],
+  "Effective.tla: cached BOM only for direct imports": [],
+  "Effective.tla: repository wins over the reactor": [],
+  "Effective.tla: BOMs not validated": [],
+  "Effective.tla: BOM validated without management": [],
+  "Effective.tla: BOM validated before its imports": [],
+  "Effective.tla: BOM validated like a project": [],
+  "Effective.tla: failing BOM still manages": [],
+  "Predict.tla: module relocated": [],
+  "Predict.tla: target module relocated again": [],
+  "Predict.tla: no relocation in a world with modules": []
+ }
+}
