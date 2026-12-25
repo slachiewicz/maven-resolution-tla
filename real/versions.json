@@ -1,0 +1,2566 @@
+{
+ "at.yawk.lz4:lz4-java": {
+  "versions": [
+   "1.11.2"
+  ],
+  "ranges": []
+ },
+ "avalon-framework:avalon-framework": {
+  "versions": [
+   "4.1.5"
+  ],
+  "ranges": []
+ },
+ "cglib:cglib": {
+  "versions": [
+   "3.3.0"
+  ],
+  "ranges": []
+ },
+ "ch.qos.logback:logback-classic": {
+  "versions": [
+   "1.2.13",
+   "1.2.3"
+  ],
+  "ranges": []
+ },
+ "ch.qos.reload4j:reload4j": {
+  "versions": [
+   "1.2.22"
+  ],
+  "ranges": []
+ },
+ "com.carrotsearch.randomizedtesting:randomizedtesting-runner": {
+  "versions": [
+   "2.9.1"
+  ],
+  "ranges": []
+ },
+ "com.codahale.metrics:metrics-core": {
+  "versions": [
+   "3.0.1"
+  ],
+  "ranges": []
+ },
+ "com.code-intelligence:jazzer-junit": {
+  "versions": [
+   "0.30.0"
+  ],
+  "ranges": []
+ },
+ "com.couchbase.client:core-io": {
+  "versions": [
+   "3.13.1"
+  ],
+  "ranges": []
+ },
+ "com.couchbase.client:java-client": {
+  "versions": [
+   "3.13.1"
+  ],
+  "ranges": []
+ },
+ "com.fasterxml.jackson.core:jackson-annotations": {
+  "versions": [
+   "2.21"
+  ],
+  "ranges": []
+ },
+ "com.fasterxml.jackson.core:jackson-core": {
+  "versions": [
+   "2.21.7",
+   "2.21.8"
+  ],
+  "ranges": []
+ },
+ "com.fasterxml.jackson.core:jackson-databind": {
+  "versions": [
+   "2.12.5",
+   "2.21.7",
+   "2.21.8"
+  ],
+  "ranges": []
+ },
+ "com.fasterxml.jackson:jackson-base": {
+  "versions": [
+   "2.21.7",
+   "2.21.8"
+  ],
+  "ranges": []
+ },
+ "com.fasterxml.jackson:jackson-bom": {
+  "versions": [
+   "2.19.0",
+   "2.21.7",
+   "2.21.8"
+  ],
+  "ranges": []
+ },
+ "com.fasterxml.jackson:jackson-parent": {
+  "versions": [
+   "2.19",
+   "2.21"
+  ],
+  "ranges": []
+ },
+ "com.fasterxml:oss-parent": {
+  "versions": [
+   "65",
+   "75",
+   "79"
+  ],
+  "ranges": []
+ },
+ "com.github.ben-manes.caffeine:caffeine": {
+  "versions": [
+   "2.8.2",
+   "2.9.3",
+   "3.1.8"
+  ],
+  "ranges": []
+ },
+ "com.github.luben:zstd-jni": {
+  "versions": [
+   "1.5.7-17"
+  ],
+  "ranges": []
+ },
+ "com.github.relaxng:relaxngDatatype": {
+  "versions": [
+   "2011.1"
+  ],
+  "ranges": []
+ },
+ "com.github.sbt:junit-interface": {
+  "versions": [
+   "0.13.3"
+  ],
+  "ranges": []
+ },
+ "com.google.code.findbugs:findbugs-annotations": {
+  "versions": [
+   "3.0.1"
+  ],
+  "ranges": []
+ },
+ "com.google.code.findbugs:jsr305": {
+  "versions": [
+   "3.0.1",
+   "3.0.2"
+  ],
+  "ranges": []
+ },
+ "com.google.errorprone:error_prone_annotations": {
+  "versions": [
+   "2.21.1"
+  ],
+  "ranges": []
+ },
+ "com.google.errorprone:error_prone_parent": {
+  "versions": [
+   "2.21.1"
+  ],
+  "ranges": []
+ },
+ "com.google.guava:guava": {
+  "versions": [
+   "29.0-jre",
+   "30.1.1-jre",
+   "32.1.3-jre"
+  ],
+  "ranges": []
+ },
+ "com.google.guava:guava-testlib": {
+  "versions": [
+   "32.0.1-jre"
+  ],
+  "ranges": []
+ },
+ "com.graphql-java:graphql-java": {
+  "versions": [
+   "26.2"
+  ],
+  "ranges": []
+ },
+ "com.graphql-java:java-dataloader": {
+  "versions": [
+   "6.0.0"
+  ],
+  "ranges": []
+ },
+ "com.h2database:h2": {
+  "versions": [
+   "2.1.210",
+   "2.5.252"
+  ],
+  "ranges": []
+ },
+ "com.hazelcast:hazelcast": {
+  "versions": [
+   "4.0.1",
+   "5.3.8"
+  ],
+  "ranges": []
+ },
+ "com.ibm.db2:jcc": {
+  "versions": [
+   "12.1.5.0"
+  ],
+  "ranges": []
+ },
+ "com.jayway.jsonpath:json-path": {
+  "versions": [
+   "3.0.0"
+  ],
+  "ranges": []
+ },
+ "com.netflix.hystrix:hystrix-core": {
+  "versions": [
+   "1.5.12"
+  ],
+  "ranges": []
+ },
+ "com.oracle.database.nls:orai18n": {
+  "versions": [
+   "23.26.4.0.0"
+  ],
+  "ranges": []
+ },
+ "com.samskivert:jmustache": {
+  "versions": [
+   "1.16"
+  ],
+  "ranges": []
+ },
+ "com.squareup.okhttp3:okhttp": {
+  "versions": [
+   "4.12.1",
+   "4.5.0"
+  ],
+  "ranges": []
+ },
+ "com.sun.istack:istack-commons": {
+  "versions": [
+   "4.1.2"
+  ],
+  "ranges": []
+ },
+ "com.sun.istack:istack-commons-runtime": {
+  "versions": [
+   "4.1.2"
+  ],
+  "ranges": []
+ },
+ "com.sun.xml.bind:jaxb-core": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "com.sun.xml.bind:jaxb-impl": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "com.sun.xml.fastinfoset:FastInfoset": {
+  "versions": [
+   "2.1.1"
+  ],
+  "ranges": []
+ },
+ "com.sun.xml.fastinfoset:fastinfoset-project": {
+  "versions": [
+   "2.1.1"
+  ],
+  "ranges": []
+ },
+ "com.sun.xml.messaging.saaj:metro-saaj": {
+  "versions": [
+   "3.0.6"
+  ],
+  "ranges": []
+ },
+ "com.sun.xml.messaging.saaj:saaj-impl": {
+  "versions": [
+   "3.0.6"
+  ],
+  "ranges": []
+ },
+ "com.unboundid:unboundid-ldapsdk": {
+  "versions": [
+   "7.0.7"
+  ],
+  "ranges": []
+ },
+ "commons-cli:commons-cli": {
+  "versions": [
+   "1.10.0"
+  ],
+  "ranges": []
+ },
+ "commons-io:commons-io": {
+  "versions": [
+   "2.11.0",
+   "2.19.0",
+   "2.20.0"
+  ],
+  "ranges": []
+ },
+ "commons-logging:commons-logging": {
+  "versions": [
+   "1.2",
+   "1.3.5",
+   "1.4.0"
+  ],
+  "ranges": []
+ },
+ "commons-pool:commons-pool": {
+  "versions": [
+   "1.6"
+  ],
+  "ranges": []
+ },
+ "io.dropwizard.metrics:metrics-core": {
+  "versions": [
+   "4.0.7",
+   "4.2.40"
+  ],
+  "ranges": []
+ },
+ "io.grpc:grpc-api": {
+  "versions": [
+   "1.85.1"
+  ],
+  "ranges": []
+ },
+ "io.grpc:grpc-kotlin-stub": {
+  "versions": [
+   "1.4.3"
+  ],
+  "ranges": []
+ },
+ "io.micrometer:context-propagation": {
+  "versions": [
+   "1.2.1"
+  ],
+  "ranges": []
+ },
+ "io.micrometer:micrometer-commons": {
+  "versions": [
+   "1.18.1"
+  ],
+  "ranges": []
+ },
+ "io.micrometer:micrometer-core": {
+  "versions": [
+   "1.18.1",
+   "1.5.3"
+  ],
+  "ranges": []
+ },
+ "io.micrometer:micrometer-observation": {
+  "versions": [
+   "1.18.1"
+  ],
+  "ranges": []
+ },
+ "io.micronaut.test:micronaut-test-type-pollution": {
+  "versions": [
+   "4.8.1"
+  ],
+  "ranges": []
+ },
+ "io.netty:netty-transport": {
+  "versions": [
+   "4.2.22.Final"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-api": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-bom": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-context": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-common": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-logging": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-logging-otlp": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-otlp": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-otlp-common": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-sender-grpc-managed-channel": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-sender-jdk": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-sender-okhttp": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-exporter-zipkin": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-extension-kotlin": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-extension-trace-propagators": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-opentracing-shim": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-common": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-extension-jaeger-remote-sampler": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-logs": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-metrics": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-testing": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.opentelemetry:opentelemetry-sdk-trace": {
+  "versions": [
+   "1.49.0"
+  ],
+  "ranges": []
+ },
+ "io.projectreactor.netty:reactor-netty": {
+  "versions": [
+   "0.9.10.RELEASE"
+  ],
+  "ranges": []
+ },
+ "io.projectreactor.tools:blockhound": {
+  "versions": [
+   "1.0.16.RELEASE"
+  ],
+  "ranges": []
+ },
+ "io.projectreactor:reactor-core": {
+  "versions": [
+   "3.3.8.RELEASE",
+   "3.6.9",
+   "3.9.1"
+  ],
+  "ranges": []
+ },
+ "io.reactivex.rxjava3:rxjava": {
+  "versions": [
+   "3.1.12"
+  ],
+  "ranges": []
+ },
+ "io.spring.gradle:dependency-management-plugin": {
+  "versions": [
+   "1.1.7"
+  ],
+  "ranges": []
+ },
+ "jakarta.activation:jakarta.activation-api": {
+  "versions": [
+   "2.1.4"
+  ],
+  "ranges": []
+ },
+ "jakarta.annotation:jakarta.annotation-api": {
+  "versions": [
+   "2.1.0-B1",
+   "3.0.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.enterprise:jakarta.enterprise.cdi-api": {
+  "versions": [
+   "3.0.1"
+  ],
+  "ranges": []
+ },
+ "jakarta.inject:jakarta.inject-api": {
+  "versions": [
+   "2.0.1"
+  ],
+  "ranges": []
+ },
+ "jakarta.interceptor:jakarta.interceptor-api": {
+  "versions": [
+   "2.0.1"
+  ],
+  "ranges": []
+ },
+ "jakarta.jms:jakarta.jms-api": {
+  "versions": [
+   "3.1.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.json:jakarta.json-api": {
+  "versions": [
+   "2.1.3"
+  ],
+  "ranges": []
+ },
+ "jakarta.mail:jakarta.mail-api": {
+  "versions": [
+   "2.1.5"
+  ],
+  "ranges": []
+ },
+ "jakarta.persistence:jakarta.persistence-api": {
+  "versions": [
+   "3.2.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.platform:jakarta.jakartaee-bom": {
+  "versions": [
+   "9.1.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.platform:jakartaee-api-parent": {
+  "versions": [
+   "9.1.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.servlet:jakarta.servlet-api": {
+  "versions": [
+   "5.0.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.transaction:jakarta.transaction-api": {
+  "versions": [
+   "2.0.1"
+  ],
+  "ranges": []
+ },
+ "jakarta.websocket:jakarta.websocket-all": {
+  "versions": [
+   "2.2.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.websocket:jakarta.websocket-client-api": {
+  "versions": [
+   "2.2.0"
+  ],
+  "ranges": []
+ },
+ "jakarta.xml.bind:jakarta.xml.bind-api": {
+  "versions": [
+   "4.0.5"
+  ],
+  "ranges": []
+ },
+ "jakarta.xml.bind:jakarta.xml.bind-api-parent": {
+  "versions": [
+   "4.0.5"
+  ],
+  "ranges": []
+ },
+ "jakarta.xml.soap:jakarta.xml.soap-api": {
+  "versions": [
+   "3.0.2"
+  ],
+  "ranges": []
+ },
+ "javax.cache:cache-api": {
+  "versions": [
+   "1.1.1"
+  ],
+  "ranges": []
+ },
+ "javax.mail:mail": {
+  "versions": [
+   "1.4.7"
+  ],
+  "ranges": []
+ },
+ "javax.measure:jsr-275": {
+  "versions": [
+   "0.9.1"
+  ],
+  "ranges": []
+ },
+ "javax.servlet:javax.servlet-api": {
+  "versions": [
+   "4.0.1"
+  ],
+  "ranges": []
+ },
+ "javax.servlet:servlet-api": {
+  "versions": [
+   "2.3",
+   "2.4"
+  ],
+  "ranges": []
+ },
+ "jcifs:jcifs": {
+  "versions": [
+   "1.3.17"
+  ],
+  "ranges": []
+ },
+ "jmock:jmock": {
+  "versions": [
+   "1.1.0"
+  ],
+  "ranges": []
+ },
+ "joda-time:joda-time": {
+  "versions": [
+   "2.11.1"
+  ],
+  "ranges": []
+ },
+ "junit:junit": {
+  "versions": [
+   "3.8.1",
+   "3.8.2",
+   "4.0",
+   "4.10",
+   "4.11",
+   "4.12",
+   "4.13.1",
+   "4.13.2"
+  ],
+  "ranges": []
+ },
+ "log4j:log4j": {
+  "versions": [
+   "1.2.16",
+   "1.2.17"
+  ],
+  "ranges": []
+ },
+ "logkit:logkit": {
+  "versions": [
+   "1.0.1",
+   "2.0"
+  ],
+  "ranges": []
+ },
+ "net.bytebuddy:byte-buddy": {
+  "versions": [
+   "1.12.18",
+   "1.12.19",
+   "1.15.3",
+   "1.15.4",
+   "1.17.6",
+   "1.17.7",
+   "1.18.17"
+  ],
+  "ranges": []
+ },
+ "net.bytebuddy:byte-buddy-agent": {
+  "versions": [
+   "1.12.19",
+   "1.15.4",
+   "1.17.7"
+  ],
+  "ranges": []
+ },
+ "net.bytebuddy:byte-buddy-parent": {
+  "versions": [
+   "1.12.19",
+   "1.15.4",
+   "1.17.7",
+   "1.18.17"
+  ],
+  "ranges": []
+ },
+ "net.java.dev.jna:jna": {
+  "versions": [
+   "5.12.1"
+  ],
+  "ranges": []
+ },
+ "net.java.dev.jna:jna-platform": {
+  "versions": [
+   "5.12.1"
+  ],
+  "ranges": []
+ },
+ "net.jcip:jcip-annotations": {
+  "versions": [
+   "1.0"
+  ],
+  "ranges": []
+ },
+ "net.minidev:accessors-smart": {
+  "versions": [
+   "2.6.0"
+  ],
+  "ranges": []
+ },
+ "net.minidev:json-smart": {
+  "versions": [
+   "2.6.0"
+  ],
+  "ranges": []
+ },
+ "net.sf.ehcache:ehcache": {
+  "versions": [
+   "2.10.6",
+   "2.10.9.2"
+  ],
+  "ranges": []
+ },
+ "net.sourceforge.jtds:jtds": {
+  "versions": [
+   "1.3.1"
+  ],
+  "ranges": []
+ },
+ "net.spy:spymemcached": {
+  "versions": [
+   "2.12.3"
+  ],
+  "ranges": []
+ },
+ "nl.jqno.equalsverifier:equalsverifier": {
+  "versions": [
+   "3.7.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.commons:commons-collections4": {
+  "versions": [
+   "4.4"
+  ],
+  "ranges": []
+ },
+ "org.apache.commons:commons-lang3": {
+  "versions": [
+   "3.12.0",
+   "3.17.0",
+   "3.20.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.commons:commons-parent": {
+  "versions": [
+   "102",
+   "22",
+   "34",
+   "81",
+   "85",
+   "93"
+  ],
+  "ranges": []
+ },
+ "org.apache.commons:commons-pool2": {
+  "versions": [
+   "2.13.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.commons:commons-text": {
+  "versions": [
+   "1.14.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.derby:derby": {
+  "versions": [
+   "10.16.1.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.derby:derby-project": {
+  "versions": [
+   "10.16.1.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.derby:derbyshared": {
+  "versions": [
+   "10.16.1.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.components:geronimo-connector": {
+  "versions": [
+   "3.1.5"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.components:geronimo-transaction": {
+  "versions": [
+   "3.1.5"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.components:geronimo-txmanager-parent": {
+  "versions": [
+   "3.1.5"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.genesis:genesis": {
+  "versions": [
+   "2.4"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.genesis:genesis-default-flava": {
+  "versions": [
+   "2.4"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.genesis:genesis-java8-flava": {
+  "versions": [
+   "2.4"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.specs:geronimo-j2ee-connector_1.6_spec": {
+  "versions": [
+   "1.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.specs:geronimo-jms_1.1_spec": {
+  "versions": [
+   "1.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.specs:geronimo-jta_1.1_spec": {
+  "versions": [
+   "1.1.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.geronimo.specs:geronimo-validation_1.0_spec": {
+  "versions": [
+   "1.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-ant": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-astbuilder": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-bom": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-cli-commons": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-cli-picocli": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-console": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-contracts": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-datetime": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-dateutil": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-docgenerator": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-ginq": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-groovydoc": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-groovysh": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-jmx": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-json": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-jsr223": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-macro": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-macro-library": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-nio": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-servlet": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-sql": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-swing": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-templates": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-test": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-test-junit5": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-testng": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-toml": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-typecheckers": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-xml": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.groovy:groovy-yaml": {
+  "versions": [
+   "4.0.27"
+  ],
+  "ranges": []
+ },
+ "org.apache.hadoop:hadoop-common": {
+  "versions": [
+   "3.4.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents.client5:httpclient5": {
+  "versions": [
+   "5.6.5",
+   "5.6.6"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents.client5:httpclient5-cache": {
+  "versions": [
+   "5.6.5"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents.client5:httpclient5-parent": {
+  "versions": [
+   "5.6.5"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents.core5:httpcore5": {
+  "versions": [
+   "5.4.4"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents.core5:httpcore5-h2": {
+  "versions": [
+   "5.4.4"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents.core5:httpcore5-parent": {
+  "versions": [
+   "5.4.4"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents:httpasyncclient": {
+  "versions": [
+   "4.1.4",
+   "4.1.5"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents:httpclient": {
+  "versions": [
+   "4.5.12",
+   "4.5.14"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents:httpcomponents-core": {
+  "versions": [
+   "4.4.16"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents:httpcomponents-parent": {
+  "versions": [
+   "11",
+   "14"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents:httpcore": {
+  "versions": [
+   "4.4.16"
+  ],
+  "ranges": []
+ },
+ "org.apache.httpcomponents:httpcore-nio": {
+  "versions": [
+   "4.4.16"
+  ],
+  "ranges": []
+ },
+ "org.apache.kafka:kafka-clients": {
+  "versions": [
+   "2.5.0",
+   "2.8.2",
+   "4.4.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.kafka:kafka-streams": {
+  "versions": [
+   "2.5.0",
+   "2.8.2",
+   "4.4.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.kafka:kafka-streams-test-utils": {
+  "versions": [
+   "4.4.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-1.2-api": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-api": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-api-test": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-appserver": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-bom": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-cassandra": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-core": {
+  "versions": [
+   "2.13.2",
+   "2.25.0",
+   "2.26.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-core-test": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-couchdb": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-docker": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-flume-ng": {
+  "versions": [
+   "2.23.1"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-iostreams": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-jakarta-jms": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-jakarta-smtp": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-jakarta-web": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-jcl": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-jpa": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-jpl": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-jul": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-layout-template-json": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-mongodb": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-mongodb4": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-slf4j-impl": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-slf4j2-impl": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-spring-boot": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-spring-cloud-config-client": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-taglib": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-to-jul": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-to-slf4j": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.logging.log4j:log4j-web": {
+  "versions": [
+   "2.25.0"
+  ],
+  "ranges": []
+ },
+ "org.apache.tomcat.embed:tomcat-embed-core": {
+  "versions": [
+   "8.5.100",
+   "8.5.54"
+  ],
+  "ranges": []
+ },
+ "org.apache.tomcat:tomcat-jdbc": {
+  "versions": [
+   "11.0.30"
+  ],
+  "ranges": []
+ },
+ "org.apache.tomcat:tomcat-juli": {
+  "versions": [
+   "11.0.30"
+  ],
+  "ranges": []
+ },
+ "org.apache.velocity:velocity-engine-core": {
+  "versions": [
+   "2.3"
+  ],
+  "ranges": []
+ },
+ "org.apache:apache": {
+  "versions": [
+   "13",
+   "21",
+   "23",
+   "26",
+   "27",
+   "33",
+   "35",
+   "38",
+   "9"
+  ],
+  "ranges": []
+ },
+ "org.apiguardian:apiguardian-api": {
+  "versions": [
+   "1.1.2"
+  ],
+  "ranges": []
+ },
+ "org.aspectj:aspectjrt": {
+  "versions": [
+   "1.9.27"
+  ],
+  "ranges": []
+ },
+ "org.aspectj:aspectjweaver": {
+  "versions": [
+   "1.8.14"
+  ],
+  "ranges": []
+ },
+ "org.assertj:assertj-core": {
+  "versions": [
+   "2.9.0",
+   "3.21.0"
+  ],
+  "ranges": []
+ },
+ "org.assertj:assertj-parent-pom": {
+  "versions": [
+   "2.2.13"
+  ],
+  "ranges": []
+ },
+ "org.awaitility:awaitility": {
+  "versions": [
+   "4.3.0"
+  ],
+  "ranges": []
+ },
+ "org.awaitility:awaitility-parent": {
+  "versions": [
+   "4.3.0"
+  ],
+  "ranges": []
+ },
+ "org.cache2k:cache2k-api": {
+  "versions": [
+   "2.6.1.Final"
+  ],
+  "ranges": []
+ },
+ "org.cache2k:cache2k-core": {
+  "versions": [
+   "2.6.1.Final"
+  ],
+  "ranges": []
+ },
+ "org.cache2k:cache2k-java11-parent": {
+  "versions": [
+   "2.6.1.Final"
+  ],
+  "ranges": []
+ },
+ "org.cache2k:cache2k-micrometer": {
+  "versions": [
+   "2.6.1.Final"
+  ],
+  "ranges": []
+ },
+ "org.cache2k:cache2k-parent": {
+  "versions": [
+   "2.6.1.Final"
+  ],
+  "ranges": []
+ },
+ "org.checkerframework:checker-qual": {
+  "versions": [
+   "3.37.0"
+  ],
+  "ranges": []
+ },
+ "org.codehaus.plexus:plexus-classworlds": {
+  "versions": [
+   "2.8.0"
+  ],
+  "ranges": []
+ },
+ "org.conscrypt:conscrypt-openjdk-uber": {
+  "versions": [
+   "2.2.1"
+  ],
+  "ranges": []
+ },
+ "org.easymock:easymock": {
+  "versions": [
+   "2.2"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.angus:all": {
+  "versions": [
+   "2.0.5"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.angus:angus-activation": {
+  "versions": [
+   "2.0.3"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.angus:angus-activation-project": {
+  "versions": [
+   "2.0.3"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.angus:angus-mail": {
+  "versions": [
+   "2.0.5"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.angus:gimap": {
+  "versions": [
+   "2.0.5"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.angus:providers": {
+  "versions": [
+   "2.0.5"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.ee4j:project": {
+  "versions": [
+   "1.0.6",
+   "1.0.7",
+   "1.0.8",
+   "1.0.9",
+   "2.0.2",
+   "2.0.4"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.jetty:jetty-client": {
+  "versions": [
+   "9.4.28.v20200408",
+   "9.4.58.v20250814"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.jetty:jetty-server": {
+  "versions": [
+   "9.4.28.v20200408",
+   "9.4.58.v20250814"
+  ],
+  "ranges": []
+ },
+ "org.eclipse.platform:org.eclipse.osgi": {
+  "versions": [
+   "3.17.0"
+  ],
+  "ranges": []
+ },
+ "org.eclipse:yasson": {
+  "versions": [
+   "3.0.5"
+  ],
+  "ranges": []
+ },
+ "org.ehcache.modules:ehcache-api": {
+  "versions": [
+   "3.10.8"
+  ],
+  "ranges": []
+ },
+ "org.freemarker:freemarker": {
+  "versions": [
+   "2.3.35"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-bom": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-bom-ext": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-bundles": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-core": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-parent": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-runtime": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-runtime-parent": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:jaxb-txw-parent": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jaxb:txw2": {
+  "versions": [
+   "4.0.9"
+  ],
+  "ranges": []
+ },
+ "org.glassfish.jersey.core:jersey-server": {
+  "versions": [
+   "2.48"
+  ],
+  "ranges": []
+ },
+ "org.hamcrest:hamcrest": {
+  "versions": [
+   "2.1",
+   "2.2",
+   "3.0"
+  ],
+  "ranges": []
+ },
+ "org.hamcrest:hamcrest-core": {
+  "versions": [
+   "1.1",
+   "1.3",
+   "3.0"
+  ],
+  "ranges": []
+ },
+ "org.hamcrest:hamcrest-library": {
+  "versions": [
+   "1.3"
+  ],
+  "ranges": []
+ },
+ "org.hamcrest:hamcrest-parent": {
+  "versions": [
+   "1.1",
+   "1.3"
+  ],
+  "ranges": []
+ },
+ "org.hdrhistogram:HdrHistogram": {
+  "versions": [
+   "2.1.12",
+   "2.1.8",
+   "2.2.2"
+  ],
+  "ranges": []
+ },
+ "org.hibernate:hibernate-entitymanager": {
+  "versions": [
+   "5.6.15.Final",
+   "6.0.0.Alpha5"
+  ],
+  "ranges": []
+ },
+ "org.hsqldb:hsqldb": {
+  "versions": [
+   "2.7.3",
+   "2.7.4"
+  ],
+  "ranges": []
+ },
+ "org.hsqldb:sqltool": {
+  "versions": [
+   "2.7.4"
+  ],
+  "ranges": []
+ },
+ "org.jetbrains.kotlin:kotlin-annotations-jvm": {
+  "versions": [
+   "1.6.0"
+  ],
+  "ranges": []
+ },
+ "org.jetbrains.kotlin:kotlin-reflect": {
+  "versions": [
+   "2.4.21"
+  ],
+  "ranges": []
+ },
+ "org.jetbrains.kotlin:kotlin-stdlib-jdk8": {
+  "versions": [
+   "2.4.21"
+  ],
+  "ranges": []
+ },
+ "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm": {
+  "versions": [
+   "1.11.0"
+  ],
+  "ranges": []
+ },
+ "org.jetbrains:annotations": {
+  "versions": [
+   "24.1.0"
+  ],
+  "ranges": []
+ },
+ "org.jooq:jooq": {
+  "versions": [
+   "3.13.1",
+   "3.14.16"
+  ],
+  "ranges": []
+ },
+ "org.jspecify:jspecify": {
+  "versions": [
+   "1.0.0",
+   "1.0.1"
+  ],
+  "ranges": []
+ },
+ "org.junit.jupiter:junit-jupiter": {
+  "versions": [
+   "5.11.4",
+   "5.13.1",
+   "5.13.3",
+   "5.14.1",
+   "5.14.3",
+   "5.14.4",
+   "5.7.2",
+   "5.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.jupiter:junit-jupiter-api": {
+  "versions": [
+   "5.11.2",
+   "5.11.4",
+   "5.13.1",
+   "5.13.3",
+   "5.13.4",
+   "5.14.1",
+   "5.14.3",
+   "5.7.2",
+   "5.8.0",
+   "6.0.3",
+   "6.1.2",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.jupiter:junit-jupiter-engine": {
+  "versions": [
+   "5.11.4",
+   "5.13.1",
+   "5.13.3",
+   "5.14.1",
+   "5.14.3",
+   "5.7.2",
+   "5.8.0",
+   "6.0.3",
+   "6.1.2",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.jupiter:junit-jupiter-migrationsupport": {
+  "versions": [
+   "5.11.4",
+   "5.13.1",
+   "5.13.3",
+   "5.14.1",
+   "5.14.3",
+   "5.7.2",
+   "5.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.jupiter:junit-jupiter-params": {
+  "versions": [
+   "5.11.4",
+   "5.13.1",
+   "5.13.3",
+   "5.14.1",
+   "5.14.3",
+   "5.7.2",
+   "5.8.0",
+   "6.0.3",
+   "6.1.2",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-commons": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0",
+   "6.0.3",
+   "6.1.2",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-console": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-engine": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-jfr": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-launcher": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0",
+   "6.0.3",
+   "6.1.2",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-reporting": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-runner": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-suite": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-suite-api": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-suite-commons": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.8.0"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-suite-engine": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.platform:junit-platform-testkit": {
+  "versions": [
+   "1.11.4",
+   "1.13.1",
+   "1.13.3",
+   "1.14.1",
+   "1.14.3",
+   "1.7.2",
+   "1.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit.vintage:junit-vintage-engine": {
+  "versions": [
+   "5.11.4",
+   "5.13.1",
+   "5.13.3",
+   "5.14.1",
+   "5.14.3",
+   "5.7.2",
+   "5.8.0",
+   "6.0.3",
+   "6.1.2",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit:junit-bom": {
+  "versions": [
+   "5.11.4",
+   "5.13.1",
+   "5.13.3",
+   "5.14.1",
+   "5.14.3",
+   "5.7.2",
+   "5.8.0",
+   "6.0.3",
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.junit:junit-start": {
+  "versions": [
+   "6.1.3"
+  ],
+  "ranges": []
+ },
+ "org.jvnet.mimepull:mimepull": {
+  "versions": [
+   "1.11.0"
+  ],
+  "ranges": []
+ },
+ "org.jvnet.staxex:stax-ex": {
+  "versions": [
+   "2.1.0"
+  ],
+  "ranges": []
+ },
+ "org.latencyutils:LatencyUtils": {
+  "versions": [
+   "2.0.3"
+  ],
+  "ranges": []
+ },
+ "org.messaginghub:pooled-jms": {
+  "versions": [
+   "3.2.6"
+  ],
+  "ranges": []
+ },
+ "org.messaginghub:pooled-jms-parent": {
+  "versions": [
+   "3.2.6"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-all": {
+  "versions": [
+   "1.10.19"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-android": {
+  "versions": [
+   "4.11.0"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-bom": {
+  "versions": [
+   "4.11.0"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-core": {
+  "versions": [
+   "1.10.19",
+   "3.12.4",
+   "4.11.0",
+   "5.14.2",
+   "5.23.0"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-errorprone": {
+  "versions": [
+   "4.11.0"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-inline": {
+  "versions": [
+   "4.11.0"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-junit-jupiter": {
+  "versions": [
+   "3.12.4",
+   "4.11.0",
+   "5.14.2"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-proxy": {
+  "versions": [
+   "4.11.0"
+  ],
+  "ranges": []
+ },
+ "org.mockito:mockito-subclass": {
+  "versions": [
+   "4.11.0"
+  ],
+  "ranges": []
+ },
+ "org.mongodb:mongo-java-driver": {
+  "versions": [
+   "3.12.3"
+  ],
+  "ranges": []
+ },
+ "org.mongodb:mongodb-driver-sync": {
+  "versions": [
+   "4.11.5"
+  ],
+  "ranges": []
+ },
+ "org.objectweb.howl:howl": {
+  "versions": [
+   "1.0.1-1"
+  ],
+  "ranges": []
+ },
+ "org.objenesis:objenesis": {
+  "versions": [
+   "2.1",
+   "3.3"
+  ],
+  "ranges": []
+ },
+ "org.objenesis:objenesis-parent": {
+  "versions": [
+   "2.1",
+   "3.3"
+  ],
+  "ranges": []
+ },
+ "org.openjdk.jol:jol-core": {
+  "versions": [
+   "0.16"
+  ],
+  "ranges": []
+ },
+ "org.opentest4j:opentest4j": {
+  "versions": [
+   "1.2.0",
+   "1.3.0"
+  ],
+  "ranges": []
+ },
+ "org.osgi:org.osgi.core": {
+  "versions": [
+   "6.0.0"
+  ],
+  "ranges": []
+ },
+ "org.osgi:osgi.annotation": {
+  "versions": [
+   "7.0.0"
+  ],
+  "ranges": []
+ },
+ "org.osgi:osgi.core": {
+  "versions": [
+   "8.0.0"
+  ],
+  "ranges": []
+ },
+ "org.ow2.asm:asm": {
+  "versions": [
+   "9.7.1"
+  ],
+  "ranges": []
+ },
+ "org.ow2:ow2": {
+  "versions": [
+   "1.5.1"
+  ],
+  "ranges": []
+ },
+ "org.projectlombok:lombok": {
+  "versions": [
+   "1.18.24",
+   "1.18.48"
+  ],
+  "ranges": []
+ },
+ "org.reactivestreams:reactive-streams": {
+  "versions": [
+   "1.0.3",
+   "1.0.4"
+  ],
+  "ranges": []
+ },
+ "org.rocksdb:rocksdbjni": {
+  "versions": [
+   "10.1.3"
+  ],
+  "ranges": []
+ },
+ "org.scalatest:scalatest_2.13": {
+  "versions": [
+   "3.2.17"
+  ],
+  "ranges": []
+ },
+ "org.scalatestplus:scalacheck-1-17_2.13": {
+  "versions": [
+   "3.2.17.0"
+  ],
+  "ranges": []
+ },
+ "org.slf4j:jul-to-slf4j": {
+  "versions": [
+   "2.0.20"
+  ],
+  "ranges": []
+ },
+ "org.slf4j:slf4j-api": {
+  "versions": [
+   "1.5.5",
+   "1.7.32",
+   "1.7.36",
+   "1.7.5",
+   "2.0.16",
+   "2.0.17",
+   "2.0.19",
+   "2.0.20"
+  ],
+  "ranges": []
+ },
+ "org.slf4j:slf4j-bom": {
+  "versions": [
+   "2.0.16",
+   "2.0.17",
+   "2.0.19",
+   "2.0.20"
+  ],
+  "ranges": []
+ },
+ "org.slf4j:slf4j-parent": {
+  "versions": [
+   "1.7.36",
+   "2.0.16",
+   "2.0.17",
+   "2.0.19",
+   "2.0.20"
+  ],
+  "ranges": []
+ },
+ "org.slf4j:slf4j-reload4j": {
+  "versions": [
+   "2.0.16",
+   "2.0.20"
+  ],
+  "ranges": []
+ },
+ "org.slf4j:slf4j-simple": {
+  "versions": [
+   "1.5.5",
+   "1.7.32",
+   "2.0.19"
+  ],
+  "ranges": []
+ },
+ "org.sonatype.oss:oss-parent": {
+  "versions": [
+   "7",
+   "9"
+  ],
+  "ranges": []
+ },
+ "org.springframework.graphql:spring-graphql": {
+  "versions": [
+   "2.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework.graphql:spring-graphql-test": {
+  "versions": [
+   "2.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework.ldap:spring-ldap-core": {
+  "versions": [
+   "4.2.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework.ldap:spring-ldap-odm": {
+  "versions": [
+   "4.2.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-aop": {
+  "versions": [
+   "5.3.39",
+   "7.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-aspects": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-beans": {
+  "versions": [
+   "3.0.3.RELEASE",
+   "5.3.39",
+   "7.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-context": {
+  "versions": [
+   "5.3.39",
+   "7.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-context-indexer": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-context-support": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-core": {
+  "versions": [
+   "5.3.10",
+   "5.3.39",
+   "7.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-expression": {
+  "versions": [
+   "5.3.39",
+   "7.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-framework-bom": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-instrument": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-jcl": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-jdbc": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-jms": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-messaging": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-orm": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-oxm": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-r2dbc": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-test": {
+  "versions": [
+   "5.3.39",
+   "7.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-tx": {
+  "versions": [
+   "5.3.39",
+   "7.1.1"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-web": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-webflux": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-webmvc": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.springframework:spring-websocket": {
+  "versions": [
+   "5.3.39"
+  ],
+  "ranges": []
+ },
+ "org.vibur:vibur-dbcp": {
+  "versions": [
+   "26.0"
+  ],
+  "ranges": []
+ },
+ "org.vibur:vibur-object-pool": {
+  "versions": [
+   "26.0"
+  ],
+  "ranges": []
+ },
+ "org.wvlet.airframe:airframe-log_2.12": {
+  "versions": [
+   "24.9.0"
+  ],
+  "ranges": []
+ },
+ "org.xerial.java:xerial-core": {
+  "versions": [
+   "2.1"
+  ],
+  "ranges": []
+ },
+ "org.xerial.snappy:snappy-java": {
+  "versions": [
+   "1.1.10.7"
+  ],
+  "ranges": []
+ },
+ "org.yaml:snakeyaml": {
+  "versions": [
+   "2.0"
+  ],
+  "ranges": []
+ },
+ "tools.jackson.core:jackson-core": {
+  "versions": [
+   "3.1.7"
+  ],
+  "ranges": []
+ },
+ "tools.jackson.core:jackson-databind": {
+  "versions": [
+   "3.1.7"
+  ],
+  "ranges": []
+ },
+ "tools.jackson:jackson-base": {
+  "versions": [
+   "3.1.7"
+  ],
+  "ranges": []
+ },
+ "tools.jackson:jackson-bom": {
+  "versions": [
+   "3.1.7"
+  ],
+  "ranges": []
+ },
+ "wsdl4j:wsdl4j": {
+  "versions": [
+   "1.6.3"
+  ],
+  "ranges": []
+ }
+}
