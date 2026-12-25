@@ -29,6 +29,7 @@ import corpus
 import generate
 import real
 import real_export
+import real_report
 
 COVERAGE = corpus.ROOT / "coverage"
 # kind, count and seed of each run. The fixtures have neither count nor seed.
@@ -226,7 +227,9 @@ def shrunk(old, wanted, merged):
 
 def judge(suite, folder, record):
     wanted = plan(suite)
-    reports = [json.loads(p.read_text()) for p in sorted(folder.rglob(f"{suite}-*.json"))]
+    reports = [json.loads(p.read_text()) for p in sorted(folder.rglob(f"{suite}-*.json"))
+               # check_all keeps its worlds in a folder beside the reports.
+               if not p.parent.name.endswith("-worlds")]
     faults, merged = reconcile(suite, wanted, reports)
     everything = Counter()
     for name, sessions in merged.items():
@@ -242,10 +245,14 @@ def judge(suite, folder, record):
                     bad.setdefault((row[0], world), []).append(session)
     for (outcome, world), sessions in sorted(bad.items()):
         print(f"{outcome.upper()} {world} in {len(sessions)} sessions: {', '.join(sessions)}")
+    extra = {}
+    if suite in REAL and not faults:
+        extra["funnel"] = real_report.funnel(REAL[suite], folder / f"{suite}-worlds")
+        real_report.show(extra["funnel"])
     stored = COVERAGE / f"{suite}.json"
     if record and not faults:
         stored.parent.mkdir(exist_ok=True)
-        stored.write_text(json.dumps(coverage(wanted, merged, reports[0]["environment"]), indent=1) + "\n")
+        stored.write_text(json.dumps({**coverage(wanted, merged, reports[0]["environment"]), **extra}, indent=1) + "\n")
     elif stored.exists() and not faults:
         old = json.loads(stored.read_text())
         faults += shrunk(old, wanted, merged)
