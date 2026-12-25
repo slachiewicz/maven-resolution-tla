@@ -173,7 +173,13 @@ the changed rule admits, 27 of 64 noticed the fault. Under the literal rule it w
 nodes, and 17 of the 26 projects have none.
 
 The digests in the lock are those of a mirror. Central answered 429 when a sample of them was to be compared, so that is not
-done. Central confirms that the two POMs of org.glassfish.jaxb listed as absent do not exist.
+done. Central confirms that all four POMs listed as absent do not exist: the two of org.glassfish.jaxb, awaitility-test-support
+and cache2k-testing.
+
+A project with any POM in its closure that declares a repository other than Central is excluded. In the hold-out that is
+19 of 64 projects, so the result says nothing about such projects. This is a limit of the test setup, not a finding about the
+model. Two of the 19 (webjars-locator-core and ehcache-clustered) are excluded for a version range together with a
+snapshot-only repository, which the text of the reason does not describe.
 
 The frame is one BOM. Neither set says how the model does on projects outside of it.
 
