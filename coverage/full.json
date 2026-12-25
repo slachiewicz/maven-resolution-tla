@@ -1,7 +1,7 @@
 {
  "environment": {
-  "sources": "957040e2a91ec36094b025b8852ef6261a315bd74755f16c3538cc47b36de46d",
-  "tla2tools": "146093074e502bcb04763af8c32bb70d29f7ce7bc1a0f1107b139725385dcf89",
+  "sources": "1283f201ba7fd3509cb1cf1a77f4fb6b0accdb573e07903f521567d98e6cbf4b",
+  "tla2tools": "704bd66f31a55be2ae09fa9cda863360711b1bbbb8b24a843911d2e467205cd0",
   "everystate": "8f61283457f97336026e78f0c7fa16a513eb1d9dbf999cbafa00d582f5fd1ece",
   "java": "openjdk version \"21.0.13.1\" 2026-11-17",
   "maven 3.9.16": [
@@ -235,7 +235,7 @@
     "version-relocation-keeps-scope-management",
     "war-is-opaque"
    ],
-   "digest": "a6b7c681745e42512d60f7e0b3cffbb9f54f0fb621d5bbc7a105b9d6fa5fd71e",
+   "digest": "82e0afcb028ab4961c9e9a8142767e0a4822670321f7783fa371f90b1dc6022e",
    "sessions": {
     "everystate": {
      "agreed": 219
@@ -245,22 +245,18 @@
      "excluded": 80
     },
     "expectation": {
-     "agreed": 214,
-     "excluded": 3,
-     "mismatched": 2
+     "agreed": 216,
+     "excluded": 3
     },
     "maven 3.9.16 bf/true": {
-     "agreed": 217,
-     "mismatched": 2
+     "agreed": 219
     },
     "maven 3.9.16 bf/false": {
-     "agreed": 216,
-     "mismatched": 2,
+     "agreed": 218,
      "timing": 1
     },
     "maven 3.9.16 df/false": {
-     "agreed": 217,
-     "mismatched": 2
+     "agreed": 219
     },
     "maven 3.9.16 bf/true/transitive": {
      "excluded": 219
@@ -272,116 +268,94 @@
      "excluded": 219
     },
     "harness 3.9.16 bf/true": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "harness 3.9.16 bf/false": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     },
     "harness 3.9.16 df/false": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "harness 3.9.16 bf/true/transitive": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "harness 3.9.16 bf/false/transitive": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     },
     "harness 3.9.16 df/false/transitive": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "maven 3.10.3 bf/versioned": {
-     "agreed": 216,
-     "mismatched": 2,
+     "agreed": 218,
      "timing": 1
     },
     "maven 3.10.3 bf/versionless": {
-     "agreed": 217,
-     "mismatched": 2
+     "agreed": 219
     },
     "maven 3.10.3 bf/false": {
-     "agreed": 216,
-     "mismatched": 2,
+     "agreed": 218,
      "timing": 1
     },
     "maven 3.10.3 df/false": {
-     "agreed": 217,
-     "mismatched": 2
+     "agreed": 219
     },
     "maven 3.10.3 bf/versioned/transitive": {
-     "agreed": 216,
-     "mismatched": 2,
+     "agreed": 218,
      "timing": 1
     },
     "maven 3.10.3 bf/versionless/transitive": {
-     "agreed": 217,
-     "mismatched": 2
+     "agreed": 219
     },
     "maven 3.10.3 bf/false/transitive": {
-     "agreed": 216,
-     "mismatched": 2,
+     "agreed": 218,
      "timing": 1
     },
     "maven 3.10.3 df/false/transitive": {
-     "agreed": 217,
-     "mismatched": 2
+     "agreed": 219
     },
     "harness 3.10.3 bf/versioned": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     },
     "harness 3.10.3 bf/versionless": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "harness 3.10.3 bf/false": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     },
     "harness 3.10.3 df/false": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "harness 3.10.3 bf/versioned/transitive": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     },
     "harness 3.10.3 bf/versionless/transitive": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     },
     "harness 3.10.3 bf/false/transitive": {
-     "agreed": 165,
+     "agreed": 167,
      "excluded": 51,
-     "mismatched": 2,
      "timing": 1
     },
     "harness 3.10.3 df/false/transitive": {
-     "agreed": 166,
-     "excluded": 51,
-     "mismatched": 2
+     "agreed": 168,
+     "excluded": 51
     }
    },
    "other": [
@@ -484,41 +458,6 @@
       "cycle-survives-resolution",
       "managed-winner-widened-below-sibling",
       "range-answer-race"
-     ]
-    },
-    {
-     "outcome": "mismatched",
-     "sessions": [
-      "expectation",
-      "maven 3.9.16 bf/true",
-      "maven 3.9.16 bf/false",
-      "maven 3.9.16 df/false",
-      "harness 3.9.16 bf/true",
-      "harness 3.9.16 bf/false",
-      "harness 3.9.16 df/false",
-      "harness 3.9.16 bf/true/transitive",
-      "harness 3.9.16 bf/false/transitive",
-      "harness 3.9.16 df/false/transitive",
-      "maven 3.10.3 bf/versioned",
-      "maven 3.10.3 bf/versionless",
-      "maven 3.10.3 bf/false",
-      "maven 3.10.3 df/false",
-      "maven 3.10.3 bf/versioned/transitive",
-      "maven 3.10.3 bf/versionless/transitive",
-      "maven 3.10.3 bf/false/transitive",
-      "maven 3.10.3 df/false/transitive",
-      "harness 3.10.3 bf/versioned",
-      "harness 3.10.3 bf/versionless",
-      "harness 3.10.3 bf/false",
-      "harness 3.10.3 df/false",
-      "harness 3.10.3 bf/versioned/transitive",
-      "harness 3.10.3 bf/versionless/transitive",
-      "harness 3.10.3 bf/false/transitive",
-      "harness 3.10.3 df/false/transitive"
-     ],
-     "worlds": [
-      "root-scope-with-both-managers",
-      "version-relocation-keeps-scope-management"
      ]
     },
     {

@@ -540,3 +540,54 @@ sections above and coverage/*.json were recorded with the earlier build.
 The build changed again the same day (2026-12-24 20:11 UTC, rev cc8aa01). The
 tested jar is now kept at checks/vendor/tla2tools-2026.12.24.191811.jar, with
 the sha256 above, and checks/fetch-tools.sh copies it instead of downloading.
+
+## Full checks on main with the vendored jar, 2026-12-25
+
+Commit `b7bf4ce`, inputs `2708113e1f2b2ce0c03660e00db15d7423b130ee`, from a fresh clone. This closes the gap named in the previous
+section. tla2tools.jar is the one from checks/vendor (Version 2026.12.24.191811, sha256 704bd66f…). The other tools are those of
+the table at the top, fetched by checks/fetch-tools.sh.
+
+| Step | Exit | Wall time | Result |
+|---|---:|---:|---|
+| `sh checks/matrix.sh` | 0 | 381 s | 112 Maven comparisons. 40 TLC runs without an error, 2 with the intended violation of HighestVersionWins. 91 mutations detected, 4 refuted, 32 faults reported by the harness |
+| MC_exhaustive, 2 workers, `-Xmx4g`, fp 9 | 0 | 369 s | No error. 33,339,600 states generated, 27,692,448 distinct, 0 left on queue, depth 6. Collision estimate 6.9E-6 |
+| `shards.py run full`, shards 0 to 7 of 8 | 0 each | 8,215 s | below |
+| `shards.py reconcile full` | 0 | | 48 reports, 0 faults in the partition or coverage |
+
+Shard times were 530, 616, 725, 897, 1768, 1195, 1446 and 1038 s. During the later ones, TLC processes of other work ran on the same two
+cores, so the times are no measure of the suite.
+
+A case is one world in one session, 3,719 worlds in 31 sessions:
+
+| Run | Requested | Agreed | Timing | Mismatched | Unknown | Excluded | Timed out |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| corpus, 219 | 6,789 | 5,324 | 11 | 0 | 0 | 1,454 | 0 |
+| plain-2-1500 | 46,500 | 38,072 | 0 | 0 | 0 | 8,428 | 0 |
+| rich-3-500 | 15,500 | 12,645 | 30 | 0 | 0 | 2,825 | 0 |
+| layered-1-500 | 15,500 | 13,050 | 67 | 0 | 0 | 2,383 | 0 |
+| raw-1-500 | 15,500 | 12,678 | 0 | 0 | 0 | 2,822 | 0 |
+| managed-1-500 | 15,500 | 12,637 | 0 | 0 | 0 | 2,863 | 0 |
+| **full** | **115,289** | **94,406** | **108** | **0** | **0** | **20,775** | **0** |
+
+By source, the compared cases are 40,909 with Maven, 51,352 with the harness, 809 on everystate, 1,228 with the certificate and 216
+expectations. The timing cases are weaker: Maven gave one of several results that the model allows. They come from 10 worlds.
+
+| Reason for exclusion | Cases |
+|---|---:|
+| 3.9.16 has no setting for the transitive manager | 11,157 |
+| no hand-derived expectation | 3,503 |
+| number 120 or higher, not run on everystate | 2,900 |
+| outside the domain of Certificate.tla | 2,491 |
+| a model error, not run in the harness | 378 |
+| a reactor, not run in the harness | 336 |
+| the graph is too large for everystate | 10 |
+
+There is no mismatch, so none is unexplained. coverage/full.json is recorded from this run. The reconciliation against the previous
+record came first and found no case that is no longer compared. The only change in the outcomes is that the 52 mismatches of
+root-scope-with-both-managers and version-relocation-keeps-scope-management now agree. Their expectations were corrected in b53b206,
+after Maven had contradicted them; the reason from the source is in [P5](P5.md). This run changed no model, check or expectation.
+Exclusions and timing cases are the same as before, case by case.
+
+Not run here: compare.py, versions.py and the fast suite. They passed in CI on b7bf4ce (run 51669278089). coverage/fast.json
+still names the earlier jar. checks/test_shards.py was run here with the new record and passed. The full suite, matrix.sh and
+MC_exhaustive were not started in CI.
