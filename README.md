@@ -68,6 +68,9 @@ The corpus in [corpus/](corpus) holds 219 fixtures. 216 have a hand-derived clas
 | `python3 checks/shards.py run fast DIR --shard 0/4` | One of four shards of a suite. Writes reports into DIR |
 | `python3 checks/shards.py reconcile fast DIR` | Checks that the reports of all shards cover the suite exactly once, and judges it |
 | `python3 checks/test_shards.py` | Lost and overlapping shards and worlds, which the reconciliation must report |
+| `python3 checks/test_lookups.py` | What the model reports as missing from a world, with a mutation per rule |
+| `python3 checks/test_real.py` | The exporter and the backstop of the real projects, on made-up POMs |
+| `REAL_CACHE=DIR python3 checks/shards.py run real DIR2` | Projects from Maven Central. Needs the files of `real/lock.json` in DIR, which `checks/real.py close` fetches |
 | `python3 checks/minimize.py WORLD SESSION` | Reduces a world on which model and Maven differ |
 
 CI runs the fast suite in four shards on every pull request and on main. The full suite in eight shards, the original matrix and
