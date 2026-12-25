@@ -1,0 +1,1032 @@
+{
+ "com.couchbase.client:java-client:3.13.1": {
+  "absent": [],
+  "files": {
+   "com.couchbase.client:core-io:3.13.1": "7d82e45e0364b2b294f08886cd3c4dbbd3a7ee97cdb6e32835f5a90b6e64fb04",
+   "com.fasterxml.jackson.core:jackson-annotations:2.21": "71cac5392151e2a528cc9a09179f0a334179f05c52f8e596cf58ddf12bb27f2b",
+   "com.fasterxml.jackson.core:jackson-core:2.21.8": "3e1300a682103539653a213aa6878afbd1b2a183fde98437382ab247b7e96894",
+   "com.fasterxml.jackson.core:jackson-databind:2.21.8": "b18728bc9bb5d8c0c1c016889ae0f3cdc1ba5a580811c6708efcfbbe93dbbf27",
+   "com.fasterxml.jackson:jackson-base:2.21.8": "a413c74fe45c32b9ea7e8c418c84864aad8acb00776894abd66c96d372016fae",
+   "com.fasterxml.jackson:jackson-bom:2.21.8": "972da60a83c46d0384950d87314282741f25591307eaedbb75e0891dc362caf3",
+   "com.fasterxml.jackson:jackson-parent:2.21": "3851df627faeb46887b956104630b74a8bbb5f7de22e974cf15982e20e0373de",
+   "com.fasterxml:oss-parent:75": "fcbbf1c18c9047e6917d384f2064e21b42a58fc85fb0523a9e2e015eff7c619d",
+   "com.fasterxml:oss-parent:79": "9206b7dd67fb138036576c3dfca947a2a8f3e2c4d2d9c1f2d1dea519b3a4dae1",
+   "io.projectreactor:reactor-core:3.6.9": "d9887ea4820b9350bd8f8b82940b5b9336ce6b0f2a2ed533f837830bde8dd537",
+   "org.jspecify:jspecify:1.0.0": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6",
+   "org.junit:junit-bom:5.14.1": "01b01dfa366550b40ac5760548a7d728b6109d17c451e83864d1e5e0ce862c94",
+   "org.junit:junit-bom:6.0.3": "a655b6a5dc00d1bebc91fb2b15c0c7e8aeac9d6bdcf879595505370e27530287",
+   "org.reactivestreams:reactive-streams:1.0.4": "54ba23d87a2d438540c99ef8794a0856fc573a256b498678283c3c67ef18ada8",
+   "org.slf4j:slf4j-api:1.7.36": "fb046a9c229437928bb11c2d27c8b5d773eb8a25e60cbd253d985210dedc2684",
+   "org.slf4j:slf4j-parent:1.7.36": "bb388d37fbcdd3cde64c3cede21838693218dc451f04040c5df360a78ed7e812",
+   "tools.jackson.core:jackson-core:3.1.7": "94b0996a916055c908e95afb84fa286f3db38170dc40677246724906c27d9553",
+   "tools.jackson.core:jackson-databind:3.1.7": "e8d6eede027716b2b55fd9efcc93ab155ded881cfb473ff0f778446f8f1c7c9a",
+   "tools.jackson:jackson-base:3.1.7": "7285af7629720e24db11084bc5a89cb7af4d4d35339e7163902958a5cdfd10fe",
+   "tools.jackson:jackson-bom:3.1.7": "26c28ddf86ee17de2da550e0e8e88a14ed22370c880d813c88618df5f67e27ff"
+  },
+  "project": "com.couchbase.client:java-client:3.13.1",
+  "root": "5d8ff056b475a037a87b7006a335a4c79d7afc15a370875e0c2b6a1c8a498966",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 4,
+  "unread": [
+   "com.fasterxml.jackson.core:jackson-databind:2.21.8: java17 sets argLine",
+   "com.fasterxml.jackson.core:jackson-databind:2.21.8: java21 sets argLine"
+  ]
+ },
+ "com.graphql-java:graphql-java:26.2": {
+  "absent": [],
+  "files": {
+   "com.graphql-java:java-dataloader:6.0.0": "417940bb6bfa630b30995f92c8202443b98ffa17564c52c8478dce325288023b",
+   "org.jspecify:jspecify:1.0.0": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6",
+   "org.reactivestreams:reactive-streams:1.0.3": "cced467175f4257833f6cb07510ff97b3c75a06e1a58d882a39d79853d51c602"
+  },
+  "project": "com.graphql-java:graphql-java:26.2",
+  "root": "b9b143de5d3c686e76ff9b2d98be4d4759f52926c5cd02970cede03405439d8f",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 2,
+  "unread": []
+ },
+ "com.h2database:h2:2.5.252": {
+  "absent": [],
+  "files": {},
+  "project": "com.h2database:h2:2.5.252",
+  "root": "97c2e15cd195265053aea74bcf24f0ba5eefcad8eb5995a114e7bd96b0fb5028",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "com.hazelcast:hazelcast:5.7.0": {
+  "detail": "com.hazelcast:hazelcast:5.7.0: https://repository.hazelcast.com/security-maven/",
+  "excluded": "repository",
+  "project": "com.hazelcast:hazelcast:5.7.0"
+ },
+ "com.ibm.db2:jcc:12.1.5.0": {
+  "absent": [],
+  "files": {},
+  "project": "com.ibm.db2:jcc:12.1.5.0",
+  "root": "9995113be8dee9413cd0a3e1b8631656df49503a49ac9814fc996f6143ee0feb",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "com.jayway.jsonpath:json-path:3.0.0": {
+  "absent": [],
+  "files": {
+   "net.minidev:accessors-smart:2.6.0": "268315791ec661e28614f461212c06181c06a042733428d8ba711f0aad56e9f9",
+   "net.minidev:json-smart:2.6.0": "83f193cfaef334ee79a249453042ed5f084db8cd9c916a2387b436e9a8fb73a7",
+   "org.ow2.asm:asm:9.7.1": "7229b03b30a73ee91008072d9e4569a51d8547fae8c50f527841aef4c1b0baa8",
+   "org.ow2:ow2:1.5.1": "321ddbb7ee6fe4f53dea6b4cd6db74154d6bfa42391c1f763b361b9f485acf05",
+   "org.slf4j:slf4j-api:2.0.17": "150c40287f7cecdc21b9380caac98e928c4f33c023db6b348df1c5ac977026bf",
+   "org.slf4j:slf4j-bom:2.0.17": "f78d27b642b4b886eb839fc102b5cd9fe7f30f37599ffe68185be4e1609031e9",
+   "org.slf4j:slf4j-parent:2.0.17": "95cd71e852dfdb29126e58b7b939d57ec2b2e6024391852e0b545dee082bbf3b"
+  },
+  "project": "com.jayway.jsonpath:json-path:3.0.0",
+  "root": "ba006b2ac64ab3dcde8a61d9b0a4f1e1371d4f85a54b715accf9b0ad360fc6bc",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 4,
+  "unread": []
+ },
+ "com.oracle.database.nls:orai18n:23.26.4.0.0": {
+  "absent": [],
+  "files": {},
+  "project": "com.oracle.database.nls:orai18n:23.26.4.0.0",
+  "root": "a61bba7b960cb223bf03da28ae0bd5a626e1c52fed5fc8b547b12f7e614e045a",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "com.redis:testcontainers-redis:2.2.4": {
+  "gave-up": "the closure did not end in time",
+  "project": "com.redis:testcontainers-redis:2.2.4"
+ },
+ "com.samskivert:jmustache:1.16": {
+  "absent": [],
+  "files": {
+   "junit:junit:4.13.1": "c68defdedaaaeae1432e12a5302bf2bfa05057d8b5acc65aaa3f3d9853ff40d6",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b",
+   "org.sonatype.oss:oss-parent:9": "fb40265f982548212ff82e362e59732b2187ec6f0d80182885c14ef1f982827a",
+   "org.yaml:snakeyaml:2.0": "43c761f92b549c8b08fb992080253e49f0a983e544ef0663c1f4f9d68eb52616"
+  },
+  "project": "com.samskivert:jmustache:1.16",
+  "root": "8df023119cadcb6ec5780abc8e61f873c572065d99d3ba646e250c4693e77354",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "junit:junit:4.13.1: java9 sets jdkVersion"
+  ]
+ },
+ "com.sun.xml.bind:jaxb-impl:4.0.9": {
+  "absent": [
+   "org.glassfish.jaxb:osgi-test-parent:4.0.9",
+   "org.glassfish.jaxb:osgi-test-runtime:4.0.9"
+  ],
+  "files": {
+   "com.sun.istack:istack-commons-runtime:4.1.2": "1222a290beddb6f6e92bc999bcebc3696fcd6d72215856d224727a7bc2dc3aca",
+   "com.sun.istack:istack-commons:4.1.2": "d8883eb70364701dae0e37449c88fd9275117ac3d86040e89f1be3e9d47e9c9d",
+   "com.sun.xml.bind:jaxb-core:4.0.9": "520b0778102fd2a95b6fcb0b69d5fd0dad72442c4aee23f89198aad01ad15ca5",
+   "com.sun.xml.fastinfoset:FastInfoset:2.1.1": "49fdcb0e1b738752e7da4ba58e7a5e9e486c908f19b8535355069daefab73a7e",
+   "com.sun.xml.fastinfoset:fastinfoset-project:2.1.1": "1e80efb1a0915b0f8626ba75d7296b5f1bb0269a0a2f9d7387ad9987f76e4c09",
+   "jakarta.activation:jakarta.activation-api:2.1.4": "7577970dc09f1131a4a42769e1771ed062f08d22f40da3041ff3e16d5b2fdea8",
+   "jakarta.xml.bind:jakarta.xml.bind-api-parent:4.0.5": "68e78c21a934cd37ab48c07a95aa7f8cbb98cafcfa2bb9ef92d54399accdbf15",
+   "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5": "596f65494651b79eb589b2f579a5686fabcd5cbb68f2c928c1cf360341d68c16",
+   "junit:junit:4.13.2": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
+   "org.eclipse.angus:angus-activation-project:2.0.3": "d34967386837899646292a451a3ecf1e4efd1262c291b37d15e10d3d90ec2bcd",
+   "org.eclipse.angus:angus-activation:2.0.3": "35c9e16209b2721261354e8aea971626648ad9d4201d221bd96901d900372da0",
+   "org.eclipse.ee4j:project:1.0.7": "205c039a42cbae3556efbeb04a483eb3a3cf9550bd75bf84260dc8f28218f105",
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17",
+   "org.eclipse.ee4j:project:2.0.4": "5cefee62eab949f2d311aa4dd5ba004646260c5de3dfd7c8b31e26220d3574f9",
+   "org.glassfish.jaxb:jaxb-bom-ext:4.0.9": "f1b97cda5ce02447a2a5ae548ca0562c09a71b91083c02a260dbf236ac663490",
+   "org.glassfish.jaxb:jaxb-bom:4.0.9": "a4f7de9940a5b8faed3491d36dbe70cee67452fe7a864f3501e6541110f37d1e",
+   "org.glassfish.jaxb:jaxb-bundles:4.0.9": "cf3d1c21362e685b8e74eae50c61859cc8c9e3d8ce72a7c076fc4ff3b7a375b6",
+   "org.glassfish.jaxb:jaxb-core:4.0.9": "f900cce43c065ae8f801323c1ad85bfda56fc2a8ea6808c7054b106920b992c4",
+   "org.glassfish.jaxb:jaxb-parent:4.0.9": "fa633fabcd4c925e54f92edebda13b048d634124940a764dfbb08e7312481a6f",
+   "org.glassfish.jaxb:jaxb-runtime-parent:4.0.9": "3e22a5d2ab559c6e8efa3ceaa6d4770b9bf4afe1c93aca924217d4794222267a",
+   "org.glassfish.jaxb:jaxb-runtime:4.0.9": "d6581ad23495b573bbe3b253774b23735c00557a1a0004a3ab7b23f0556a66f4",
+   "org.glassfish.jaxb:jaxb-txw-parent:4.0.9": "ae6ddd1c12d7708857ecfc184d125fadc762b2bca9e67e6255169dc93517cfa0",
+   "org.glassfish.jaxb:txw2:4.0.9": "b0f46b869ef5acf9577506ee031f22b00a1f37849c2c71b8a02248f12be7e456",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b",
+   "org.jvnet.staxex:stax-ex:2.1.0": "514b53339b91b506f67f2ce0e8497ab45da34e1c9e4bf4bdea214d265ca40324",
+   "org.osgi:osgi.core:8.0.0": "651f76ba29bb4392d36aea56f7d0b0c82fc4917024d9e6a843774bba5015eb53"
+  },
+  "project": "com.sun.xml.bind:jaxb-impl:4.0.9",
+  "root": "b7f6c41e0e1f396074fc925ce5f1318dc0e3ecbb8cb57ef6bbaf9db0e954f189",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 4,
+  "unread": [
+   "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+   "junit:junit:4.13.2: java9 sets jdkVersion"
+  ]
+ },
+ "com.sun.xml.messaging.saaj:saaj-impl:3.0.6": {
+  "absent": [],
+  "files": {
+   "com.sun.xml.fastinfoset:FastInfoset:2.1.1": "49fdcb0e1b738752e7da4ba58e7a5e9e486c908f19b8535355069daefab73a7e",
+   "com.sun.xml.fastinfoset:fastinfoset-project:2.1.1": "1e80efb1a0915b0f8626ba75d7296b5f1bb0269a0a2f9d7387ad9987f76e4c09",
+   "com.sun.xml.messaging.saaj:metro-saaj:3.0.6": "d82e6b9a3e990ef8606a45b9c29041672e071d2401bda92fda2d19a1e608db20",
+   "jakarta.activation:jakarta.activation-api:2.1.4": "7577970dc09f1131a4a42769e1771ed062f08d22f40da3041ff3e16d5b2fdea8",
+   "jakarta.xml.bind:jakarta.xml.bind-api-parent:4.0.5": "68e78c21a934cd37ab48c07a95aa7f8cbb98cafcfa2bb9ef92d54399accdbf15",
+   "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5": "596f65494651b79eb589b2f579a5686fabcd5cbb68f2c928c1cf360341d68c16",
+   "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2": "28a46919604b9d0e84a057463579f3e81779c866da2e6feedff51f76c9785f09",
+   "junit:junit:4.13.2": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
+   "org.eclipse.angus:angus-activation-project:2.0.3": "d34967386837899646292a451a3ecf1e4efd1262c291b37d15e10d3d90ec2bcd",
+   "org.eclipse.angus:angus-activation:2.0.3": "35c9e16209b2721261354e8aea971626648ad9d4201d221bd96901d900372da0",
+   "org.eclipse.ee4j:project:1.0.7": "205c039a42cbae3556efbeb04a483eb3a3cf9550bd75bf84260dc8f28218f105",
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17",
+   "org.eclipse.ee4j:project:2.0.2": "bb75d1a7d6fed055951846e5982225d772d6dec0f1bd8ae5da7948bb0b7eb6b9",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b",
+   "org.jvnet.mimepull:mimepull:1.11.0": "c435b01ba2145684165e09cb7fc41b2e5d6004cbe94f93a2e3e60253b06459ae",
+   "org.jvnet.staxex:stax-ex:2.1.0": "514b53339b91b506f67f2ce0e8497ab45da34e1c9e4bf4bdea214d265ca40324"
+  },
+  "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+  "root": "b430221db0b6958714ef50d5d09e16925afd7d5685d96af587ea3c637cddf769",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+   "junit:junit:4.13.2: java9 sets jdkVersion"
+  ]
+ },
+ "com.unboundid:unboundid-ldapsdk:7.0.7": {
+  "absent": [],
+  "files": {},
+  "project": "com.unboundid:unboundid-ldapsdk:7.0.7",
+  "root": "2de8f6ac9d85f867657d6488529aaae722b2e70e7289913011d60d0a7391242c",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "com.zaxxer:HikariCP:7.1.0": {
+  "detail": "org.javassist:javassist:3.29.2-GA: tools ${java.home}/../lib/tools.jar",
+  "excluded": "system-path",
+  "project": "com.zaxxer:HikariCP:7.1.0"
+ },
+ "commons-logging:commons-logging:1.4.0": {
+  "detail": "org.apache.logging.log4j:log4j:2.26.0: java8-tests",
+  "excluded": "environment-profile",
+  "project": "commons-logging:commons-logging:1.4.0"
+ },
+ "commons-pool:commons-pool:1.6": {
+  "absent": [],
+  "files": {
+   "junit:junit:4.10": "22a1bf0baae8b6106b7ad8026ecf27c59e7e47ddb49d62975036beadb2c62eb5",
+   "org.apache.commons:commons-parent:22": "fb8c5e55e30a7addb4ff210858a0e8d2494ed6757bbe19012da99d51586c3cbb",
+   "org.apache:apache:9": "4946e60a547c8eda69f3bc23c5b6f0dadcf8469ea49b1d1da7de34aecfcf18dd",
+   "org.hamcrest:hamcrest-core:1.1": "397387f406c68ccb403f477ccbec1c818cfc6b8ff4fada5a33e26183a8417c83",
+   "org.hamcrest:hamcrest-parent:1.1": "14e6950a1a6298cbcb83cf9429cac415ff273167f6f15876859413b0d6c07e3a"
+  },
+  "project": "commons-pool:commons-pool:1.6",
+  "root": "2dde6b76ae0f4cffd0ad7429e06557d4bfd167cf42b2041aca5ca3c01cb60ca9",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": []
+ },
+ "io.lettuce:lettuce-core:7.8.0.RELEASE": {
+  "detail": "javax.enterprise:cdi-api:2.0.SP1: http://repository.jboss.org/nexus/content/groups/public",
+  "excluded": "repository",
+  "project": "io.lettuce:lettuce-core:7.8.0.RELEASE"
+ },
+ "io.reactivex.rxjava3:rxjava:3.1.12": {
+  "absent": [],
+  "files": {
+   "org.reactivestreams:reactive-streams:1.0.4": "54ba23d87a2d438540c99ef8794a0856fc573a256b498678283c3c67ef18ada8"
+  },
+  "project": "io.reactivex.rxjava3:rxjava:3.1.12",
+  "root": "72126bafb80a12c7b558524d091923e69612383c4741acb7e00c35c9b0546b34",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 2,
+  "unread": []
+ },
+ "io.spring.gradle:dependency-management-plugin:1.1.7": {
+  "absent": [],
+  "files": {},
+  "project": "io.spring.gradle:dependency-management-plugin:1.1.7",
+  "root": "81ee731e7bd892ec1943212180a684d65ac7d37dbd3e43e5c833240ae41738ac",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "jakarta.activation:jakarta.activation-api:2.1.4": {
+  "absent": [],
+  "files": {
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17"
+  },
+  "project": "jakarta.activation:jakarta.activation-api:2.1.4",
+  "root": "7577970dc09f1131a4a42769e1771ed062f08d22f40da3041ff3e16d5b2fdea8",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "jakarta.annotation:jakarta.annotation-api:3.0.0": {
+  "absent": [],
+  "files": {
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17"
+  },
+  "project": "jakarta.annotation:jakarta.annotation-api:3.0.0",
+  "root": "9fc66a87375df8443aba6bdcc1d4ff07f126542583785a482a9262a19bfe8eae",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "jakarta.inject:jakarta.inject-api:2.0.1": {
+  "absent": [],
+  "files": {
+   "org.eclipse.ee4j:project:1.0.6": "4e7d8329d8da7dcf30779d824241be145f27108932f5a5a24eb907677bc8d72d"
+  },
+  "project": "jakarta.inject:jakarta.inject-api:2.0.1",
+  "root": "e7fd7232e96307a575b2494c9367d68cf43ec98244aace3ccc23e1773ffa6fda",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "jakarta.json:jakarta.json-api:2.1.3": {
+  "absent": [],
+  "files": {
+   "org.eclipse.ee4j:project:1.0.8": "0d0c7b6e54a35eaf6c246e107eb1a8c7ac8ff0a0b84c489b07a357713adf674b"
+  },
+  "project": "jakarta.json:jakarta.json-api:2.1.3",
+  "root": "416a73971385a0be43f9da8a477aa64f4814ac52187d88f3e24f215b7f89dfde",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "jakarta.mail:jakarta.mail-api:2.1.5": {
+  "absent": [],
+  "files": {
+   "jakarta.activation:jakarta.activation-api:2.1.4": "7577970dc09f1131a4a42769e1771ed062f08d22f40da3041ff3e16d5b2fdea8",
+   "junit:junit:4.13.2": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
+   "org.eclipse.angus:angus-activation-project:2.0.3": "d34967386837899646292a451a3ecf1e4efd1262c291b37d15e10d3d90ec2bcd",
+   "org.eclipse.angus:angus-activation:2.0.3": "35c9e16209b2721261354e8aea971626648ad9d4201d221bd96901d900372da0",
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b"
+  },
+  "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+  "root": "f03bcb59bb77e1a0099c89063d9d09a6bb4d50d56997a4d5ee1bf58e3864ef43",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+   "junit:junit:4.13.2: java9 sets jdkVersion"
+  ]
+ },
+ "jakarta.persistence:jakarta.persistence-api:3.2.0": {
+  "absent": [],
+  "files": {
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17"
+  },
+  "project": "jakarta.persistence:jakarta.persistence-api:3.2.0",
+  "root": "e4381f222d55eb56175c36485264ba81a2fa20cf25341a267f050f3076258ae7",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "jakarta.websocket:jakarta.websocket-client-api:2.2.0": {
+  "absent": [],
+  "files": {
+   "jakarta.websocket:jakarta.websocket-all:2.2.0": "7369a6457411e24b5bed94635f4fc195aa258563c966581e1cdbdc1945da58c4",
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17"
+  },
+  "project": "jakarta.websocket:jakarta.websocket-client-api:2.2.0",
+  "root": "41de449ea71ccc25d7bcbc59d21bcc691b21c17822fce013f5d886ad62952ec4",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5": {
+  "absent": [],
+  "files": {
+   "jakarta.activation:jakarta.activation-api:2.1.4": "7577970dc09f1131a4a42769e1771ed062f08d22f40da3041ff3e16d5b2fdea8",
+   "jakarta.xml.bind:jakarta.xml.bind-api-parent:4.0.5": "68e78c21a934cd37ab48c07a95aa7f8cbb98cafcfa2bb9ef92d54399accdbf15",
+   "junit:junit:4.13.2": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b"
+  },
+  "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+  "root": "596f65494651b79eb589b2f579a5686fabcd5cbb68f2c928c1cf360341d68c16",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+   "junit:junit:4.13.2: java9 sets jdkVersion"
+  ]
+ },
+ "junit:junit:4.13.2": {
+  "absent": [],
+  "files": {
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-library:1.3": "1ceb4bfb0f098ae29b935044b2363e11323313fe3ed2055df8b79737d5056277",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b"
+  },
+  "project": "junit:junit:4.13.2",
+  "root": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 2,
+  "unread": [
+   "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+   "junit:junit:4.13.2: java9 sets jdkVersion"
+  ]
+ },
+ "net.bytebuddy:byte-buddy:1.18.17": {
+  "absent": [],
+  "files": {
+   "com.google.code.findbugs:findbugs-annotations:3.0.1": "0f206795fd859a8e150af1294fe24e06d96267b5f2b8d2feb36156fc3e506b0f",
+   "com.google.code.findbugs:jsr305:3.0.2": "19889dbdf1b254b2601a5ee645b8147a974644882297684c798afe5d63d78dfe",
+   "net.bytebuddy:byte-buddy-parent:1.18.17": "e6bd87f5f53dbf700accac8da8696251cfc6651068d315191da6de4f9b7395d6",
+   "net.java.dev.jna:jna-platform:5.12.1": "c279ffa3b5168e2203087231c638919a7cec7458006b1cda66959747860fb457",
+   "net.java.dev.jna:jna:5.12.1": "65ff25849bad859554b50317792f5689adb4529ae4031e9a5246319cb2b85356",
+   "org.sonatype.oss:oss-parent:7": "b51f8867c92b6a722499557fc3a1fdea77bdf9ef574722fe90ce436a29559454"
+  },
+  "project": "net.bytebuddy:byte-buddy:1.18.17",
+  "root": "5d6b783554dfa54130a49a5542c7c3e6477705dd7c1c70015f4a3e71d9446afc",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 2,
+  "unread": [
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java16-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java17-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java18-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java19-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java20-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java21-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java22-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java23-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java24-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java25-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java26-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java27-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.surefire, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: java9-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: sigstore-aggregator sets sigstore.artifacts.skip",
+   "net.bytebuddy:byte-buddy-parent:1.18.17: surefire-enable-dynamic-attach sets surefire.arguments"
+  ]
+ },
+ "net.sourceforge.jtds:jtds:1.3.1": {
+  "absent": [],
+  "files": {
+   "javax.servlet:servlet-api:2.4": "41e49a3c368b80e0ee21dfa29fe66a837126669d2ebfa442c029a10338b1f180",
+   "jcifs:jcifs:1.3.17": "d5902df94bc5ff4dd6b014f5dfffa58ff2c9dd882cf49a6ad1431b7e0e7381df",
+   "org.sonatype.oss:oss-parent:7": "b51f8867c92b6a722499557fc3a1fdea77bdf9ef574722fe90ce436a29559454"
+  },
+  "project": "net.sourceforge.jtds:jtds:1.3.1",
+  "root": "1401ca9cfca1442f22738ac03836ee19ec71b2d3dced678a69221758fd8c782f",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": []
+ },
+ "org.apache.cassandra:java-driver-core:4.19.4": {
+  "detail": "io.netty:netty-parent:4.1.138.Final: java26 decides jboss.marshalling.version",
+  "excluded": "environment-profile",
+  "project": "org.apache.cassandra:java-driver-core:4.19.4"
+ },
+ "org.apache.derby:derby:10.16.1.1": {
+  "absent": [],
+  "files": {
+   "org.apache.derby:derby-project:10.16.1.1": "42447a408d1d37f7a40f8236a37af220f7d2d5866186cc60b24b9e6eb84d4022",
+   "org.apache.derby:derbyshared:10.16.1.1": "c1fbe4a138ead7e9d171920fdd14ffd4a18ef7d45af9e963ea3fd3acd775fca1",
+   "org.apache:apache:26": "765b9c71832d2faad9611869c1f07263e3dfd000ebefdcd434d1f14cb2be3ea1"
+  },
+  "project": "org.apache.derby:derby:10.16.1.1",
+  "root": "ec731848b78a78b5927710f54471c51cc9a097ee88a62f4f5ad88c8584e95569",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 2,
+  "unread": []
+ },
+ "org.apache.httpcomponents.client5:httpclient5-cache:5.6.5": {
+  "absent": [],
+  "files": {
+   "com.fasterxml.jackson:jackson-bom:2.19.0": "b11fcb3ef33ac07e680ce6d85f17c42d6a33db0686fbacfaf0e4348fc63971b2",
+   "com.fasterxml.jackson:jackson-parent:2.19": "6cd934b4d15d7f3ee138d97b23ccb8062a9de42257ed87a556cee4d4dbef5b1a",
+   "com.fasterxml:oss-parent:65": "db0b9a526a9e303c63ba9b5849689c61fb389247fa7231054b90e0bf00b4311e",
+   "io.opentelemetry:opentelemetry-bom:1.49.0": "44fcba73912b950d3ec88129e38e03c181b975f5b5ee73d7bab7866a4b376c50",
+   "jakarta.platform:jakarta.jakartaee-bom:9.1.0": "df98e0266219fdbb82562826d79a3a20776a8ba02aa787f0f0765a538654c8a4",
+   "jakarta.platform:jakartaee-api-parent:9.1.0": "a7702c487026802784b5797b62330a8b8d6592bf0f4737b25c67a5eac82659c0",
+   "net.bytebuddy:byte-buddy-agent:1.12.19": "b5a2cff643681de1687fc40acd251feefdfca23e673e049fb3c3692b53526d4b",
+   "net.bytebuddy:byte-buddy-parent:1.12.19": "72ab6fef409e812921f4728b3c4b6ef4fa53bc25fabb0488fc2cae367368b54d",
+   "net.bytebuddy:byte-buddy:1.12.19": "435fb8664aa9b7e120c8dd6c707d4eafa642fa262dff6d5e3f71dc25c69e89eb",
+   "net.spy:spymemcached:2.12.3": "0b4c78af4eeecaf5820bdfc0af667b48deb3a070f23a07a369e329f1008e6989",
+   "org.apache.groovy:groovy-bom:4.0.27": "aa44eb52bfdfe61d27b3e450d2b348d88deaa3437ab4d9d49a84095348f9f6fb",
+   "org.apache.httpcomponents.client5:httpclient5-parent:5.6.5": "a97cf14e783d7c07ac59194a3033752eb6c229f5f8c970fb3791812e2ffcfea2",
+   "org.apache.httpcomponents.client5:httpclient5:5.6.5": "7ac6193d8917a7c6e31166c40b5d3042fbe6060f1b05e7b1b9b3ec4b5318bfd5",
+   "org.apache.httpcomponents.core5:httpcore5-h2:5.4.4": "18797c3669470a602a59ede28af6ccb6d2b4e91be26566483e7100b7dc4bc678",
+   "org.apache.httpcomponents.core5:httpcore5-parent:5.4.4": "350400dc6ed48246e5fcbf67b9a4b1cffea66e1a4993847c0b81567f23fb54ca",
+   "org.apache.httpcomponents.core5:httpcore5:5.4.4": "f9bdd181a02c97958b913f5cb47a4595f1193a962ad4964a3d0c56d965732daa",
+   "org.apache.httpcomponents:httpcomponents-parent:14": "5dceb6ab206a419179273f15d0d2b472f9472bbb747c6c8b7e96daaf78cc4527",
+   "org.apache.logging.log4j:log4j-api:2.25.0": "5f816dfefe5a7aa7c9d543ae4e657d4423b4d337104315bb5d8a96356e93246a",
+   "org.apache.logging.log4j:log4j-bom:2.25.0": "13455a61834cbee59fd4c588834b87def210db879bbd7e2314fef4d12bfebcd9",
+   "org.apache.logging.log4j:log4j-core:2.25.0": "35da96748c138fa047da977507753e1ff9ac9d8187e06d15e27a1b7ebb4c3719",
+   "org.apache.logging.log4j:log4j-slf4j-impl:2.25.0": "e7139648f3e2d6df321e16e75b60f9977e80d0d5b2580cd8ee38b79eeba27fd1",
+   "org.apache.logging.log4j:log4j:2.25.0": "101cd3f7a6c3b4b52febc6b124e480e44bf6da160c29c50342f387be986a732d",
+   "org.apache:apache:27": "b2b0fc69e22a650c3892f1c366d77076f29575c6738df4c7a70a44844484cdf9",
+   "org.apiguardian:apiguardian-api:1.1.2": "32355081d109095c3d5d374d5a43b4f4c1b75d549e983ef50723e2772e5302a0",
+   "org.eclipse.ee4j:project:1.0.7": "205c039a42cbae3556efbeb04a483eb3a3cf9550bd75bf84260dc8f28218f105",
+   "org.ehcache.modules:ehcache-api:3.10.8": "8cb81dbe787af826481c2a79ad85bef6e46cf429a982a765581142a823db54e5",
+   "org.hamcrest:hamcrest:3.0": "4a04a68133bf32461f47b8a53c8ee9df4ce2f49a0dad9794bce8717bee5bac31",
+   "org.junit.jupiter:junit-jupiter-api:5.13.3": "1608e69f695ee8dad363ea8def45571038b1053265ac95c23cc59753cc1789e0",
+   "org.junit.jupiter:junit-jupiter-engine:5.13.3": "09ee43825f2e79421c17077112e49c151327eea1bbc86176c86f270d2a12e7d8",
+   "org.junit.jupiter:junit-jupiter-params:5.13.3": "ba15aa3afa0e29679d90d08bd2322053f16d34803740c81d841187fdc32b3787",
+   "org.junit.jupiter:junit-jupiter:5.13.3": "fa688d5c8ca6b8657d8766690eaab99ffa0855ba93de98f112760f8fe1a7b691",
+   "org.junit.platform:junit-platform-commons:1.13.3": "f03cdd06bbd0521aa5c25236d2202ea7871a3a66a3c0570340534e444369c972",
+   "org.junit.platform:junit-platform-engine:1.13.3": "cec4c6b6f113630c355bcf9893796d802a24978bf4001b785c528e59e16667cb",
+   "org.junit:junit-bom:5.13.1": "fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3",
+   "org.junit:junit-bom:5.13.3": "e3b93e9bb8871969cf11c0e8ff10f507841db1885ca10578e290846f660fd68e",
+   "org.mockito:mockito-bom:4.11.0": "d8531a746c988f7f68ed5f188cdea945006aea993ec5df9e524e0d27d61491da",
+   "org.mockito:mockito-core:4.11.0": "2bc2e3c8c8b313fdac231f23822225b07831dc899d067072f49d5f8ae37e739a",
+   "org.objenesis:objenesis-parent:3.3": "305c384aa2f1e1c7fe53a96da41c3ec35243b97d428d24a8f779818cc10be4ff",
+   "org.objenesis:objenesis:3.3": "ba0c40da2669a048b6e24ef7066a471f0fbcbfcc509e6a3e856ca4ddfa614ad3",
+   "org.opentest4j:opentest4j:1.3.0": "9bf7cffc410f3e8372c2522578df9ca56d9d43bd937e30948706c232a943b355",
+   "org.slf4j:slf4j-api:1.7.36": "fb046a9c229437928bb11c2d27c8b5d773eb8a25e60cbd253d985210dedc2684",
+   "org.slf4j:slf4j-parent:1.7.36": "bb388d37fbcdd3cde64c3cede21838693218dc451f04040c5df360a78ed7e812",
+   "org.springframework:spring-framework-bom:5.3.39": "f6d481093e75767cba1ac7e1db38f8f692cbe3e38744693371a75aeb21c6148b"
+  },
+  "project": "org.apache.httpcomponents.client5:httpclient5-cache:5.6.5",
+  "root": "f913eeff2b29a0a22eda0450023638921e3f6b752b61ff507e41653f36121471",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 5,
+  "unread": [
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.staging, version.plugin.surefire, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.staging, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.12.19: java9-compatibility sets bytecode.main.version, bytecode.test.version, project.build.outputTimestamp, sourcecode.main.version, sourcecode.test.version",
+   "org.apache.httpcomponents:httpcomponents-parent:14: animal-sniffer sets animal-sniffer.signature",
+   "org.apache.logging.log4j:log4j:2.25.0: plugin-processing sets log4j.docgen.pluginDescriptorsDir, log4j.docgen.pluginDescriptorsDir.skipped"
+  ]
+ },
+ "org.apache.httpcomponents:httpcore-nio:4.4.16": {
+  "absent": [],
+  "files": {
+   "commons-logging:commons-logging:1.2": "c91ab5aa570d86f6fd07cc158ec6bc2c50080402972ee9179fe24100739fbb20",
+   "junit:junit:4.12": "90f163f78e3ffb6f1c7ad97de9e7eba4eea25807141b85d6d12be67ca25449c4",
+   "org.apache.commons:commons-parent:34": "3a2e69d06d641d1f3b293126dc9e2e4ea6563bf8c36c87e0ab6fa4292d04b79c",
+   "org.apache.httpcomponents:httpcomponents-core:4.4.16": "f2d75a2c2d423ad18539bf21656d56f88a4091944a662fcaf159d5ae283db7f7",
+   "org.apache.httpcomponents:httpcomponents-parent:11": "a901f87b115c55070c7ee43efff63e20e7b02d30af2443ae292bf1f4e532d3aa",
+   "org.apache.httpcomponents:httpcore:4.4.16": "3cbad849b35dacfe6cec31adada2c623c026c3261141b0d26eec7e399c6cd7fa",
+   "org.apache:apache:13": "ff513db0361fd41237bef4784968bc15aae478d4ec0a9496f811072ccaf3841d",
+   "org.apache:apache:21": "af10c108da014f17cafac7b52b2b4b5a3a1c18265fa2af97a325d9143537b380",
+   "org.conscrypt:conscrypt-openjdk-uber:2.2.1": "80d09781a94492ce9417ea240dda0859ec5d928247037229b459178ff81d2d7b",
+   "org.hamcrest:hamcrest-core:1.1": "397387f406c68ccb403f477ccbec1c818cfc6b8ff4fada5a33e26183a8417c83",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.1": "14e6950a1a6298cbcb83cf9429cac415ff273167f6f15876859413b0d6c07e3a",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b",
+   "org.mockito:mockito-core:1.10.19": "715268d800bacd07236ee1e6f4407650e61cf979733bc262e4de15fbd13b920d",
+   "org.objenesis:objenesis-parent:2.1": "343b1a3093410e3fb26c66998423ab389c3a7441cd1a8859bd327dd15b479aa4",
+   "org.objenesis:objenesis:2.1": "4054f186137e3b849a7c23c9e846cd57d8a2fe32c17d4c62bd420512d74c3d3f"
+  },
+  "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+  "root": "ff3ac387ff5cb3eb2891c4dc3e79c1f43783b26146b617ab7b63408356ffe203",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "org.apache.httpcomponents:httpcomponents-parent:11: animal-sniffer sets animal-sniffer.signature"
+  ]
+ },
+ "org.apache.kafka:kafka-streams-test-utils:4.4.0": {
+  "absent": [],
+  "files": {
+   "at.yawk.lz4:lz4-java:1.11.2": "55fc6d02733ce223aa2ca737057f338fb23d588e52ed571a2645566006d9258f",
+   "com.fasterxml.jackson.core:jackson-annotations:2.21": "71cac5392151e2a528cc9a09179f0a334179f05c52f8e596cf58ddf12bb27f2b",
+   "com.fasterxml.jackson.core:jackson-core:2.21.7": "70233c57a076fadb2f3af1ca25647dc65116d8c135df6c3cb79c95a2560eafce",
+   "com.fasterxml.jackson.core:jackson-databind:2.21.7": "3191130a3cb7be2f1f05d4e68765e23a1880db719a23ee368a14a8b0477f7bb5",
+   "com.fasterxml.jackson:jackson-base:2.21.7": "acf1265a240d27f58fb38fd8b6b2a57f5036bf6f8474e08da2eb626f29367f4c",
+   "com.fasterxml.jackson:jackson-bom:2.21.7": "ecf645e79390beae614e8f83e42bd3e91a166831c37a3e783f37e67e41939495",
+   "com.fasterxml.jackson:jackson-parent:2.21": "3851df627faeb46887b956104630b74a8bbb5f7de22e974cf15982e20e0373de",
+   "com.fasterxml:oss-parent:75": "fcbbf1c18c9047e6917d384f2064e21b42a58fc85fb0523a9e2e015eff7c619d",
+   "com.github.luben:zstd-jni:1.5.7-17": "69386a1527d763b6e578afae22cf0ceb8aa71c4bab88c60746170004edf151ec",
+   "org.apache.kafka:kafka-clients:4.4.0": "498b1e979686631fddda3baba1f19322cb59e4f1664c875c05342ac16d61d016",
+   "org.apache.kafka:kafka-streams:4.4.0": "022de8ba5c8bb585c3de838204997e5106f8663662626656e78b2e83a56544d4",
+   "org.junit:junit-bom:5.14.1": "01b01dfa366550b40ac5760548a7d728b6109d17c451e83864d1e5e0ce862c94",
+   "org.rocksdb:rocksdbjni:10.1.3": "7ddf878d389aee8408b9c22307952bd382673b2828f32d8af8959354a338083f",
+   "org.slf4j:slf4j-api:1.7.36": "fb046a9c229437928bb11c2d27c8b5d773eb8a25e60cbd253d985210dedc2684",
+   "org.slf4j:slf4j-parent:1.7.36": "bb388d37fbcdd3cde64c3cede21838693218dc451f04040c5df360a78ed7e812",
+   "org.xerial.snappy:snappy-java:1.1.10.7": "509da127808a02ed64238fa97a0ac5beb187c3d7a6c1bf910595cb51923f9cf4"
+  },
+  "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+  "root": "63d3afa4d4d1dd3669add2cc4f241c270d75e276b547e44c0af41afc455a98ce",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 5,
+  "unread": [
+   "at.yawk.lz4:lz4-java:1.11.2: native-linux sets native.cflags, native.xxhash.cflags",
+   "com.fasterxml.jackson.core:jackson-databind:2.21.7: java17 sets argLine",
+   "com.fasterxml.jackson.core:jackson-databind:2.21.7: java21 sets argLine"
+  ]
+ },
+ "org.apache.qpid:protonj2-client:1.4.0": {
+  "detail": "io.netty:netty-transport-native-kqueue:4.1.139.Final: mac",
+  "excluded": "environment-profile",
+  "project": "org.apache.qpid:protonj2-client:1.4.0"
+ },
+ "org.apache.tomcat:tomcat-jdbc:11.0.30": {
+  "absent": [],
+  "files": {
+   "org.apache.tomcat:tomcat-juli:11.0.30": "b11f2ef0a8d0fe35e5f52a342d5cf5ba1c52fd5cbd3c095ff808ec2c22ed5d31"
+  },
+  "project": "org.apache.tomcat:tomcat-jdbc:11.0.30",
+  "root": "333e451db1809e8a5cb13a49f04df92b16bd055b2b538e579de541a82deae174",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 2,
+  "unread": []
+ },
+ "org.awaitility:awaitility:4.3.0": {
+  "absent": [
+   "org.awaitility:awaitility-test-support:4.3.0"
+  ],
+  "files": {
+   "junit:junit:4.13.2": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
+   "org.assertj:assertj-core:3.21.0": "5203e43afdc6534db848426ceae39be57b29be333e6e110678740fbd6c5cf630",
+   "org.assertj:assertj-parent-pom:2.2.13": "fc3f6f363306699f4e26860ac9b0ee996518e6c8c2e71aeb9cab69925fda5b54",
+   "org.awaitility:awaitility-parent:4.3.0": "7af9ce8a09581211557e6cc8e2909bd80666b34e922a28587c773096c1022093",
+   "org.hamcrest:hamcrest:2.1": "787fddc7ac064b5a22406380e20d560769f0a089bbecff228e19edc96cf6c927",
+   "org.junit:junit-bom:5.7.2": "cd14aaa869991f82021c585d570d31ff342bcba58bb44233b70193771b96487b",
+   "org.junit:junit-bom:5.8.0": "ad34ae93e3bc532625c16d7384b4209a3e1807ae5f56a4656bc52b8449fb76c1",
+   "org.sonatype.oss:oss-parent:9": "fb40265f982548212ff82e362e59732b2187ec6f0d80182885c14ef1f982827a"
+  },
+  "project": "org.awaitility:awaitility:4.3.0",
+  "root": "ec817516c83141a33f695ff8f4d73ca6df3af268c3ab377e5cee7effccca8140",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+   "junit:junit:4.13.2: java9 sets jdkVersion"
+  ]
+ },
+ "org.cache2k:cache2k-micrometer:2.6.1.Final": {
+  "absent": [
+   "org.cache2k:cache2k-testing:2.6.1.Final"
+  ],
+  "files": {
+   "io.micrometer:micrometer-core:1.5.3": "06c772d3df400c21ff3e0fa7bdc17f831b110ad5b1dc5231c673adc617cc2723",
+   "org.cache2k:cache2k-api:2.6.1.Final": "f8b8283db76e5fbe84c1eb736c88568606cade1eb637f767e7931dd5e4f76755",
+   "org.cache2k:cache2k-core:2.6.1.Final": "d627ad0e2d7a21bd57846a4d61618907feaa90d281f0e3464ed063017a3bb5be",
+   "org.cache2k:cache2k-java11-parent:2.6.1.Final": "eabe13e57e37b32d148de9ab86968ef1f15438b69d373d2452ffea632cd34c79",
+   "org.cache2k:cache2k-parent:2.6.1.Final": "4285eedcb37742437574d69be51520b69beb1a5ae4da546a4052be6ca503f43b",
+   "org.hdrhistogram:HdrHistogram:2.1.12": "7fb3e790c154d1b5e23170bb8cbf7f70ef0809af17229f1dcb010d7799651080",
+   "org.latencyutils:LatencyUtils:2.0.3": "8f0c0153790b84af6c09316d569bd106ee0f008b9393e80ba478f5bf65738a28",
+   "org.sonatype.oss:oss-parent:7": "b51f8867c92b6a722499557fc3a1fdea77bdf9ef574722fe90ce436a29559454"
+  },
+  "project": "org.cache2k:cache2k-micrometer:2.6.1.Final",
+  "root": "077a913524c78d8e313141bdc479c0146f3e781b89d9b2219303be1228bc4717",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": []
+ },
+ "org.eclipse.angus:gimap:2.0.5": {
+  "absent": [],
+  "files": {
+   "jakarta.activation:jakarta.activation-api:2.1.4": "7577970dc09f1131a4a42769e1771ed062f08d22f40da3041ff3e16d5b2fdea8",
+   "jakarta.mail:jakarta.mail-api:2.1.5": "f03bcb59bb77e1a0099c89063d9d09a6bb4d50d56997a4d5ee1bf58e3864ef43",
+   "junit:junit:4.13.2": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
+   "org.eclipse.angus:all:2.0.5": "624dd24f7a14f080dd0846cae6620da116fe254bfeb2704ad2e0f195da8d6da8",
+   "org.eclipse.angus:angus-activation-project:2.0.3": "d34967386837899646292a451a3ecf1e4efd1262c291b37d15e10d3d90ec2bcd",
+   "org.eclipse.angus:angus-activation:2.0.3": "35c9e16209b2721261354e8aea971626648ad9d4201d221bd96901d900372da0",
+   "org.eclipse.angus:angus-mail:2.0.5": "b2fb76a9ea807b355b8ffa634de84adefac2f279cf60d58cb59c6a6c114c55af",
+   "org.eclipse.angus:providers:2.0.5": "68a6932ed08c179a7e0f7052a939f0c6cc00384031c13a1669b8fca05204e105",
+   "org.eclipse.ee4j:project:1.0.9": "825379934a1cf29249f349f2d18adaf79a7b2cb2dbe231518974e1ee70941c17",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b"
+  },
+  "project": "org.eclipse.angus:gimap:2.0.5",
+  "root": "3dae6b3552552a4e44a07f643e7f4992de8d91adf685d88928cf1e87adfbee21",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+   "junit:junit:4.13.2: java9 sets jdkVersion",
+   "org.eclipse.angus:all:2.0.5: jdk8 sets skip8, skip9"
+  ]
+ },
+ "org.eclipse.jetty:jetty-reactive-httpclient:4.1.5": {
+  "gave-up": "the closure did not end in time",
+  "project": "org.eclipse.jetty:jetty-reactive-httpclient:4.1.5"
+ },
+ "org.eclipse:yasson:3.0.5": {
+  "absent": [],
+  "files": {
+   "org.eclipse.ee4j:project:2.0.4": "5cefee62eab949f2d311aa4dd5ba004646260c5de3dfd7c8b31e26220d3574f9"
+  },
+  "project": "org.eclipse:yasson:3.0.5",
+  "root": "507a5fe4cbd1d5c390ced6cb5282cca5bd1a1cff99b8ab67d63a2fba3378e4e0",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "org.flywaydb:flyway-database-cassandra:12.11.0": {
+  "detail": "org.flywaydb:flyway-parent:12.11.0: https://repo.gradle.org/gradle/libs-releases-local/",
+  "excluded": "repository",
+  "project": "org.flywaydb:flyway-database-cassandra:12.11.0"
+ },
+ "org.hamcrest:hamcrest-core:3.0": {
+  "absent": [],
+  "files": {
+   "org.hamcrest:hamcrest:3.0": "4a04a68133bf32461f47b8a53c8ee9df4ce2f49a0dad9794bce8717bee5bac31"
+  },
+  "project": "org.hamcrest:hamcrest-core:3.0",
+  "root": "d64c995b56da527d3e7e1866b9190d98bd10b986a77d8113ec4550799e385aa4",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 2,
+  "unread": []
+ },
+ "org.hsqldb:hsqldb:2.7.3": {
+  "absent": [],
+  "files": {},
+  "project": "org.hsqldb:hsqldb:2.7.3",
+  "root": "30892a68589eaa94042bd9cb2ae0f951df02a2dc00e4c455ee02e495e38326dc",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "org.htmlunit:htmlunit:5.6.0": {
+  "detail": "org.apache.commons:commons-text:1.15.0: java-8-10",
+  "excluded": "environment-profile",
+  "project": "org.htmlunit:htmlunit:5.6.0"
+ },
+ "org.jboss.logging:jboss-logging:3.6.3.Final": {
+  "detail": "org.apache.logging.log4j:log4j:2.25.3: java8-tests",
+  "excluded": "environment-profile",
+  "project": "org.jboss.logging:jboss-logging:3.6.3.Final"
+ },
+ "org.jspecify:jspecify:1.0.1": {
+  "absent": [],
+  "files": {},
+  "project": "org.jspecify:jspecify:1.0.1",
+  "root": "55b38bf1a7b1d8ea518cf2f4f3ae9aaa236e61bbf0b6bd31ffb49753a059dd5e",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "org.mariadb.jdbc:mariadb-java-client:3.5.11": {
+  "gave-up": "the closure did not end in time",
+  "project": "org.mariadb.jdbc:mariadb-java-client:3.5.11"
+ },
+ "org.mariadb:r2dbc-mariadb:1.4.2": {
+  "detail": "io.r2dbc:r2dbc-spi-parent:1.0.0.RELEASE: https://repo.spring.io/libs-milestone",
+  "excluded": "repository",
+  "project": "org.mariadb:r2dbc-mariadb:1.4.2"
+ },
+ "org.messaginghub:pooled-jms:3.2.6": {
+  "absent": [],
+  "files": {
+   "jakarta.jms:jakarta.jms-api:3.1.0": "d4bc30a01938be425d26afcfd382dc704725e5cee27800d8d6a28e76568fd853",
+   "jakarta.transaction:jakarta.transaction-api:2.0.1": "5fe349981c156fbbe26388d59949fdac16bb8d7879ee61b34c49c7b5ce0f2f23",
+   "net.bytebuddy:byte-buddy-agent:1.17.7": "814ee42d6b0117f4b8d1eb6b1d62c16db4c0b597d83b3ad8daa5781eb145d7dc",
+   "net.bytebuddy:byte-buddy-parent:1.17.7": "8a57e20dcce00da71c33ef3e19d9dd858fe9d2042ca2e2bca27871700d52698c",
+   "net.bytebuddy:byte-buddy:1.17.7": "ee7fba8569c3bb5c1e91e5812fd9f4a0f31be27e568d5354e1adfd19119f97b3",
+   "org.apache.commons:commons-parent:93": "a88b5f6165a659bf835441837bcc5c53e99fde79b92cfbb86988ce2954cd5267",
+   "org.apache.commons:commons-pool2:2.13.1": "89de9c86af44f8163f6a826eb71b80c93e90479de8b8d9229bc243e5a48e5e03",
+   "org.apache.geronimo.components:geronimo-transaction:3.1.5": "5c1b98e81c2b59271200c1033bf20ea1ecb103843363ab0d3d43f4588e424bbf",
+   "org.apache.geronimo.components:geronimo-txmanager-parent:3.1.5": "6fc511195a7bc1a2eb967f115d3dc0d2073eeb4f18d90180c908c3124e182ee6",
+   "org.apache.geronimo.genesis:genesis-default-flava:2.4": "31fd7828957b7190de03524e5861cf91f42d7fd8ee0f43bfb5aca98366459fca",
+   "org.apache.geronimo.genesis:genesis-java8-flava:2.4": "df1e4d2a057faedad2b7cb60c81f50e60aace718e58c87b1914294cb3dfb35dd",
+   "org.apache.geronimo.genesis:genesis:2.4": "e1f8e39093efa7bf9fb00f6b94161f00df40312de9c07a6ab0ab9a5922cc7ebc",
+   "org.apache:apache:23": "bc10624e0623f36577fac5639ca2936d3240ed152fb6d8d533ab4d270543491c",
+   "org.apache:apache:35": "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8",
+   "org.apiguardian:apiguardian-api:1.1.2": "32355081d109095c3d5d374d5a43b4f4c1b75d549e983ef50723e2772e5302a0",
+   "org.eclipse.ee4j:project:1.0.6": "4e7d8329d8da7dcf30779d824241be145f27108932f5a5a24eb907677bc8d72d",
+   "org.eclipse.ee4j:project:1.0.7": "205c039a42cbae3556efbeb04a483eb3a3cf9550bd75bf84260dc8f28218f105",
+   "org.jspecify:jspecify:1.0.0": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6",
+   "org.junit.jupiter:junit-jupiter-api:6.1.3": "a9d6347da0329bf118e9878617e50b5537eb9ec3c5fcd08852650713832d1ac1",
+   "org.junit.jupiter:junit-jupiter-engine:6.1.3": "051fc65d97c15e7cd646831368af8afec590b008c804d293aff114c74a1e2530",
+   "org.junit.jupiter:junit-jupiter-params:6.1.3": "10f7e85b5ce53014c946b14c750b09097bed1892ecaf2cea05d12aab6e8677d2",
+   "org.junit.platform:junit-platform-commons:6.1.3": "a5a3a1aec96113b1e953545c3d8c5117ff0220c56f7293c6fff7d35b1cd37c14",
+   "org.junit.platform:junit-platform-engine:6.1.3": "5194dad25d878985646a49df71bd985e8d2dd4c6b6765717093ac8a31bdb32e4",
+   "org.junit:junit-bom:5.14.1": "01b01dfa366550b40ac5760548a7d728b6109d17c451e83864d1e5e0ce862c94",
+   "org.junit:junit-bom:6.1.3": "a9000043610a3e90c852e779a6b1a8eb724a9f312cf5f7ddd57862b010c65dc8",
+   "org.messaginghub:pooled-jms-parent:3.2.6": "248b4923002c4e5eb69ac7eab91345a3be6d7018776d85332f7609851d4ba920",
+   "org.mockito:mockito-core:5.23.0": "c02e2900b9277adbfe12756d7d0b9472e6b9e5972ae1f28d19a41aa6513777e3",
+   "org.objenesis:objenesis-parent:3.3": "305c384aa2f1e1c7fe53a96da41c3ec35243b97d428d24a8f779818cc10be4ff",
+   "org.objenesis:objenesis:3.3": "ba0c40da2669a048b6e24ef7066a471f0fbcbfcc509e6a3e856ca4ddfa614ad3",
+   "org.opentest4j:opentest4j:1.3.0": "9bf7cffc410f3e8372c2522578df9ca56d9d43bd937e30948706c232a943b355",
+   "org.slf4j:slf4j-api:2.0.19": "b04a4843eaa29966807cc9508a9f2513fa563d0d0794cb0edd6a8d2c8f4620d0",
+   "org.slf4j:slf4j-bom:2.0.19": "e14a9ab180f60247f347de369b7a44ccd591d0c47f4d96bc644056c4f83b51a0",
+   "org.slf4j:slf4j-parent:2.0.19": "452831ef96fbebe64d855dd5c98ec6086d7478a9e568422c8343c6da00b2750d",
+   "org.slf4j:slf4j-simple:2.0.19": "b63cab5ca1e409ac48e66ec308e64dd48c6e7ec8837e26efe046ff6c50642385"
+  },
+  "project": "org.messaginghub:pooled-jms:3.2.6",
+  "root": "2277d3e631f85c32b1c7bc320bbe9ad44663b76a7802a53f943c1324904ce77f",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 4,
+  "unread": [
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java21-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java22-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java23-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java24-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java25-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.surefire, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: java9-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.17.7: surefire-enable-dynamic-attach sets surefire.arguments",
+   "org.apache.commons:commons-parent:93: animal-sniffer sets animal-sniffer.signature",
+   "org.apache.commons:commons-parent:93: java-11-16 sets commons.checkstyle.version",
+   "org.apache.commons:commons-parent:93: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version",
+   "org.apache.commons:commons-parent:93: java-21-up sets argLine",
+   "org.apache.commons:commons-parent:93: java-8-9-10 sets commons.checkstyle.version, commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+   "org.apache.commons:commons-parent:93: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+   "org.apache.commons:commons-parent:93: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-parent:93: jdk8-plugin-fix-version sets commons.checkstyle.version, commons.spdx.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-pool2:2.13.1: java16 sets surefire.argline",
+   "org.apache.geronimo.components:geronimo-txmanager-parent:3.1.5: java8-doclint-disabled sets additionalparam, javadoc.opts",
+   "org.apache:apache:35: jdk9+ sets maven.compiler.release",
+   "org.messaginghub:pooled-jms-parent:3.2.6: jdk8 sets maven.compiler.source, maven.compiler.target",
+   "org.messaginghub:pooled-jms-parent:3.2.6: jdk9+ sets maven.compiler.release"
+  ]
+ },
+ "org.projectlombok:lombok:1.18.48": {
+  "absent": [],
+  "files": {},
+  "project": "org.projectlombok:lombok:1.18.48",
+  "root": "ad8b7ba44cf724c9c434b210cf27b6b110394548cab3303637f6cb502bbc134a",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "org.reactivestreams:reactive-streams:1.0.4": {
+  "absent": [],
+  "files": {},
+  "project": "org.reactivestreams:reactive-streams:1.0.4",
+  "root": "54ba23d87a2d438540c99ef8794a0856fc573a256b498678283c3c67ef18ada8",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ },
+ "org.skyscreamer:jsonassert:1.5.3": {
+  "detail": "com.vaadin.external.google:android-json:0.0.20131108.vaadin1: http://oss.sonatype.org/content/repositories/vaadin-releases/",
+  "excluded": "repository",
+  "project": "org.skyscreamer:jsonassert:1.5.3"
+ },
+ "org.slf4j:jul-to-slf4j:2.0.20": {
+  "absent": [],
+  "files": {
+   "ch.qos.reload4j:reload4j:1.2.22": "f138fbe0f0bfeb8e942ae76484296828bd9aefb67aab3b4871ec85873767e4fc",
+   "junit:junit:4.13.1": "c68defdedaaaeae1432e12a5302bf2bfa05057d8b5acc65aaa3f3d9853ff40d6",
+   "org.hamcrest:hamcrest-core:1.3": "fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93",
+   "org.hamcrest:hamcrest-parent:1.3": "6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b",
+   "org.slf4j:slf4j-api:2.0.20": "2e625c3f553cddd49f8554cea9926cbf70673b3d6833464f0c5a02f4d9130594",
+   "org.slf4j:slf4j-bom:2.0.20": "351a3d34f0886942268efcf291708c48dfadce7f2643837efdb4a6954d4e6c62",
+   "org.slf4j:slf4j-parent:2.0.20": "d931cf99cfd3554d322809df03c43ef897082cd480d6ff91b44d8f067ca324c8",
+   "org.slf4j:slf4j-reload4j:2.0.20": "6a96efc25303df84eb9e5dcc76dbfd76b3459cd56fc08b1abeb7412a0372aa8c"
+  },
+  "project": "org.slf4j:jul-to-slf4j:2.0.20",
+  "root": "9bd18149b58303b4d843059d5b135b3b56fa0dd1c27a9db8898d4609cd338a27",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 3,
+  "unread": [
+   "junit:junit:4.13.1: java9 sets jdkVersion"
+  ]
+ },
+ "org.springframework.graphql:spring-graphql-test:2.1.1": {
+  "absent": [],
+  "files": {
+   "com.graphql-java:graphql-java:26.2": "b9b143de5d3c686e76ff9b2d98be4d4759f52926c5cd02970cede03405439d8f",
+   "com.graphql-java:java-dataloader:6.0.0": "417940bb6bfa630b30995f92c8202443b98ffa17564c52c8478dce325288023b",
+   "com.jayway.jsonpath:json-path:3.0.0": "ba006b2ac64ab3dcde8a61d9b0a4f1e1371d4f85a54b715accf9b0ad360fc6bc",
+   "commons-logging:commons-logging:1.3.5": "ccf4a30346f5027b9496abd56290ac26d159abf2be64df1265611dc9400b9d68",
+   "io.micrometer:context-propagation:1.2.1": "6897193b22c0c5198afbd541e6ae4d82f1b6881dd8f26b4bb2a72baf62b47aef",
+   "io.micrometer:micrometer-commons:1.18.1": "4bde35bf156ddd9dfe38991fc7af45671f805c097432c3cdf88f6319ae7cbd90",
+   "io.micrometer:micrometer-observation:1.18.1": "108da6b2488d915695f053137920cbd66705ae1fac6466f5d73108111988e93f",
+   "io.projectreactor:reactor-core:3.9.1": "94755d56e441c1257b50d1da2a3f9ef327f499559309a1e5d3491a178a51735f",
+   "net.minidev:accessors-smart:2.6.0": "268315791ec661e28614f461212c06181c06a042733428d8ba711f0aad56e9f9",
+   "net.minidev:json-smart:2.6.0": "83f193cfaef334ee79a249453042ed5f084db8cd9c916a2387b436e9a8fb73a7",
+   "org.apache.commons:commons-parent:81": "348d4e7c131be6114c854a719ce7a44307a7c39bd366084977b24fd29ad0edb4",
+   "org.apache:apache:33": "d78bd8524c5f8380a190a6525686629a95dfe512df21111383a6d8c0923a4415",
+   "org.jspecify:jspecify:1.0.0": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6",
+   "org.jspecify:jspecify:1.0.1": "55b38bf1a7b1d8ea518cf2f4f3ae9aaa236e61bbf0b6bd31ffb49753a059dd5e",
+   "org.junit:junit-bom:5.11.4": "19d4b747b204805325b6334553296f986562277a4ac1cb5e593a5e4c4f5e4115",
+   "org.ow2.asm:asm:9.7.1": "7229b03b30a73ee91008072d9e4569a51d8547fae8c50f527841aef4c1b0baa8",
+   "org.ow2:ow2:1.5.1": "321ddbb7ee6fe4f53dea6b4cd6db74154d6bfa42391c1f763b361b9f485acf05",
+   "org.reactivestreams:reactive-streams:1.0.3": "cced467175f4257833f6cb07510ff97b3c75a06e1a58d882a39d79853d51c602",
+   "org.reactivestreams:reactive-streams:1.0.4": "54ba23d87a2d438540c99ef8794a0856fc573a256b498678283c3c67ef18ada8",
+   "org.slf4j:slf4j-api:2.0.17": "150c40287f7cecdc21b9380caac98e928c4f33c023db6b348df1c5ac977026bf",
+   "org.slf4j:slf4j-bom:2.0.17": "f78d27b642b4b886eb839fc102b5cd9fe7f30f37599ffe68185be4e1609031e9",
+   "org.slf4j:slf4j-parent:2.0.17": "95cd71e852dfdb29126e58b7b939d57ec2b2e6024391852e0b545dee082bbf3b",
+   "org.springframework.graphql:spring-graphql:2.1.1": "52f244c6bfe790e4e1905a97638eb1ce6f310a33d373db960cfd5d77e8d0bb84",
+   "org.springframework:spring-aop:7.1.1": "faf7d046e80950c2e54efb8cd505a33dc0642c03c7d0d1a0385a25350537217f",
+   "org.springframework:spring-beans:7.1.1": "974d07652a39c5aa036b91c6d5ff28919e68ecdf44215abd23e477cac5c9d6e9",
+   "org.springframework:spring-context:7.1.1": "0fb1c7119049fc3163f2a639bca1cc7685fba0ce1aee3c10c7e20a895629ce74",
+   "org.springframework:spring-core:7.1.1": "7e68840a07ba64cbb97c4ce9af2e4652b4c2f39428ea8eea544a8e05e38eca2d",
+   "org.springframework:spring-expression:7.1.1": "68da6e682a1f3b2a5162253025f4a564f71c76d1b5d451ab3f1edffee8abc630",
+   "org.springframework:spring-test:7.1.1": "2186bdb1dc4f098663f378988a0c78bbffe1269d73f82e18c101c78674d08738"
+  },
+  "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+  "root": "0b66e1d8122afe95087f3004d42198df139c35311fb37aaf58a178d511876e5a",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 5,
+  "unread": [
+   "org.apache.commons:commons-parent:81: animal-sniffer sets animal-sniffer.signature",
+   "org.apache.commons:commons-parent:81: java-11-up sets commons.checkstyle.version",
+   "org.apache.commons:commons-parent:81: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+   "org.apache.commons:commons-parent:81: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-parent:81: jdk8-plugin-fix-version sets commons.spdx.version, commons.spotbugs.impl.version",
+   "org.apache:apache:33: jdk9+ sets maven.compiler.release"
+  ]
+ },
+ "org.springframework.grpc:spring-grpc-core:1.1.2": {
+  "detail": "org.springframework.grpc:spring-grpc-core:1.1.2: linux",
+  "excluded": "environment-profile",
+  "project": "org.springframework.grpc:spring-grpc-core:1.1.2"
+ },
+ "org.springframework.ldap:spring-ldap-odm:4.2.1": {
+  "absent": [],
+  "files": {
+   "commons-cli:commons-cli:1.10.0": "de31b1b1af9858292557e8e30dc6319d0c55568beba76bdc86ec05a97e0cff69",
+   "commons-logging:commons-logging:1.3.5": "ccf4a30346f5027b9496abd56290ac26d159abf2be64df1265611dc9400b9d68",
+   "commons-logging:commons-logging:1.4.0": "92d9c735808eda632a214c7f2c1640266cfc7269c3a63fd2346e15c988aeb11e",
+   "io.micrometer:micrometer-commons:1.18.1": "4bde35bf156ddd9dfe38991fc7af45671f805c097432c3cdf88f6319ae7cbd90",
+   "io.micrometer:micrometer-core:1.18.1": "46d3fe7f5e71864dd9321aa1a6ac2be8e3427bcf73510ed160e9ec6c7c4e8e6e",
+   "io.micrometer:micrometer-observation:1.18.1": "108da6b2488d915695f053137920cbd66705ae1fac6466f5d73108111988e93f",
+   "org.apache.commons:commons-parent:102": "1a3775fa4b265910941ca7f09c6b0df4b30f61e301f03dbebbfd35c49ca740af",
+   "org.apache.commons:commons-parent:81": "348d4e7c131be6114c854a719ce7a44307a7c39bd366084977b24fd29ad0edb4",
+   "org.apache.commons:commons-parent:85": "d189ff2c0027e96bb65d31e6f227ed2af966169b36af1e973dd5ba08926dc7b5",
+   "org.apache:apache:33": "d78bd8524c5f8380a190a6525686629a95dfe512df21111383a6d8c0923a4415",
+   "org.apache:apache:35": "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8",
+   "org.apache:apache:38": "9b0a5f28ddfb4b7500a37022bee8245efdd044fb9a3d79fb827550923eccc4b5",
+   "org.freemarker:freemarker:2.3.35": "f6fdf883234817798790ecd924fc0d05c0c3e20151c9fdbc70194a5dc1bf3636",
+   "org.hdrhistogram:HdrHistogram:2.2.2": "2623346537f706f22059b9117209cb0681b0241145b35c75d2c5e3ec41826766",
+   "org.jspecify:jspecify:1.0.1": "55b38bf1a7b1d8ea518cf2f4f3ae9aaa236e61bbf0b6bd31ffb49753a059dd5e",
+   "org.junit:junit-bom:5.11.4": "19d4b747b204805325b6334553296f986562277a4ac1cb5e593a5e4c4f5e4115",
+   "org.junit:junit-bom:5.13.1": "fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3",
+   "org.junit:junit-bom:5.14.3": "08a02856e487c9357f9b29e38745f8ae805848111e72d15aad0352338f1632e1",
+   "org.mockito:mockito-bom:4.11.0": "d8531a746c988f7f68ed5f188cdea945006aea993ec5df9e524e0d27d61491da",
+   "org.slf4j:slf4j-api:2.0.20": "2e625c3f553cddd49f8554cea9926cbf70673b3d6833464f0c5a02f4d9130594",
+   "org.slf4j:slf4j-bom:2.0.20": "351a3d34f0886942268efcf291708c48dfadce7f2643837efdb4a6954d4e6c62",
+   "org.slf4j:slf4j-parent:2.0.20": "d931cf99cfd3554d322809df03c43ef897082cd480d6ff91b44d8f067ca324c8",
+   "org.springframework.ldap:spring-ldap-core:4.2.1": "bbbbce70db8b0164c57ea6f2ca02a173a0b8cc921fff99a58b44b8e9476c6328",
+   "org.springframework:spring-aop:7.1.1": "faf7d046e80950c2e54efb8cd505a33dc0642c03c7d0d1a0385a25350537217f",
+   "org.springframework:spring-beans:7.1.1": "974d07652a39c5aa036b91c6d5ff28919e68ecdf44215abd23e477cac5c9d6e9",
+   "org.springframework:spring-context:7.1.1": "0fb1c7119049fc3163f2a639bca1cc7685fba0ce1aee3c10c7e20a895629ce74",
+   "org.springframework:spring-core:7.1.1": "7e68840a07ba64cbb97c4ce9af2e4652b4c2f39428ea8eea544a8e05e38eca2d",
+   "org.springframework:spring-expression:7.1.1": "68da6e682a1f3b2a5162253025f4a564f71c76d1b5d451ab3f1edffee8abc630",
+   "org.springframework:spring-tx:7.1.1": "e08db68d6e222c6fba1e39c6266e03466573862748ec6801d4322f449fe26b65"
+  },
+  "project": "org.springframework.ldap:spring-ldap-odm:4.2.1",
+  "root": "be4ecc10b0537e1b3ecb54611d47fd64229af7382915937ff551fb0d371f4580",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 4,
+  "unread": [
+   "org.apache.commons:commons-parent:102: animal-sniffer sets animal-sniffer.signature",
+   "org.apache.commons:commons-parent:102: java-11-16 sets commons.checkstyle.version, commons.spdx.version",
+   "org.apache.commons:commons-parent:102: java-17-20 sets commons.checkstyle.version",
+   "org.apache.commons:commons-parent:102: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version, commons.rat.version",
+   "org.apache.commons:commons-parent:102: java-21-up sets argLine, commons.checkstyle.version",
+   "org.apache.commons:commons-parent:102: java-8-9 sets commons.checkstyle.version, commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+   "org.apache.commons:commons-parent:102: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+   "org.apache.commons:commons-parent:102: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-parent:102: jdk8-plugin-fix-version sets commons.checkstyle.version, commons.spdx.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-parent:81: animal-sniffer sets animal-sniffer.signature",
+   "org.apache.commons:commons-parent:81: java-11-up sets commons.checkstyle.version",
+   "org.apache.commons:commons-parent:81: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+   "org.apache.commons:commons-parent:81: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-parent:81: jdk8-plugin-fix-version sets commons.spdx.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-parent:85: animal-sniffer sets animal-sniffer.signature",
+   "org.apache.commons:commons-parent:85: java-11-up sets commons.checkstyle.version",
+   "org.apache.commons:commons-parent:85: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version",
+   "org.apache.commons:commons-parent:85: java-8-9-10 sets commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+   "org.apache.commons:commons-parent:85: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+   "org.apache.commons:commons-parent:85: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+   "org.apache.commons:commons-parent:85: jdk8-plugin-fix-version sets commons.spdx.version, commons.spotbugs.impl.version",
+   "org.apache:apache:33: jdk9+ sets maven.compiler.release",
+   "org.apache:apache:35: jdk9+ sets maven.compiler.release",
+   "org.apache:apache:38: jdk8 sets maven.compiler.source, maven.compiler.target",
+   "org.apache:apache:38: jdk9+ sets maven.compiler.release"
+  ]
+ },
+ "org.vibur:vibur-dbcp:26.0": {
+  "absent": [],
+  "files": {
+   "ch.qos.reload4j:reload4j:1.2.22": "f138fbe0f0bfeb8e942ae76484296828bd9aefb67aab3b4871ec85873767e4fc",
+   "com.github.ben-manes.caffeine:caffeine:3.1.8": "463f4f89638aae82c654b3f2842e8d03f7a0d48194c426046dd9c95ce06326ee",
+   "com.google.errorprone:error_prone_annotations:2.21.1": "f598880feefaea9d674dc41db13ab37004bf03776b5bb21c04dede8e920c1f12",
+   "com.google.errorprone:error_prone_parent:2.21.1": "32bb0b5ff241fd6ba1feea448aebb9cedef1699be73cb6f319365387b82bf92c",
+   "net.bytebuddy:byte-buddy-agent:1.15.4": "5091074b4eced6ff166e3943947464ff42da739638042df8683ba3e8c209e755",
+   "net.bytebuddy:byte-buddy-parent:1.15.4": "9702c2213e3fdb7087bfd334b6343cd05f44508a93eb8f94aa7da654ac1fb48f",
+   "net.bytebuddy:byte-buddy:1.15.4": "2fbb9eb7ed5b70285bf04397be78dc2a851d0dc2e74865d81497c61a898e21bd",
+   "org.apiguardian:apiguardian-api:1.1.2": "32355081d109095c3d5d374d5a43b4f4c1b75d549e983ef50723e2772e5302a0",
+   "org.checkerframework:checker-qual:3.37.0": "02392fbd4ce21901f945615472b1d4d4d3591b3aabdf013105f5c92ec32cb4f0",
+   "org.hsqldb:hsqldb:2.7.4": "a35fed78af44919a72c244db57197bf7883a79d0ba64e521fc1d3312fac092b7",
+   "org.hsqldb:sqltool:2.7.4": "92f830b4eca8912c25fe812ef3a2d9ce6897cc7ac129cd4aede06458daca61fa",
+   "org.junit.jupiter:junit-jupiter-api:5.11.4": "512d23ff39c76665a1a3645526230bcf889bd49884304f7febe047b018eeb339",
+   "org.junit.jupiter:junit-jupiter-engine:5.11.4": "b0a323b0d03444441d13d4630b40db5ef84160d2c2f585d4d646dc3882f99207",
+   "org.junit.jupiter:junit-jupiter-params:5.11.4": "8c359bbea07c64a6acdd8c1e13b4f77058b2432b35e86e9a95ddc63249a0ad54",
+   "org.junit.jupiter:junit-jupiter:5.11.4": "a862df11ee539982efcb141d9c0ade7037bba0265d0b589d5fb84db0d212f1d9",
+   "org.junit.platform:junit-platform-commons:1.11.4": "cd12d2b7c242f165548ed9c9406160dcedb6080925b47cf731e0fdae5fb4bce2",
+   "org.junit.platform:junit-platform-engine:1.11.4": "943471579984212fbe69d03edec7c2ff4fbab1888be0b80c265ea70869fd8abd",
+   "org.junit:junit-bom:5.11.4": "19d4b747b204805325b6334553296f986562277a4ac1cb5e593a5e4c4f5e4115",
+   "org.mockito:mockito-core:5.14.2": "638e56a68f496879bc8a0f53cfbdf9c4cc39a45b6e438a333a5ea83c09ee9cfd",
+   "org.mockito:mockito-junit-jupiter:5.14.2": "20d6b23bf3d0bc666e240570062287d499471805762528abc50395e091c047df",
+   "org.objenesis:objenesis-parent:3.3": "305c384aa2f1e1c7fe53a96da41c3ec35243b97d428d24a8f779818cc10be4ff",
+   "org.objenesis:objenesis:3.3": "ba0c40da2669a048b6e24ef7066a471f0fbcbfcc509e6a3e856ca4ddfa614ad3",
+   "org.opentest4j:opentest4j:1.3.0": "9bf7cffc410f3e8372c2522578df9ca56d9d43bd937e30948706c232a943b355",
+   "org.slf4j:slf4j-api:2.0.16": "b1a00f5b1c4dbe62b805d65d23911a6f77063889d7cb1e86fe8389d6190473f7",
+   "org.slf4j:slf4j-bom:2.0.16": "0566048ec825cdf28758620af64d9e14ae38a9cd8748dd6fafa6df4a4194c279",
+   "org.slf4j:slf4j-parent:2.0.16": "09a0b4cc814d7274616c9b16d4c0fd9aaf1ecc813334de5131e547271b1982e5",
+   "org.slf4j:slf4j-reload4j:2.0.16": "1476d2c398bdbcc83c2bbeae203ad2e11bb69493ed761c19e6f42432b850763a",
+   "org.vibur:vibur-object-pool:26.0": "7b7b278611456a684b5ccdbd9ec222dbb338d643670dcce8d56a2c9b6369d24b"
+  },
+  "project": "org.vibur:vibur-dbcp:26.0",
+  "root": "4ce3d25d34424b6c570fe26ca5bffd1c51994bd86242a02522524c7e24525f18",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 5,
+  "unread": [
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java21-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java22-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java23-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java24-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.staging, version.plugin.surefire, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.staging, version.plugin.versions",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: java9-compatibility sets bytecode.main.version, bytecode.test.version, project.build.outputTimestamp, sourcecode.main.version, sourcecode.test.version",
+   "net.bytebuddy:byte-buddy-parent:1.15.4: surefire-enable-dynamic-attach sets surefire.arguments"
+  ]
+ },
+ "redis.clients:jedis:8.0.2": {
+  "detail": "com.azure:azure-client-sdk-parent:1.7.0: https://oss.sonatype.org/content/repositories/snapshots/",
+  "excluded": "repository",
+  "project": "redis.clients:jedis:8.0.2"
+ },
+ "wsdl4j:wsdl4j:1.6.3": {
+  "absent": [],
+  "files": {},
+  "project": "wsdl4j:wsdl4j:1.6.3",
+  "root": "a90432e8b71cf30292355c8c1221c47e13f2721534823cc645e2ddced4dd7d28",
+  "source": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "steps": 1,
+  "unread": []
+ }
+}
