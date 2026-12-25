@@ -1,0 +1,4320 @@
+{
+ "projects": [
+  "com.samskivert:jmustache:1.16",
+  "jakarta.mail:jakarta.mail-api:2.1.5",
+  "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+  "org.vibur:vibur-dbcp:26.0",
+  "com.graphql-java:graphql-java:26.2",
+  "io.reactivex.rxjava3:rxjava:3.1.12",
+  "commons-pool:commons-pool:1.6",
+  "com.couchbase.client:java-client:3.13.1",
+  "junit:junit:4.13.2",
+  "org.apache.derby:derby:10.16.1.1",
+  "org.apache.httpcomponents:httpcore-nio:4.4.16",
+  "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+  "org.hamcrest:hamcrest-core:3.0",
+  "org.apache.tomcat:tomcat-jdbc:11.0.30",
+  "org.slf4j:jul-to-slf4j:2.0.20",
+  "org.messaginghub:pooled-jms:3.2.6",
+  "org.springframework.graphql:spring-graphql-test:2.1.1",
+  "net.sourceforge.jtds:jtds:1.3.1",
+  "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+  "net.bytebuddy:byte-buddy:1.18.17",
+  "com.jayway.jsonpath:json-path:3.0.0",
+  "org.eclipse.angus:gimap:2.0.5",
+  "org.firebirdsql.jdbc:jaybird:6.0.7",
+  "jakarta.jms:jakarta.jms-api:3.1.0",
+  "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+  "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+  "org.jdom:jdom2:2.0.6.1",
+  "com.google.code.gson:gson:2.14.0",
+  "org.postgresql:postgresql:42.7.15",
+  "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+  "com.mysql:mysql-connector-j:26.10.0",
+  "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+  "com.fasterxml:classmate:1.8.0",
+  "org.xerial:sqlite-jdbc:3.53.4.0",
+  "com.sendgrid:sendgrid-java:4.10.3",
+  "jaxen:jaxen:2.0.6",
+  "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+  "org.yaml:snakeyaml:2.7",
+  "jakarta.validation:jakarta.validation-api:3.1.1",
+  "net.sourceforge.nekohtml:nekohtml:1.9.22",
+  "net.minidev:json-smart:2.6.1",
+  "com.oracle.database.jdbc:ojdbc8-production:23.26.4.0.0",
+  "org.apache.commons:commons-pool2:2.13.1",
+  "jakarta.servlet:jakarta.servlet-api:6.1.0",
+  "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+  "commons-codec:commons-codec:1.22.1",
+  "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+  "org.influxdb:influxdb-java:2.25"
+ ],
+ "fixtures": 175,
+ "out of reach": {
+  "Effective.tla: command line after the POM": "needs a command line",
+  "Effective.tla: command line first in descriptors": "needs a command line",
+  "Effective.tla: 3.10.3 fills descriptors from the command line": "needs a command line",
+  "Effective.tla: no name is safe": "needs a command line",
+  "Effective.tla: default profiles always active": "needs a command line",
+  "Effective.tla: profile is the weaker source": "needs a command line",
+  "Effective.tla: profile ids reach descriptors": "needs a command line",
+  "Effective.tla: other modules ignored": "needs a reactor",
+  "Effective.tla: other modules ignored after a missing parent": "needs a reactor",
+  "Effective.tla: parent validated for every child": "needs a reactor",
+  "Effective.tla: parent validated for no child": "needs a reactor",
+  "Effective.tla: import finds a module without parent": "needs a reactor",
+  "Effective.tla: descriptors never use a cached BOM": "needs a reactor",
+  "Effective.tla: 3.10.3 shares cached BOMs too": "needs a reactor",
+  "Effective.tla: every BOM of a project is cached": "needs a reactor",
+  "Effective.tla: cache without nested BOMs": "needs a reactor",
+  "Effective.tla: cached BOM only for direct imports": "needs a reactor",
+  "Effective.tla: repository wins over the reactor": "needs a reactor",
+  "Predict.tla: module relocated": "needs a reactor",
+  "Predict.tla: target module relocated again": "needs a reactor",
+  "Predict.tla: no relocation in a world with modules": "needs a reactor",
+  "Resolver.tla: system dependency expanded": "shows only with another collector setting or manager",
+  "Resolver.tla: id without winner drops its nodes": "shows only with another collector setting or manager",
+  "Resolver.tla: df never reuses a child list": "shows only with another collector setting or manager",
+  "Resolver.tla: ranges not exempt from the version skipper": "shows only with another collector setting or manager",
+  "Resolver.tla: inner rule wins in 1.9.27": "shows only with another collector setting or manager",
+  "Resolver.tla: 1.9.27 ignores scopes below the root": "shows only with another collector setting or manager",
+  "Resolver.tla: 1.9.27 drops exclusions for a key of a higher level": "shows only with another collector setting or manager",
+  "Resolver.tla: 1.9.27 does not share exclusion sets": "shows only with another collector setting or manager",
+  "Resolver.tla: 2.0.27 always derives a new manager": "shows only with another collector setting or manager",
+  "Resolver.tla: depth left out of equals": "shows only with another collector setting or manager"
+ },
+ "grafts noticing": {
+  "Resolver.tla: managed scope derived from the parent": 30,
+  "Resolver.tla: managed scope keeps the local path": 32,
+  "Resolver.tla: management applied to direct dependencies": 36,
+  "Resolver.tla: missing system file accepted": 38,
+  "Resolver.tla: lost local path allows expansion": 15,
+  "Resolver.tla: system scope not final for the winner": 32,
+  "Resolver.tla: losers still contribute scopes": 26,
+  "Resolver.tla: 2.0.27 sorts cycles like 1.9.27": 19,
+  "Resolver.tla: descriptors cached with the local path": 17,
+  "Resolver.tla: versioned skips other versions": 17,
+  "Resolver.tla: classifier left out of the identity": 37,
+  "Resolver.tla: test-jar without its classifier": 37,
+  "Resolver.tla: war expanded": 38,
+  "Resolver.tla: wildcard exclusion taken literally": 38,
+  "Resolver.tla: lowest version of a range wins": 28,
+  "Resolver.tla: range is only a preference": 29,
+  "Resolver.tla: range answers only for itself": 18,
+  "Resolver.tla: selector not run after a relocation": 33,
+  "Resolver.tla: conflict groups not merged": 36,
+  "Resolver.tla: 1.9.27 continues after a relocated version": 28,
+  "Resolver.tla: failure of another version": 25,
+  "Resolver.tla: conflict among other artifacts": 25,
+  "Resolver.tla: system file blamed on every artifact": 38,
+  "Resolver.tla: classic manager collects below the root": 14,
+  "Resolver.tla: transitive manager stops at the root": 14,
+  "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies": 34,
+  "Resolver.tla: inner rule wins in 2.0.27": 6,
+  "Resolver.tla: 2.0.27 collects scopes below the root": 27,
+  "Resolver.tla: exclusions of the root only": 18,
+  "Resolver.tla: system paths only from above": 32,
+  "Resolver.tla: pool not asked with the parent's manager": 19,
+  "Resolver.tla: children managed after a version relocation": 37,
+  "Resolver.tla: version relocation reaches grandchildren": 34,
+  "Resolver.tla: managed winner keeps its former scope": 31,
+  "Resolver.tla: managed optional ignored": 35,
+  "Effective.tla: parent wins over child": 27,
+  "Effective.tla: first duplicate wins": 36,
+  "Effective.tla: duplicates allowed in 3.10.3": 38,
+  "Effective.tla: external parents checked strictly": 27,
+  "Effective.tla: parent properties win": 27,
+  "Effective.tla: later import wins": 36,
+  "Effective.tla: import wins over own": 35,
+  "Effective.tla: import never rebuilds the list": 27,
+  "Effective.tla: import cycle ignored": 38,
+  "Effective.tla: managed scope not filled in": 36,
+  "Effective.tla: managed scope overrides": 36,
+  "Effective.tla: missing version accepted": 38,
+  "Effective.tla: system path not checked": 38,
+  "Effective.tla: missing parent does not stop the build": 27,
+  "Effective.tla: missing parent does not stop the BOM": 38,
+  "Effective.tla: missing parent hides raw errors": 27,
+  "Effective.tla: missing parent of a BOM stops the project": 37,
+  "Effective.tla: BOMs not validated": 34,
+  "Effective.tla: BOM validated without management": 37,
+  "Effective.tla: BOM validated before its imports": 34,
+  "Effective.tla: BOM validated like a project": 34,
+  "Effective.tla: failing BOM still manages": 36
+ },
+ "without a graft": [],
+ "grafts": [
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "managed-compile-below-test",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: managed scope derived from the parent",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "managed-compile-below-test",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: managed scope derived from the parent",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "managed-compile-below-test",
+   "stock": {
+    "g:a": "com.beust:jcommander:1.82",
+    "g:b": "org.slf4j:slf4j-api:1.7.36"
+   },
+   "notices": [
+    "Resolver.tla: managed scope derived from the parent",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "managed-compile-below-test",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: managed scope derived from the parent",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "system-managed-back-to-compile",
+   "stock": {
+    "g:a": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0",
+    "g:d": "ch.qos.logback:logback-core:1.2.13",
+    "g:x": "com.tngtech.archunit:archunit-junit5-api:1.5.0"
+   },
+   "notices": [
+    "Resolver.tla: managed scope keeps the local path",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "system-managed-back-to-compile",
+   "stock": {
+    "g:a": "org.apache:apache:3",
+    "g:d": "xml-apis:xml-apis:1.4.01",
+    "g:x": "xalan:serializer:2.7.2"
+   },
+   "notices": [
+    "Resolver.tla: managed scope keeps the local path",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "system-managed-back-to-compile",
+   "stock": {
+    "g:a": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "g:d": "com.google.auto.value:auto-value-annotations:1.11.0",
+    "g:x": "com.google.guava:failureaccess:1.0.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: managed scope keeps the local path",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "system-managed-back-to-compile",
+   "stock": {
+    "g:a": "junit:junit:4.11",
+    "g:d": "commons-logging:commons-logging:1.2",
+    "g:x": "commons-codec:commons-codec:1.11"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins",
+    "Resolver.tla: managed scope keeps the local path",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "managed-scope-leaves-direct-alone",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "org.eclipse.angus:gimap:2.0.5",
+   "fixture": "managed-scope-leaves-direct-alone",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "managed-scope-leaves-direct-alone",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:b": "net.bytebuddy:byte-buddy:1.14.12"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "managed-scope-leaves-direct-alone",
+   "stock": {
+    "g:a": "com.github.ben-manes.caffeine:caffeine:2.6.2",
+    "g:b": "net.java.dev.jna:jna-platform:4.5.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "system-file-missing",
+   "stock": {
+    "g:a": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2",
+    "g:d": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Resolver.tla: missing system file accepted",
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "system-file-missing",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:d": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:x": "org.junit.platform:junit-platform-commons:1.14.3"
+   },
+   "notices": [
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: missing system file accepted",
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "system-file-missing",
+   "stock": {
+    "g:a": "io.micrometer:context-propagation:1.2.1",
+    "g:d": "com.graphql-java:java-dataloader:6.0.0",
+    "g:x": "io.micrometer:micrometer-commons:1.18.1"
+   },
+   "notices": [
+    "Resolver.tla: missing system file accepted",
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "system-file-missing",
+   "stock": {
+    "g:a": "at.yawk.lz4:lz4-java:1.11.2",
+    "g:d": "com.fasterxml.jackson.core:jackson-core:2.21.7",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Resolver.tla: missing system file accepted",
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "descriptor-hides-system-file",
+   "stock": {
+    "g:a": "org.objenesis:objenesis:2.1",
+    "g:b": "org.apache.commons:commons-parent:34",
+    "g:c": "org.objenesis:objenesis-parent:2.1",
+    "g:d": "org.hamcrest:hamcrest-parent:1.1",
+    "g:p": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: lost local path allows expansion",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "descriptor-hides-system-file",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-parent:1.3",
+    "g:p": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: lost local path allows expansion",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "descriptor-hides-system-file",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-core:1.3",
+    "g:d": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: lost local path allows expansion",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "descriptor-hides-system-file",
+   "stock": {
+    "g:c": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: lost local path allows expansion",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "system-wins-tie",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy:1.15.4",
+    "g:b": "net.bytebuddy:byte-buddy-agent:1.15.4",
+    "g:d": "ch.qos.reload4j:reload4j:1.2.22",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: system scope not final for the winner"
+   ]
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "system-wins-tie",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.13.4",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:d": "org.opentest4j:opentest4j:1.3.0",
+    "g:x": "org.ow2.asm:asm:9.11.1"
+   },
+   "notices": [
+    "Resolver.tla: system scope not final for the winner"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "system-wins-tie",
+   "stock": {
+    "g:a": "io.projectreactor:reactor-core:3.6.9",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:d": "org.jspecify:jspecify:1.0.0",
+    "g:x": "com.fasterxml.jackson.core:jackson-core:2.21.8"
+   },
+   "notices": [
+    "Resolver.tla: system scope not final for the winner"
+   ]
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "system-wins-tie",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "g:b": "net.sf.jopt-simple:jopt-simple:5.0.4",
+    "g:d": "com.fasterxml.jackson.core:jackson-databind:2.18.1",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.18.1"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: system scope not final for the winner"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "losing-parent-does-not-widen",
+   "stock": {
+    "g:p": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:q": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:r": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "g:x": "org.junit.platform:junit-platform-engine:1.10.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "losing-parent-does-not-widen",
+   "stock": {
+    "g:p": "net.minidev:accessors-smart:2.6.0",
+    "g:q": "org.ow2.asm:asm:9.7.1",
+    "g:x": "org.ow2:ow2:1.5.1"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "losing-parent-does-not-widen",
+   "stock": {
+    "g:p": "xerces:xercesImpl:2.12.2",
+    "g:r": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "losing-parent-does-not-widen",
+   "stock": {
+    "g:q": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "cycle-hides-wider-scope",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-parent:1.1",
+    "g:c": "org.hamcrest:hamcrest-core:1.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: 2.0.27 sorts cycles like 1.9.27"
+   ]
+  },
+  {
+   "project": "net.sourceforge.jtds:jtds:1.3.1",
+   "fixture": "cycle-hides-wider-scope",
+   "stock": {
+    "g:f": "javax.servlet:servlet-api:2.4"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 sorts cycles like 1.9.27"
+   ]
+  },
+  {
+   "project": "junit:junit:4.13.2",
+   "fixture": "cycle-hides-wider-scope",
+   "stock": {
+    "g:c": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 sorts cycles like 1.9.27"
+   ]
+  },
+  {
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+   "fixture": "cycle-hides-wider-scope",
+   "stock": {
+    "g:f": "org.junit:junit-bom:5.8.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 sorts cycles like 1.9.27"
+   ]
+  },
+  {
+   "project": "net.bytebuddy:byte-buddy:1.18.17",
+   "fixture": "system-hides-descriptor",
+   "stock": {
+    "g:d": "org.sonatype.oss:oss-parent:7"
+   },
+   "notices": [
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+   "fixture": "system-hides-descriptor",
+   "stock": {
+    "g:p": "jakarta.transaction:jakarta.transaction-api:1.3.2"
+   },
+   "notices": [
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+   "fixture": "system-hides-descriptor",
+   "stock": {
+    "g:x": "jakarta.activation:jakarta.activation-api:2.1.4"
+   },
+   "notices": [
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "system-hides-descriptor",
+   "stock": {
+    "g:a": "org.slf4j:slf4j-api:1.7.36",
+    "g:b": "org.sonatype.oss:oss-parent:7",
+    "g:c": "com.beust:jcommander:1.82",
+    "g:x": "org.webjars:jquery:3.7.1"
+   },
+   "notices": [
+    "Resolver.tla: descriptors cached with the local path",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "classifiers-coexist",
+   "stock": {
+    "g:a": "com.squareup.okio:okio-jvm:3.6.0",
+    "g:b": "com.squareup.moshi:moshi:1.8.0",
+    "g:x": "com.squareup.okio:okio:3.6.0"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "classifiers-coexist",
+   "stock": {
+    "g:a": "org.junit.jupiter:junit-jupiter-api:5.14.1",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "org.junit.jupiter:junit-jupiter-engine:5.14.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: test-jar without its classifier",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+   "fixture": "classifiers-coexist",
+   "stock": {
+    "g:x": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "classifiers-coexist",
+   "stock": {
+    "g:a": "org.ow2:ow2:1.5.1",
+    "g:b": "org.ow2.asm:asm:9.7.1",
+    "g:x": "net.minidev:accessors-smart:2.6.0"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "type-and-classifier-same-id",
+   "stock": {
+    "g:a": "com.google.auto.value:auto-value-annotations:1.11.0",
+    "g:b": "com.google.guava:failureaccess:1.0.3",
+    "g:x": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "type-and-classifier-same-id",
+   "stock": {
+    "g:a": "io.micrometer:context-propagation:1.2.1",
+    "g:b": "com.graphql-java:java-dataloader:6.0.0",
+    "g:x": "io.micrometer:micrometer-commons:1.18.1"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "type-and-classifier-same-id",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.objenesis:objenesis:2.1",
+    "g:x": "org.apache.commons:commons-parent:34"
+   },
+   "notices": [
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "type-and-classifier-same-id",
+   "stock": {
+    "g:a": "com.tngtech.archunit:archunit-junit5-api:1.5.0",
+    "g:b": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0",
+    "g:x": "ch.qos.logback:logback-core:1.2.13"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "war-is-opaque",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:w": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "g:y": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren",
+    "Resolver.tla: war expanded"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "war-is-opaque",
+   "stock": {
+    "g:a": "commons-logging:commons-logging:1.2",
+    "g:w": "junit:junit:4.11",
+    "g:y": "commons-codec:commons-codec:1.11"
+   },
+   "notices": [
+    "Resolver.tla: war expanded"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "war-is-opaque",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.21.8",
+    "g:w": "io.projectreactor:reactor-core:3.6.9",
+    "g:y": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Resolver.tla: war expanded"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "war-is-opaque",
+   "stock": {
+    "g:a": "net.java.dev.jna:jna-platform:4.5.1",
+    "g:w": "com.github.ben-manes.caffeine:caffeine:2.6.2",
+    "g:y": "net.java.dev.jna:jna:4.5.1"
+   },
+   "notices": [
+    "Resolver.tla: war expanded"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "exclude-everything",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.15.4",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:d": "net.bytebuddy:byte-buddy:1.15.4",
+    "h:c": "ch.qos.reload4j:reload4j:1.2.22"
+   },
+   "notices": [
+    "Resolver.tla: wildcard exclusion taken literally"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "exclude-everything",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:b": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:d": "net.bytebuddy:byte-buddy:1.14.12",
+    "h:c": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: wildcard exclusion taken literally"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "exclude-everything",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:b": "org.junit.platform:junit-platform-engine:1.10.2",
+    "g:d": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "h:c": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: wildcard exclusion taken literally"
+   ]
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "exclude-everything",
+   "stock": {
+    "g:a": "org.junit.jupiter:junit-jupiter-engine:5.14.1",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:d": "org.junit.jupiter:junit-jupiter-params:5.14.1",
+    "h:c": "org.junit.jupiter:junit-jupiter-api:5.14.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: wildcard exclusion taken literally"
+   ]
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "range-takes-highest",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.18.1",
+    "g:y": "com.fasterxml.jackson.core:jackson-databind:2.18.1"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "range-takes-highest",
+   "stock": {
+    "g:a": "xerces:xercesImpl:2.12.2",
+    "g:x": "org.hamcrest:hamcrest-core:1.3",
+    "g:y": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "range-takes-highest",
+   "stock": {
+    "g:a": "org.apache:apache:3",
+    "g:x": "xalan:serializer:2.7.2",
+    "g:y": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "range-takes-highest",
+   "stock": {
+    "g:a": "org.opentest4j:opentest4j:1.3.0",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:y": "org.junit.platform:junit-platform-commons:1.13.4"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "contradicting-constraints",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.21.7",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "at.yawk.lz4:lz4-java:1.11.2"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "contradicting-constraints",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "org.eclipse.angus:gimap:2.0.5",
+   "fixture": "contradicting-constraints",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "contradicting-constraints",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "range-leaks-into-plain-version",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-parent:1.3",
+    "g:q": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: range answers only for itself",
+    "Resolver.tla: range is only a preference",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "range-leaks-into-plain-version",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:b": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: range answers only for itself",
+    "Resolver.tla: range is only a preference",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "range-leaks-into-plain-version",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-core:1.3",
+    "g:q": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: range answers only for itself",
+    "Resolver.tla: range is only a preference",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "range-leaks-into-plain-version",
+   "stock": {
+    "g:p": "org.hamcrest:hamcrest-core:1.3",
+    "g:q": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: range answers only for itself",
+    "Resolver.tla: range is only a preference",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "exclusion-of-relocation-target",
+   "stock": {
+    "g:a": "com.squareup.okio:okio:3.6.0",
+    "g:old": "junit:junit:4.13.2",
+    "g:z": "com.squareup.okio:okio-jvm:3.6.0",
+    "h:new": "com.squareup.moshi:moshi:1.8.0"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: selector not run after a relocation"
+   ]
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "exclusion-of-relocation-target",
+   "stock": {
+    "g:z": "org.hamcrest:hamcrest-core:1.1",
+    "h:new": "org.hamcrest:hamcrest-parent:1.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: selector not run after a relocation"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "exclusion-of-relocation-target",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:z": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: selector not run after a relocation"
+   ]
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "exclusion-of-relocation-target",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:old": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: selector not run after a relocation"
+   ]
+  },
+  {
+   "project": "net.bytebuddy:byte-buddy:1.18.17",
+   "fixture": "relocation-joins-conflict-groups",
+   "stock": {
+    "h:new": "org.sonatype.oss:oss-parent:7"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged"
+   ]
+  },
+  {
+   "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+   "fixture": "relocation-joins-conflict-groups",
+   "stock": {
+    "g:c": "jakarta.transaction:jakarta.transaction-api:1.3.2"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged"
+   ]
+  },
+  {
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+   "fixture": "relocation-joins-conflict-groups",
+   "stock": {
+    "h:new": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged"
+   ]
+  },
+  {
+   "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+   "fixture": "relocation-joins-conflict-groups",
+   "stock": {
+    "g:a": "jakarta.activation:jakarta.activation-api:2.1.4"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged"
+   ]
+  },
+  {
+   "project": "net.sourceforge.jtds:jtds:1.3.1",
+   "fixture": "range-with-relocated-version",
+   "stock": {
+    "g:a": "javax.servlet:servlet-api:2.4"
+   },
+   "notices": [
+    "Resolver.tla: 1.9.27 continues after a relocated version",
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "junit:junit:4.13.2",
+   "fixture": "range-with-relocated-version",
+   "stock": {
+    "h:n": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: 1.9.27 continues after a relocated version",
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+   "fixture": "range-with-relocated-version",
+   "stock": {
+    "g:a": "org.junit:junit-bom:5.8.2"
+   },
+   "notices": [
+    "Resolver.tla: 1.9.27 continues after a relocated version",
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "range-with-relocated-version",
+   "stock": {
+    "g:a": "org.webjars:jquery:3.7.1",
+    "g:x": "org.slf4j:slf4j-api:1.7.36",
+    "h:n": "com.beust:jcommander:1.82"
+   },
+   "notices": [
+    "Resolver.tla: 1.9.27 continues after a relocated version",
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "range-without-match",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: failure of another version"
+   ]
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "range-without-match",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.18.1"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: failure of another version"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "range-without-match",
+   "stock": {
+    "g:a": "com.google.guava:failureaccess:1.0.3",
+    "g:x": "com.google.auto.value:auto-value-annotations:1.11.0"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: failure of another version"
+   ]
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "range-without-match",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: failure of another version"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "intermediate-management",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.14.3",
+    "g:b": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "intermediate-management",
+   "stock": {
+    "g:a": "com.tngtech.archunit:archunit-junit5-api:1.5.0",
+    "g:b": "ch.qos.logback:logback-core:1.2.13",
+    "g:x": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "intermediate-management",
+   "stock": {
+    "g:a": "com.squareup.okio:okio:3.6.0",
+    "g:b": "com.squareup.moshi:moshi:1.8.0",
+    "g:x": "com.squareup.okio:okio-jvm:3.6.0"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "intermediate-management",
+   "stock": {
+    "g:a": "org.ow2:ow2:1.5.1",
+    "g:b": "net.minidev:accessors-smart:2.6.0",
+    "g:x": "org.ow2.asm:asm:9.7.1"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "intermediate-management",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:b": "org.junit.jupiter:junit-jupiter-api:5.14.1",
+    "g:x": "org.junit.jupiter:junit-jupiter-engine:5.14.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "intermediate-management-of-own-dependency",
+   "stock": {
+    "g:a": "commons-codec:commons-codec:1.11",
+    "g:x": "commons-logging:commons-logging:1.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root"
+   ]
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "intermediate-management-of-own-dependency",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "intermediate-management-of-own-dependency",
+   "stock": {
+    "g:a": "net.java.dev.jna:jna-platform:4.5.1",
+    "g:x": "com.github.ben-manes.caffeine:caffeine:2.6.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "intermediate-management-of-own-dependency",
+   "stock": {
+    "g:a": "com.graphql-java:java-dataloader:6.0.0",
+    "g:x": "io.micrometer:context-propagation:1.2.1"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "outer-intermediate-management-wins",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: inner rule wins in 2.0.27",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "outer-intermediate-management-wins",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-core:1.3",
+    "g:c": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: inner rule wins in 2.0.27",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "net.bytebuddy:byte-buddy:1.18.17",
+   "fixture": "outer-intermediate-management-wins",
+   "stock": {
+    "g:c": "org.sonatype.oss:oss-parent:7"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: inner rule wins in 2.0.27",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+   "fixture": "outer-intermediate-management-wins",
+   "stock": {
+    "g:b": "jakarta.transaction:jakarta.transaction-api:1.3.2"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: inner rule wins in 2.0.27",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "intermediate-scope",
+   "stock": {
+    "g:a": "ch.qos.reload4j:reload4j:1.2.22",
+    "g:b": "net.bytebuddy:byte-buddy:1.15.4",
+    "g:x": "net.bytebuddy:byte-buddy-agent:1.15.4"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 collects scopes below the root"
+   ]
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "intermediate-scope",
+   "stock": {
+    "g:a": "org.objenesis:objenesis:2.1",
+    "g:b": "org.apache.commons:commons-parent:34",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 collects scopes below the root"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "intermediate-scope",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:b": "com.fasterxml.jackson.core:jackson-core:2.21.7",
+    "g:x": "at.yawk.lz4:lz4-java:1.11.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 collects scopes below the root"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "intermediate-scope",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy:1.14.12",
+    "g:b": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 collects scopes below the root"
+   ]
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "intermediate-exclusion",
+   "stock": {
+    "g:c": "org.hamcrest:hamcrest-parent:1.1",
+    "g:y": "org.hamcrest:hamcrest-core:1.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: exclusions of the root only",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "intermediate-exclusion",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: exclusions of the root only",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "intermediate-exclusion",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: exclusions of the root only",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "org.eclipse.angus:gimap:2.0.5",
+   "fixture": "intermediate-exclusion",
+   "stock": {
+    "g:c": "org.hamcrest:hamcrest-parent:1.3",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: exclusions of the root only",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "intermediate-system-path-of-own-dependency",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: system paths only from above",
+    "Resolver.tla: system scope not final for the winner",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "intermediate-system-path-of-own-dependency",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.21.8",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: system paths only from above",
+    "Resolver.tla: system scope not final for the winner",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "intermediate-system-path-of-own-dependency",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "xerces:xercesImpl:2.12.2"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: system paths only from above",
+    "Resolver.tla: system scope not final for the winner",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "intermediate-system-path-of-own-dependency",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.10.2"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: system paths only from above",
+    "Resolver.tla: system scope not final for the winner",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "shared-list-with-other-manager",
+   "stock": {
+    "g:a": "org.apache:apache:3",
+    "g:b": "xml-apis:xml-apis:1.4.01",
+    "g:q": "xalan:serializer:2.7.2"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: pool not asked with the parent's manager",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "junit:junit:4.13.2",
+   "fixture": "shared-list-with-other-manager",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: pool not asked with the parent's manager",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "net.sourceforge.jtds:jtds:1.3.1",
+   "fixture": "shared-list-with-other-manager",
+   "stock": {
+    "g:d": "javax.servlet:servlet-api:2.4"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: pool not asked with the parent's manager",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+   "fixture": "shared-list-with-other-manager",
+   "stock": {
+    "g:b": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: pool not asked with the parent's manager",
+    "Resolver.tla: versioned skips other versions"
+   ]
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "version-relocation-hides-management",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.13.4",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: children managed after a version relocation"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "version-relocation-hides-management",
+   "stock": {
+    "g:a": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: children managed after a version relocation",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+   "fixture": "version-relocation-hides-management",
+   "stock": {
+    "g:a": "jakarta.activation:jakarta.activation-api:2.1.4"
+   },
+   "notices": [
+    "Resolver.tla: children managed after a version relocation"
+   ]
+  },
+  {
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+   "fixture": "version-relocation-hides-management",
+   "stock": {
+    "g:a": "org.junit:junit-bom:5.8.2"
+   },
+   "notices": [
+    "Resolver.tla: children managed after a version relocation"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "version-relocation-below",
+   "stock": {
+    "g:a": "xerces:xercesImpl:2.12.2",
+    "g:c": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "version-relocation-below",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:c": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.10.2"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "version-relocation-below",
+   "stock": {
+    "g:a": "org.slf4j:slf4j-api:1.7.36",
+    "g:c": "com.beust:jcommander:1.82",
+    "g:x": "org.webjars:jquery:3.7.1"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "version-relocation-below",
+   "stock": {
+    "g:a": "org.ow2.asm:asm:9.7.1",
+    "g:c": "org.ow2:ow2:1.5.1",
+    "g:x": "net.minidev:accessors-smart:2.6.0"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "managed-scope-widened-through-relocation",
+   "stock": {
+    "g:a": "com.oracle.oci.sdk:oci-java-sdk-common-httpclient:3.95.2",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:c": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2",
+    "g:old": "io.github.resilience4j:resilience4j-core:1.7.1",
+    "g:y": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "h:new": "io.github.resilience4j:resilience4j-circuitbreaker:1.7.1"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: managed winner keeps its former scope",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "managed-scope-widened-through-relocation",
+   "stock": {
+    "g:a": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0",
+    "g:b": "com.tngtech.archunit:archunit:1.5.0",
+    "g:c": "com.tngtech.archunit:archunit-junit5-api:1.5.0",
+    "g:old": "net.bytebuddy:byte-buddy-agent:1.17.7",
+    "g:y": "ch.qos.logback:logback-core:1.2.13",
+    "h:new": "com.tngtech.archunit:archunit-junit5-engine:1.5.0"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: managed winner keeps its former scope",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "managed-scope-widened-through-relocation",
+   "stock": {
+    "g:a": "org.apache.commons:commons-math3:3.2",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.18.1",
+    "g:c": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "g:old": "com.fasterxml.jackson.core:jackson-databind:2.18.1",
+    "g:y": "net.sf.jopt-simple:jopt-simple:5.0.4",
+    "h:new": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: managed winner keeps its former scope"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "managed-scope-widened-through-relocation",
+   "stock": {
+    "g:a": "com.squareup.okio:okio:3.6.0",
+    "g:b": "com.squareup.moshi:moshi:1.8.0",
+    "g:c": "com.squareup.okio:okio-jvm:3.6.0",
+    "g:old": "net.bytebuddy:byte-buddy-agent:1.12.19",
+    "g:y": "junit:junit:4.13.2",
+    "h:new": "net.bytebuddy:byte-buddy:1.14.11"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: managed winner keeps its former scope"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "managed-optional-relocated",
+   "stock": {
+    "g:a": "io.micrometer:micrometer-commons:1.18.1",
+    "g:x": "io.micrometer:micrometer-observation:1.18.1",
+    "g:z": "io.micrometer:context-propagation:1.2.1",
+    "h:y": "com.graphql-java:java-dataloader:6.0.0"
+   },
+   "notices": [
+    "Resolver.tla: managed optional ignored",
+    "Resolver.tla: selector not run after a relocation",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "managed-optional-relocated",
+   "stock": {
+    "g:a": "org.junit.jupiter:junit-jupiter-api:5.14.1",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:z": "org.junit.jupiter:junit-jupiter-params:5.14.1",
+    "h:y": "org.junit.jupiter:junit-jupiter-engine:5.14.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: managed optional ignored",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: selector not run after a relocation",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "managed-optional-relocated",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:x": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:z": "net.bytebuddy:byte-buddy:1.14.12",
+    "h:y": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: import wins over own",
+    "Resolver.tla: managed optional ignored",
+    "Resolver.tla: selector not run after a relocation",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "managed-optional-relocated",
+   "stock": {
+    "g:a": "org.ow2.asm:asm:9.11.1",
+    "g:x": "org.junit.platform:junit-platform-commons:1.13.4",
+    "g:z": "org.apiguardian:apiguardian-api:1.1.2",
+    "h:y": "org.opentest4j:opentest4j:1.3.0"
+   },
+   "notices": [
+    "Resolver.tla: managed optional ignored",
+    "Resolver.tla: selector not run after a relocation",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.apache.derby:derby:10.16.1.1",
+   "fixture": "child-replaces-inherited",
+   "stock": {},
+   "notices": [
+    "Effective.tla: parent wins over child"
+   ]
+  },
+  {
+   "project": "jakarta.jms:jakarta.jms-api:3.1.0",
+   "fixture": "child-replaces-inherited",
+   "stock": {},
+   "notices": [
+    "Effective.tla: parent wins over child"
+   ]
+  },
+  {
+   "project": "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+   "fixture": "child-replaces-inherited",
+   "stock": {},
+   "notices": [
+    "Effective.tla: parent wins over child"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "child-replaces-inherited",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3",
+    "g:y": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: parent wins over child"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "duplicate-in-descriptor",
+   "stock": {
+    "g:a": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "g:x": "com.google.auto.value:auto-value-annotations:1.11.0",
+    "g:y": "com.google.guava:failureaccess:1.0.3"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: conflict among other artifacts"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "duplicate-in-descriptor",
+   "stock": {
+    "g:a": "at.yawk.lz4:lz4-java:1.11.2",
+    "g:x": "com.fasterxml.jackson.core:jackson-core:2.21.7",
+    "g:y": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "duplicate-in-descriptor",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.14.3",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:y": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "duplicate-in-descriptor",
+   "stock": {
+    "g:a": "xalan:serializer:2.7.2",
+    "g:x": "org.apache:apache:3",
+    "g:y": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "duplicate-last-wins",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.1",
+    "g:y": "org.hamcrest:hamcrest-parent:1.1"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "duplicate-last-wins",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-parent:1.3",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "duplicate-last-wins",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-parent:1.3",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "duplicate-last-wins",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3",
+    "g:y": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+   "fixture": "duplicate-in-external-parent",
+   "stock": {},
+   "notices": [
+    "Effective.tla: external parents checked strictly",
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "org.apache.derby:derby:10.16.1.1",
+   "fixture": "duplicate-in-external-parent",
+   "stock": {},
+   "notices": [
+    "Effective.tla: external parents checked strictly",
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "jakarta.jms:jakarta.jms-api:3.1.0",
+   "fixture": "duplicate-in-external-parent",
+   "stock": {},
+   "notices": [
+    "Effective.tla: external parents checked strictly",
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "duplicate-in-external-parent",
+   "stock": {
+    "g:a": "commons-codec:commons-codec:1.11",
+    "g:x": "commons-logging:commons-logging:1.2"
+   },
+   "notices": [
+    "Effective.tla: external parents checked strictly",
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+   "fixture": "child-property-in-parent-expression",
+   "stock": {},
+   "notices": [
+    "Effective.tla: parent properties win"
+   ]
+  },
+  {
+   "project": "org.apache.derby:derby:10.16.1.1",
+   "fixture": "child-property-in-parent-expression",
+   "stock": {},
+   "notices": [
+    "Effective.tla: parent properties win"
+   ]
+  },
+  {
+   "project": "jakarta.jms:jakarta.jms-api:3.1.0",
+   "fixture": "child-property-in-parent-expression",
+   "stock": {},
+   "notices": [
+    "Effective.tla: parent properties win"
+   ]
+  },
+  {
+   "project": "net.sourceforge.jtds:jtds:1.3.1",
+   "fixture": "child-property-in-parent-expression",
+   "stock": {
+    "g:x": "javax.servlet:servlet-api:2.4"
+   },
+   "notices": [
+    "Effective.tla: parent properties win"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "import-first-wins",
+   "stock": {
+    "g:m": "net.bytebuddy:byte-buddy:1.15.4",
+    "g:n": "net.bytebuddy:byte-buddy-agent:1.15.4",
+    "g:x": "ch.qos.reload4j:reload4j:1.2.22"
+   },
+   "notices": [
+    "Effective.tla: import wins over own",
+    "Effective.tla: later import wins",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "import-first-wins",
+   "stock": {
+    "g:m": "io.projectreactor:reactor-core:3.6.9",
+    "g:n": "com.fasterxml.jackson.core:jackson-core:2.21.8",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Effective.tla: import wins over own",
+    "Effective.tla: later import wins"
+   ]
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "import-first-wins",
+   "stock": {
+    "g:m": "org.objenesis:objenesis:2.1",
+    "g:n": "org.apache.commons:commons-parent:34",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: import wins over own",
+    "Effective.tla: later import wins"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "import-first-wins",
+   "stock": {
+    "g:m": "net.java.dev.jna:jna-platform:4.5.1",
+    "g:n": "com.github.ben-manes.caffeine:caffeine:2.6.2",
+    "g:x": "net.java.dev.jna:jna:4.5.1"
+   },
+   "notices": [
+    "Effective.tla: import wins over own",
+    "Effective.tla: later import wins"
+   ]
+  },
+  {
+   "project": "org.eclipse.angus:gimap:2.0.5",
+   "fixture": "own-management-beats-import",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: import wins over own"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "own-management-beats-import",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: import wins over own"
+   ]
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "own-management-beats-import",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: import wins over own"
+   ]
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "own-management-beats-import",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: import wins over own"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "duplicate-management-with-import",
+   "stock": {
+    "g:m": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "g:x": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2",
+    "g:y": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Effective.tla: BOM validated before its imports",
+    "Effective.tla: BOM validated without management",
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: import never rebuilds the list",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "duplicate-management-with-import",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-parent:1.3",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: import never rebuilds the list",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "junit:junit:4.13.2",
+   "fixture": "duplicate-management-with-import",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: import never rebuilds the list"
+   ]
+  },
+  {
+   "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+   "fixture": "duplicate-management-with-import",
+   "stock": {
+    "g:y": "jakarta.transaction:jakarta.transaction-api:1.3.2"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: first duplicate wins",
+    "Effective.tla: import never rebuilds the list",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+   "fixture": "import-cycle",
+   "stock": {
+    "g:m": "org.junit:junit-bom:5.8.2"
+   },
+   "notices": [
+    "Effective.tla: import cycle ignored"
+   ]
+  },
+  {
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+   "fixture": "import-cycle",
+   "stock": {
+    "g:m": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Effective.tla: import cycle ignored"
+   ]
+  },
+  {
+   "project": "net.bytebuddy:byte-buddy:1.18.17",
+   "fixture": "import-cycle",
+   "stock": {
+    "g:n": "org.sonatype.oss:oss-parent:7"
+   },
+   "notices": [
+    "Effective.tla: import cycle ignored"
+   ]
+  },
+  {
+   "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+   "fixture": "import-cycle",
+   "stock": {
+    "g:m": "jakarta.activation:jakarta.activation-api:2.1.4"
+   },
+   "notices": [
+    "Effective.tla: import cycle ignored"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "management-fills-scope",
+   "stock": {
+    "g:a": "commons-logging:commons-logging:1.2",
+    "g:x": "commons-codec:commons-codec:1.11"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "management-fills-scope",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.13.4",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "management-fills-scope",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "xerces:xercesImpl:2.12.2"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "management-fills-scope",
+   "stock": {
+    "g:a": "net.minidev:accessors-smart:2.6.0",
+    "g:x": "org.ow2.asm:asm:9.7.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "org.eclipse.angus:gimap:2.0.5",
+   "fixture": "management-keeps-scope",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "management-keeps-scope",
+   "stock": {
+    "g:a": "org.slf4j:slf4j-api:1.7.36",
+    "g:x": "com.beust:jcommander:1.82"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "management-keeps-scope",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy:1.14.12",
+    "g:x": "net.bytebuddy:byte-buddy-agent:1.14.12"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "management-keeps-scope",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "version-missing",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "version-missing",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.18.1"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "version-missing",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "com.fasterxml.jackson.core:jackson-core:2.21.8"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "version-missing",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "managed-path-on-compile",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Effective.tla: system path not checked"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "managed-path-on-compile",
+   "stock": {
+    "g:x": "com.google.auto.value:auto-value-annotations:1.11.0"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Effective.tla: system path not checked"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "managed-path-on-compile",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Effective.tla: system path not checked"
+   ]
+  },
+  {
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+   "fixture": "managed-path-on-compile",
+   "stock": {
+    "g:x": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides",
+    "Effective.tla: system path not checked"
+   ]
+  },
+  {
+   "project": "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+   "fixture": "parent-missing-hides-invalid",
+   "stock": {},
+   "notices": [
+    "Effective.tla: missing parent does not stop the build"
+   ]
+  },
+  {
+   "project": "jakarta.jms:jakarta.jms-api:3.1.0",
+   "fixture": "parent-missing-hides-invalid",
+   "stock": {},
+   "notices": [
+    "Effective.tla: missing parent does not stop the build"
+   ]
+  },
+  {
+   "project": "org.apache.derby:derby:10.16.1.1",
+   "fixture": "parent-missing-hides-invalid",
+   "stock": {},
+   "notices": [
+    "Effective.tla: missing parent does not stop the build"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "parent-missing-hides-invalid",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: missing parent does not stop the build"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "import-parent-missing-hides-nested",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:m": "org.junit.platform:junit-platform-engine:1.14.3",
+    "g:n": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:q": "org.junit.platform:junit-platform-commons:1.14.3"
+   },
+   "notices": [
+    "Effective.tla: missing parent does not stop the BOM"
+   ]
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "import-parent-missing-hides-nested",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:m": "org.hamcrest:hamcrest-parent:1.1",
+    "g:n": "org.apache.commons:commons-parent:34",
+    "g:q": "org.objenesis:objenesis:2.1"
+   },
+   "notices": [
+    "Effective.tla: missing parent does not stop the BOM"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "import-parent-missing-hides-nested",
+   "stock": {
+    "g:a": "ch.qos.reload4j:reload4j:1.2.22",
+    "g:m": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:n": "net.bytebuddy:byte-buddy:1.15.4",
+    "g:q": "net.bytebuddy:byte-buddy-agent:1.15.4"
+   },
+   "notices": [
+    "Effective.tla: missing parent does not stop the BOM"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "import-parent-missing-hides-nested",
+   "stock": {
+    "g:a": "com.graphql-java:java-dataloader:6.0.0",
+    "g:m": "io.micrometer:micrometer-commons:1.18.1",
+    "g:n": "io.micrometer:micrometer-observation:1.18.1",
+    "g:q": "io.micrometer:context-propagation:1.2.1"
+   },
+   "notices": [
+    "Effective.tla: missing parent does not stop the BOM"
+   ]
+  },
+  {
+   "project": "net.bytebuddy:byte-buddy:1.18.17",
+   "fixture": "parent-missing-after-duplicate",
+   "stock": {
+    "g:x": "org.sonatype.oss:oss-parent:7"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: missing parent hides raw errors"
+   ]
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "parent-missing-after-duplicate",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.1"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: missing parent hides raw errors"
+   ]
+  },
+  {
+   "project": "net.sourceforge.jtds:jtds:1.3.1",
+   "fixture": "parent-missing-after-duplicate",
+   "stock": {
+    "g:x": "javax.servlet:servlet-api:2.4"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: missing parent hides raw errors"
+   ]
+  },
+  {
+   "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+   "fixture": "parent-missing-after-duplicate",
+   "stock": {
+    "g:x": "jakarta.transaction:jakarta.transaction-api:1.3.2"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3",
+    "Effective.tla: missing parent hides raw errors"
+   ]
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "import-parent-missing",
+   "stock": {
+    "g:m": "org.apache:apache:3",
+    "g:q": "xml-apis:xml-apis:1.4.01",
+    "g:x": "xalan:serializer:2.7.2"
+   },
+   "notices": [
+    "Effective.tla: missing parent of a BOM stops the project",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "import-parent-missing",
+   "stock": {
+    "g:m": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:q": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: missing parent of a BOM stops the project",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "import-parent-missing",
+   "stock": {
+    "g:m": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:q": "com.fasterxml.jackson.core:jackson-core:2.21.7",
+    "g:x": "at.yawk.lz4:lz4-java:1.11.2"
+   },
+   "notices": [
+    "Effective.tla: missing parent of a BOM stops the project",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "import-parent-missing",
+   "stock": {
+    "g:m": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:q": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "g:x": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2"
+   },
+   "notices": [
+    "Effective.tla: missing parent of a BOM stops the project",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "import-bom-invalid",
+   "stock": {
+    "g:m": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.14.1",
+    "g:y": "org.junit.jupiter:junit-jupiter-engine:5.14.1"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "import-bom-invalid",
+   "stock": {
+    "g:m": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0",
+    "g:x": "ch.qos.logback:logback-core:1.2.13",
+    "g:y": "com.tngtech.archunit:archunit-junit5-api:1.5.0"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "import-bom-invalid",
+   "stock": {
+    "g:m": "com.squareup.okio:okio:3.6.0",
+    "g:x": "com.squareup.okio:okio-jvm:3.6.0",
+    "g:y": "com.squareup.moshi:moshi:1.8.0"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "import-bom-invalid",
+   "stock": {
+    "g:m": "com.github.ben-manes.caffeine:caffeine:2.6.2",
+    "g:x": "net.java.dev.jna:jna:4.5.1",
+    "g:y": "net.java.dev.jna:jna-platform:4.5.1"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "import-bom-manages-its-dependency",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-parent:1.3",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: BOM validated without management",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "import-bom-manages-its-dependency",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: BOM validated without management",
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+   "fixture": "import-bom-manages-its-dependency",
+   "stock": {
+    "g:m": "jakarta.activation:jakarta.activation-api:2.1.4"
+   },
+   "notices": [
+    "Effective.tla: BOM validated without management"
+   ]
+  },
+  {
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+   "fixture": "import-bom-manages-its-dependency",
+   "stock": {
+    "g:m": "org.junit:junit-bom:5.8.2"
+   },
+   "notices": [
+    "Effective.tla: BOM validated without management"
+   ]
+  },
+  {
+   "project": "junit:junit:4.13.2",
+   "fixture": "import-bom-dependency-managed-by-import",
+   "stock": {
+    "g:n": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: BOM validated before its imports",
+    "Effective.tla: BOM validated without management"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "import-bom-dependency-managed-by-import",
+   "stock": {
+    "g:m": "commons-codec:commons-codec:1.11",
+    "g:n": "junit:junit:4.11",
+    "g:x": "commons-logging:commons-logging:1.2",
+    "g:y": "net.bytebuddy:byte-buddy-agent:1.9.10"
+   },
+   "notices": [
+    "Effective.tla: BOM validated before its imports",
+    "Effective.tla: BOM validated without management",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "import-bom-dependency-managed-by-import",
+   "stock": {
+    "g:m": "net.java.dev.jna:jna:4.5.1",
+    "g:n": "org.slf4j:jcl-over-slf4j:1.7.25",
+    "g:x": "net.java.dev.jna:jna-platform:4.5.1",
+    "g:y": "com.github.ben-manes.caffeine:caffeine:2.6.2"
+   },
+   "notices": [
+    "Effective.tla: BOM validated before its imports",
+    "Effective.tla: BOM validated without management",
+    "Resolver.tla: system file blamed on every artifact",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "import-bom-dependency-managed-by-import",
+   "stock": {
+    "g:m": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:n": "net.bytebuddy:byte-buddy:1.14.12",
+    "g:x": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:y": "org.junit.platform:junit-platform-commons:1.10.2"
+   },
+   "notices": [
+    "Effective.tla: BOM validated before its imports",
+    "Effective.tla: BOM validated without management",
+    "Effective.tla: import wins over own",
+    "Effective.tla: later import wins",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "import-bom-unresolved-expression",
+   "stock": {
+    "g:m": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "g:x": "com.google.guava:failureaccess:1.0.3",
+    "g:y": "com.google.auto.value:auto-value-annotations:1.11.0"
+   },
+   "notices": [
+    "Effective.tla: BOM validated like a project",
+    "Effective.tla: import wins over own",
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: system file blamed on every artifact",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "import-bom-unresolved-expression",
+   "stock": {
+    "g:m": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2",
+    "g:x": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:y": "com.fasterxml.jackson.core:jackson-databind:2.21.5"
+   },
+   "notices": [
+    "Effective.tla: BOM validated like a project",
+    "Effective.tla: BOM validated without management",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "import-bom-unresolved-expression",
+   "stock": {
+    "g:m": "org.ow2.asm:asm:9.7.1",
+    "g:x": "net.minidev:accessors-smart:2.6.0",
+    "g:y": "org.ow2:ow2:1.5.1"
+   },
+   "notices": [
+    "Effective.tla: BOM validated like a project"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "import-bom-unresolved-expression",
+   "stock": {
+    "g:m": "io.projectreactor:reactor-core:3.6.9",
+    "g:x": "com.fasterxml.jackson.core:jackson-core:2.21.8",
+    "g:y": "com.fasterxml.jackson.core:jackson-annotations:2.21"
+   },
+   "notices": [
+    "Effective.tla: BOM validated like a project"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "import-bom-failing-beside-a-good-one",
+   "stock": {
+    "g:m": "org.junit.platform:junit-platform-engine:1.14.3",
+    "g:n": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:o": "org.opentest4j:opentest4j:1.3.0",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:y": "org.junit.platform:junit-platform-commons:1.14.3"
+   },
+   "notices": [
+    "Effective.tla: failing BOM still manages",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "import-bom-failing-beside-a-good-one",
+   "stock": {
+    "g:m": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0",
+    "g:n": "com.tngtech.archunit:archunit-junit5-api:1.5.0",
+    "g:o": "com.tngtech.archunit:archunit:1.5.0",
+    "g:x": "ch.qos.logback:logback-core:1.2.13",
+    "g:y": "com.tngtech.archunit:archunit-junit5-engine:1.5.0"
+   },
+   "notices": [
+    "Effective.tla: failing BOM still manages",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "import-bom-failing-beside-a-good-one",
+   "stock": {
+    "g:m": "com.graphql-java:java-dataloader:6.0.0",
+    "g:n": "io.micrometer:micrometer-observation:1.18.1",
+    "g:o": "io.micrometer:context-propagation:1.2.1",
+    "g:x": "net.minidev:accessors-smart:2.6.0",
+    "g:y": "io.micrometer:micrometer-commons:1.18.1"
+   },
+   "notices": [
+    "Effective.tla: failing BOM still manages",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "import-bom-failing-beside-a-good-one",
+   "stock": {
+    "g:m": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:n": "at.yawk.lz4:lz4-java:1.11.2",
+    "g:o": "com.fasterxml.jackson.core:jackson-core:2.21.7",
+    "g:x": "com.github.luben:zstd-jni:1.5.7-17",
+    "g:y": "com.fasterxml.jackson.core:jackson-databind:2.21.7"
+   },
+   "notices": [
+    "Effective.tla: failing BOM still manages",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "constraint-of-a-loser",
+   "stock": {
+    "g:a": "net.sf.jopt-simple:jopt-simple:5.0.4",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.18.1",
+    "g:p": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "g:x": "com.fasterxml.jackson.core:jackson-databind:2.18.1"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "cycle-child-list-not-shared",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-core:1.3",
+    "g:c": "org.objenesis:objenesis-parent:2.1",
+    "g:d": "org.apache.commons:commons-parent:34",
+    "g:e": "org.objenesis:objenesis:2.1",
+    "g:f": "org.hamcrest:hamcrest-parent:1.1"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "cycle-child-list-shared",
+   "stock": {
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:c": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "g:d": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:e": "org.opentest4j:opentest4j:1.3.0",
+    "g:f": "org.junit.platform:junit-platform-engine:1.10.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "cycle-child-list-with-both-managers",
+   "stock": {
+    "g:b": "com.squareup.okio:okio-jvm:3.6.0",
+    "g:c": "net.bytebuddy:byte-buddy-agent:1.12.19",
+    "g:d": "junit:junit:4.13.2",
+    "g:e": "com.squareup.okio:okio:3.6.0",
+    "g:f": "com.squareup.moshi:moshi:1.8.0"
+   },
+   "notices": []
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "cycle-id-without-winner",
+   "stock": {
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:c": "org.ow2.asm:asm:9.11.1",
+    "g:e": "org.junit.platform:junit-platform-commons:1.13.4",
+    "g:f": "org.opentest4j:opentest4j:1.3.0"
+   },
+   "notices": []
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "cycle-reversed-order-shows-wider-scope",
+   "stock": {
+    "g:b": "org.hamcrest:hamcrest-core:1.3",
+    "g:c": "xerces:xercesImpl:2.12.2",
+    "g:f": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "cycle-survives-resolution",
+   "stock": {
+    "g:b": "org.junit.jupiter:junit-jupiter-api:5.14.1",
+    "g:c": "org.junit.jupiter:junit-jupiter-params:5.14.1",
+    "g:d": "org.junit.jupiter:junit-jupiter-engine:5.14.1",
+    "g:e": "org.junit.platform:junit-platform-commons:1.14.1",
+    "g:f": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "default-profile",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.15.4",
+    "g:x": "ch.qos.reload4j:reload4j:1.2.22",
+    "g:y": "net.bytebuddy:byte-buddy:1.15.4"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "descriptor-import-missing",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-annotations:2.18.1",
+    "g:m": "com.fasterxml.jackson.core:jackson-databind:2.18.1",
+    "g:y": "com.fasterxml.jackson.core:jackson-core:2.18.1"
+   },
+   "notices": [
+    "Resolver.tla: failure of another version"
+   ]
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "descriptor-invalid-is-empty",
+   "stock": {
+    "g:a": "org.webjars:jquery:3.7.1",
+    "g:x": "com.beust:jcommander:1.82",
+    "g:y": "org.slf4j:slf4j-api:1.7.36"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "descriptor-parent",
+   "stock": {
+    "g:a": "com.beust:jcommander:1.82",
+    "g:q": "org.webjars:jquery:3.7.1",
+    "g:x": "org.slf4j:slf4j-api:1.7.36",
+    "g:z": "org.sonatype.oss:oss-parent:7"
+   },
+   "notices": []
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "direct-beats-intermediate-management",
+   "stock": {
+    "g:a": "commons-codec:commons-codec:1.11",
+    "g:b": "junit:junit:4.11",
+    "g:x": "commons-logging:commons-logging:1.2"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "direct-test-scope-beats-transitive-compile",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "duplicate-in-inactive-profile",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3"
+   ]
+  },
+  {
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+   "fixture": "duplicate-management-first-wins",
+   "stock": {
+    "g:x": "org.junit:junit-bom:5.8.2"
+   },
+   "notices": [
+    "Effective.tla: duplicates allowed in 3.10.3"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "duplicate-needs-same-type",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3",
+    "g:y": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+   "fixture": "ejb-client-file-name",
+   "stock": {
+    "g:x": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "exact-range-ignores-metadata",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "exclude-a-group",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:y": "org.hamcrest:hamcrest-parent:1.1",
+    "g:z": "org.apache.commons:commons-parent:34",
+    "h:x": "org.objenesis:objenesis:2.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "exclude-other-group",
+   "stock": {
+    "g:a": "net.java.dev.jna:jna:4.5.1",
+    "g:y": "org.slf4j:jcl-over-slf4j:1.7.25",
+    "g:z": "net.java.dev.jna:jna-platform:4.5.1",
+    "h:x": "com.github.ben-manes.caffeine:caffeine:2.6.2"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "exclusion-covers-classifiers",
+   "stock": {
+    "g:a": "org.apache:apache:3",
+    "g:x": "xml-apis:xml-apis:1.4.01",
+    "g:y": "xalan:serializer:2.7.2"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "exclusions-from-both",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "com.fasterxml.jackson.core:jackson-databind:2.21.7",
+    "g:y": "at.yawk.lz4:lz4-java:1.11.2",
+    "g:z": "com.fasterxml.jackson.core:jackson-core:2.21.7"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+   "fixture": "expression-undefined",
+   "stock": {
+    "g:x": "jakarta.activation:jakarta.activation-api:2.1.4"
+   },
+   "notices": []
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "grandparent-dependencies-follow",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.eclipse.angus:gimap:2.0.5",
+   "fixture": "grandparent-management",
+   "stock": {
+    "g:q": "org.hamcrest:hamcrest-core:1.3",
+    "g:y": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "grandparent-missing",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.1",
+    "g:q": "org.hamcrest:hamcrest-parent:1.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "hard-constraint-beats-direct",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "hard-constraint-first",
+   "stock": {
+    "g:a": "org.ow2.asm:asm:9.7.1",
+    "g:b": "net.minidev:accessors-smart:2.6.0",
+    "g:x": "org.ow2:ow2:1.5.1"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "hard-constraint-later",
+   "stock": {
+    "g:a": "xalan:serializer:2.7.2",
+    "g:b": "org.apache:apache:3",
+    "g:x": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "import-applies-below",
+   "stock": {
+    "g:a": "io.projectreactor:reactor-core:3.6.9",
+    "g:m": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "com.fasterxml.jackson.core:jackson-core:2.21.8"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "import-bom-failing-beside-another",
+   "stock": {
+    "g:m": "com.google.j2objc:j2objc-annotations:3.1",
+    "g:n": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "g:o": "com.google.guava:failureaccess:1.0.3",
+    "g:x": "com.google.auto.value:auto-value-annotations:1.11.0"
+   },
+   "notices": []
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "import-bom-failing-manages-nothing",
+   "stock": {
+    "g:m": "org.opentest4j:opentest4j:1.3.0",
+    "g:n": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "org.junit.platform:junit-platform-commons:1.13.4"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "import-bom-invalid-and-import-missing",
+   "stock": {
+    "g:m": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0",
+    "g:n": "ch.qos.logback:logback-core:1.2.13",
+    "g:x": "com.tngtech.archunit:archunit-junit5-api:1.5.0",
+    "g:y": "com.tngtech.archunit:archunit-junit5-engine:1.5.0"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "import-bom-invalid-by-parent",
+   "stock": {
+    "g:m": "ch.qos.reload4j:reload4j:1.2.22",
+    "g:p": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "net.bytebuddy:byte-buddy:1.15.4",
+    "g:y": "net.bytebuddy:byte-buddy-agent:1.15.4"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "import-bom-invalid-in-descriptor",
+   "stock": {
+    "g:a": "io.micrometer:micrometer-observation:1.18.1",
+    "g:m": "com.graphql-java:java-dataloader:6.0.0",
+    "g:x": "io.micrometer:micrometer-commons:1.18.1",
+    "g:y": "io.micrometer:context-propagation:1.2.1"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted",
+    "Resolver.tla: conflict among other artifacts"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "import-bom-invalid-nested",
+   "stock": {
+    "g:m": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:n": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "g:y": "org.junit.platform:junit-platform-engine:1.10.2"
+   },
+   "notices": [
+    "Effective.tla: BOMs not validated",
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "import-in-bom-parent",
+   "stock": {
+    "g:m": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:n": "org.junit.platform:junit-platform-commons:1.14.3",
+    "g:q": "org.junit.platform:junit-platform-engine:1.14.3",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.14.3"
+   },
+   "notices": [
+    "Effective.tla: import wins over own",
+    "Effective.tla: later import wins"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "import-management-of-bom-parent",
+   "stock": {
+    "g:m": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:q": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "g:x": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2",
+    "g:y": "com.oracle.oci.sdk:oci-java-sdk-common-httpclient:3.95.2"
+   },
+   "notices": [
+    "Effective.tla: BOM validated before its imports",
+    "Effective.tla: BOM validated without management",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "import-missing",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:m": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.eclipse.angus:gimap:2.0.5",
+   "fixture": "import-of-parent-after-child",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: import wins over own"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "import-property-in-bom-parent",
+   "stock": {
+    "g:m": "xerces:xercesImpl:2.12.2",
+    "g:q": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: parent properties win"
+   ]
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "import-reversed",
+   "stock": {
+    "g:m": "org.junit.jupiter:junit-jupiter-api:5.14.1",
+    "g:n": "org.junit.jupiter:junit-jupiter-engine:5.14.1",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: import wins over own",
+    "Effective.tla: later import wins",
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "import-uses-its-own-properties",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "inherited-management",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "inner-intermediate-management",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy:1.14.12",
+    "g:b": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:c": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": []
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "intermediate-compile-below-test",
+   "stock": {
+    "g:a": "org.opentest4j:opentest4j:1.3.0",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "org.junit.platform:junit-platform-commons:1.13.4"
+   },
+   "notices": [
+    "Resolver.tla: 2.0.27 collects scopes below the root"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "intermediate-exclusion-for-own-dependency",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.12.19",
+    "g:b": "junit:junit:4.13.2",
+    "g:x": "com.squareup.moshi:moshi:1.8.0",
+    "g:y": "com.squareup.okio:okio-jvm:3.6.0",
+    "g:z": "com.squareup.okio:okio:3.6.0"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "intermediate-management-from-import",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:m": "net.bytebuddy:byte-buddy:1.14.12",
+    "g:x": "org.junit.platform:junit-platform-commons:1.10.2"
+   },
+   "notices": []
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "intermediate-management-needs-same-classifier",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.14.3",
+    "g:b": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "intermediate-management-not-for-siblings",
+   "stock": {
+    "g:a": "io.projectreactor:reactor-core:3.6.9",
+    "g:b": "org.jspecify:jspecify:1.0.0",
+    "g:c": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "com.fasterxml.jackson.core:jackson-core:2.21.8",
+    "g:y": "org.reactivestreams:reactive-streams:1.0.4"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "intermediate-management-to-range",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-annotations:2.18.1",
+    "g:b": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "g:x": "com.fasterxml.jackson.core:jackson-databind:2.18.1"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: lowest version of a range wins",
+    "Resolver.tla: range is only a preference",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "intermediate-system-path",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2"
+   },
+   "notices": [
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "intermediate-system-scope",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:b": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "g:x": "org.junit.platform:junit-platform-commons:1.10.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: 2.0.27 collects scopes below the root",
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "managed-exclusion-after-sibling",
+   "stock": {
+    "g:a": "com.tngtech.archunit:archunit-junit5-api:1.5.0",
+    "g:b": "net.bytebuddy:byte-buddy-agent:1.17.7",
+    "g:c": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0",
+    "g:d": "com.tngtech.archunit:archunit:1.5.0",
+    "g:x": "com.tngtech.archunit:archunit-junit5-engine:1.5.0",
+    "g:y": "net.bytebuddy:byte-buddy:1.17.7",
+    "g:z": "ch.qos.logback:logback-core:1.2.13"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "managed-exclusion-before-sibling",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.12.19",
+    "g:b": "junit:junit:4.13.2",
+    "g:c": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:d": "com.squareup.moshi:moshi:1.8.0",
+    "g:x": "net.bytebuddy:byte-buddy:1.14.11",
+    "g:y": "com.squareup.okio:okio:3.6.0",
+    "g:z": "com.squareup.okio:okio-jvm:3.6.0"
+   },
+   "notices": [
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "managed-exclusion-without-root-entry",
+   "stock": {
+    "g:a": "com.google.guava:failureaccess:1.0.3",
+    "g:b": "org.jspecify:jspecify:1.0.0",
+    "g:c": "org.ow2.asm:asm:9.8",
+    "g:d": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "g:y": "com.google.j2objc:j2objc-annotations:3.1",
+    "g:z": "com.google.auto.value:auto-value-annotations:1.11.0"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "managed-exclusions-below-descriptor",
+   "stock": {
+    "g:a": "org.slf4j:jcl-over-slf4j:1.7.25",
+    "g:b": "net.java.dev.jna:jna:4.5.1",
+    "g:c": "net.java.dev.jna:jna-platform:4.5.1",
+    "g:y": "com.github.ben-manes.caffeine:caffeine:2.6.2",
+    "g:z": "org.slf4j:slf4j-api:1.7.25"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "managed-exclusions-direct",
+   "stock": {
+    "g:a": "xalan:serializer:2.7.2",
+    "g:y": "org.apache:apache:3",
+    "g:z": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "managed-exclusions-from-import",
+   "stock": {
+    "g:a": "junit:junit:4.11",
+    "g:m": "commons-codec:commons-codec:1.11",
+    "g:y": "commons-logging:commons-logging:1.2",
+    "g:z": "net.bytebuddy:byte-buddy-agent:1.9.10"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "managed-exclusions-in-descriptor",
+   "stock": {
+    "g:a": "org.objenesis:objenesis:2.1",
+    "g:b": "org.apache.commons:commons-parent:34",
+    "g:y": "org.hamcrest:hamcrest-core:1.3",
+    "g:z": "org.hamcrest:hamcrest-parent:1.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "managed-exclusions-of-two-levels",
+   "stock": {
+    "g:a": "org.rocksdb:rocksdbjni:10.1.3",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:c": "at.yawk.lz4:lz4-java:1.11.2",
+    "g:x": "com.fasterxml.jackson.core:jackson-databind:2.21.7",
+    "g:y": "com.github.luben:zstd-jni:1.5.7-17",
+    "g:z": "com.fasterxml.jackson.core:jackson-core:2.21.7"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "managed-exclusions-replaced-by-child",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:z": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "managed-exclusions-transitive",
+   "stock": {
+    "g:a": "com.beust:jcommander:1.82",
+    "g:b": "org.slf4j:slf4j-api:1.7.36",
+    "g:y": "org.sonatype.oss:oss-parent:7",
+    "g:z": "org.webjars:jquery:3.7.1"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "managed-optional",
+   "stock": {
+    "g:a": "io.micrometer:micrometer-commons:1.18.1",
+    "g:x": "io.micrometer:context-propagation:1.2.1",
+    "g:z": "com.graphql-java:java-dataloader:6.0.0"
+   },
+   "notices": []
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "managed-provided-below-compile",
+   "stock": {
+    "g:a": "org.ow2.asm:asm:9.7.1",
+    "g:b": "net.minidev:accessors-smart:2.6.0",
+    "g:c": "org.ow2:ow2:1.5.1"
+   },
+   "notices": [
+    "Resolver.tla: managed scope derived from the parent",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "managed-provided-relocated",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy:1.15.4",
+    "g:x": "net.bytebuddy:byte-buddy-agent:1.15.4",
+    "g:z": "ch.qos.reload4j:reload4j:1.2.22",
+    "h:y": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: selector not run after a relocation",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "managed-scope-not-widened",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:d": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "xerces:xercesImpl:2.12.2"
+   },
+   "notices": [
+    "Effective.tla: managed scope overrides"
+   ]
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "managed-scope-widened",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:b": "org.junit.jupiter:junit-jupiter-engine:5.14.1",
+    "g:d": "org.junit.jupiter:junit-jupiter-params:5.14.1",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.14.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "managed-system-file-missing",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.1",
+    "g:d": "org.hamcrest:hamcrest-parent:1.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: missing system file accepted",
+    "Resolver.tla: system file blamed on every artifact",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "managed-system-transitive",
+   "stock": {
+    "g:a": "io.micrometer:context-propagation:1.2.1",
+    "g:d": "io.micrometer:micrometer-commons:1.18.1",
+    "g:x": "com.graphql-java:java-dataloader:6.0.0"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "managed-system-without-path",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: system path not checked"
+   ]
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "managed-version-below-test",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:b": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "managed-version-replaces-range",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "managed-winner-widened-below-sibling",
+   "stock": {
+    "g:b": "org.opentest4j:opentest4j:1.3.0",
+    "g:c": "org.ow2.asm:asm:9.11.1",
+    "g:d": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:f": "org.junit.platform:junit-platform-commons:1.13.4"
+   },
+   "notices": []
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "management-needs-same-classifier",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.apache.kafka:kafka-streams-test-utils:4.4.0",
+   "fixture": "management-of-relocation-target",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-core:2.21.7",
+    "g:b": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:c": "com.fasterxml.jackson.core:jackson-databind:2.21.7",
+    "g:x": "at.yawk.lz4:lz4-java:1.11.2"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "mutual-cycle",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+   "fixture": "nearest-older-version-wins",
+   "stock": {
+    "g:b": "ch.qos.logback:logback-core:1.2.13",
+    "g:c": "com.tngtech.archunit:archunit-junit5-engine:1.5.0",
+    "g:d": "com.tngtech.archunit:archunit-junit5-api:1.5.0",
+    "g:e": "com.tngtech.archunit:archunit-junit5-engine-api:1.5.0"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "nested-import",
+   "stock": {
+    "g:m": "commons-codec:commons-codec:1.11",
+    "g:n": "junit:junit:4.11",
+    "g:x": "net.bytebuddy:byte-buddy-agent:1.9.10",
+    "g:y": "commons-logging:commons-logging:1.2"
+   },
+   "notices": [
+    "Effective.tla: import wins over own"
+   ]
+  },
+  {
+   "project": "net.sourceforge.jtds:jtds:1.3.1",
+   "fixture": "nested-property",
+   "stock": {
+    "g:x": "javax.servlet:servlet-api:2.4"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.apache.httpcomponents:httpcore-nio:4.4.16",
+   "fixture": "no-cycle-derives-test",
+   "stock": {
+    "g:b": "org.apache.commons:commons-parent:34",
+    "g:c": "org.hamcrest:hamcrest-core:1.3",
+    "g:e": "org.hamcrest:hamcrest-parent:1.1",
+    "g:f": "org.objenesis:objenesis:2.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "no-cycle-shows-wider-scope",
+   "stock": {
+    "g:b": "net.java.dev.jna:jna:4.5.1",
+    "g:c": "com.github.ben-manes.caffeine:caffeine:2.6.2",
+    "g:f": "net.java.dev.jna:jna-platform:4.5.1"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.apache.commons:commons-pool2:2.13.1",
+   "fixture": "no-intermediate-management",
+   "stock": {
+    "g:a": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:b": "org.junit.jupiter:junit-jupiter-engine:5.14.1",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.14.1"
+   },
+   "notices": [
+    "Effective.tla: managed scope not filled in",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.influxdb:influxdb-java:2.25",
+   "fixture": "no-relocation-no-common-group",
+   "stock": {
+    "g:a": "com.squareup.okio:okio-jvm:3.6.0",
+    "g:c": "com.squareup.okio:okio:3.6.0",
+    "g:old": "com.squareup.moshi:moshi:1.8.0",
+    "h:new": "junit:junit:4.13.2"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+   "fixture": "overlapping-ranges",
+   "stock": {
+    "g:a": "com.beust:jcommander:1.82",
+    "g:b": "org.slf4j:slf4j-api:1.7.36",
+    "g:x": "org.webjars:jquery:3.7.1"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.mail:jakarta.mail-api:2.1.5",
+   "fixture": "parent-dependencies-follow",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+   "fixture": "parent-missing",
+   "stock": {
+    "g:a": "org.junit:junit-bom:5.8.2"
+   },
+   "notices": []
+  },
+  {
+   "project": "commons-pool:commons-pool:1.6",
+   "fixture": "parent-missing-hides-import",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.1",
+    "g:m": "org.hamcrest:hamcrest-parent:1.1"
+   },
+   "notices": [
+    "Effective.tla: missing parent does not stop the build"
+   ]
+  },
+  {
+   "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+   "fixture": "parent-property-in-grandparent-expression",
+   "stock": {
+    "g:q": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "parent-version-expression",
+   "stock": {
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "parent-version-in-bom",
+   "stock": {
+    "g:m": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "parent-version-inherited-expression",
+   "stock": {
+    "g:q": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Effective.tla: missing version accepted"
+   ]
+  },
+  {
+   "project": "net.bytebuddy:byte-buddy:1.18.17",
+   "fixture": "parent-version-without-parent",
+   "stock": {
+    "g:x": "org.sonatype.oss:oss-parent:7"
+   },
+   "notices": [
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "jaxen:jaxen:2.0.6",
+   "fixture": "pom-type-is-traversed",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:p": "xerces:xercesImpl:2.12.2",
+    "g:y": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.slf4j:jul-to-slf4j:2.0.20",
+   "fixture": "profile-property-missing",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "net.sourceforge.jtds:jtds:1.3.1",
+   "fixture": "project-version-of-the-child",
+   "stock": {
+    "g:x": "javax.servlet:servlet-api:2.4"
+   },
+   "notices": [
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "range-answer-race",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-engine:1.14.3",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:p": "org.junit.platform:junit-platform-commons:1.14.3",
+    "g:q": "org.opentest4j:opentest4j:1.3.0",
+    "g:x": "org.junit.jupiter:junit-jupiter-api:5.14.3"
+   },
+   "notices": [
+    "Resolver.tla: management applied to direct dependencies"
+   ]
+  },
+  {
+   "project": "com.google.code.gson:gson:2.14.0",
+   "fixture": "range-of-loser-without-plain-version",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:b": "com.google.guava:failureaccess:1.0.3",
+    "g:p": "com.google.auto.value:auto-value-annotations:1.11.0",
+    "g:q": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "g:r": "org.jspecify:jspecify:1.0.0",
+    "g:x": "com.google.j2objc:j2objc-annotations:3.1"
+   },
+   "notices": [
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "com.sun.xml.messaging.saaj:saaj-impl:3.0.6",
+   "fixture": "range-prefers-snapshot",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+   "fixture": "range-reads-metadata",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": []
+  },
+  {
+   "project": "org.jdom:jdom2:2.0.6.1",
+   "fixture": "range-winner-loses-children",
+   "stock": {
+    "g:a": "org.apache:apache:3",
+    "g:x": "xalan:serializer:2.7.2",
+    "g:y": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes",
+    "Resolver.tla: range is only a preference"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "range-with-relocated-lower-version",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.10.2",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2",
+    "h:n": "org.junit.jupiter:junit-jupiter-api:5.10.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins"
+   ]
+  },
+  {
+   "project": "org.vibur:vibur-dbcp:26.0",
+   "fixture": "relocation-followed",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.15.4",
+    "g:old": "ch.qos.reload4j:reload4j:1.2.22",
+    "g:y": "org.checkerframework:checker-qual:3.37.0",
+    "g:z": "net.bytebuddy:byte-buddy:1.15.4",
+    "h:new": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged"
+   ]
+  },
+  {
+   "project": "org.yaml:snakeyaml:2.7",
+   "fixture": "relocation-of-direct",
+   "stock": {
+    "g:old": "com.fasterxml.jackson.core:jackson-databind:2.18.1",
+    "g:y": "com.fasterxml.jackson.core:jackson-core:2.18.1",
+    "h:new": "com.fasterxml.jackson.core:jackson-annotations:2.18.1"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged"
+   ]
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "relocation-target-managed",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy-agent:1.14.12",
+    "g:old": "net.bytebuddy:byte-buddy:1.14.12",
+    "h:new": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.jayway.jsonpath:json-path:3.0.0",
+   "fixture": "relocation-to-other-artifact-keeps-management",
+   "stock": {
+    "g:a": "org.ow2.asm:asm:9.7.1",
+    "g:b": "net.minidev:accessors-smart:2.6.0",
+    "g:x": "org.ow2:ow2:1.5.1"
+   },
+   "notices": [
+    "Resolver.tla: conflict groups not merged",
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  },
+  {
+   "project": "com.samskivert:jmustache:1.16",
+   "fixture": "relocation-within-artifact-not-managed",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+   "fixture": "root-management-beats-intermediate",
+   "stock": {
+    "g:a": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "g:b": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:x": "org.junit.platform:junit-platform-commons:1.10.2"
+   },
+   "notices": [
+    "Effective.tla: first duplicate wins",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "root-scope-with-both-managers",
+   "stock": {
+    "g:a": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:b": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2",
+    "g:x": "com.fasterxml.jackson.core:jackson-databind:2.21.5"
+   },
+   "notices": [
+    "Resolver.tla: classic manager collects below the root",
+    "Resolver.tla: conflict among other artifacts",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "com.couchbase.client:java-client:3.13.1",
+   "fixture": "single-list-with-other-manager",
+   "stock": {
+    "g:b": "io.projectreactor:reactor-core:3.6.9",
+    "g:d": "org.jspecify:jspecify:1.0.0",
+    "g:n": "com.fasterxml.jackson.core:jackson-core:2.21.8",
+    "g:q": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "org.reactivestreams:reactive-streams:1.0.4"
+   },
+   "notices": []
+  },
+  {
+   "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+   "fixture": "sources-off-the-classpath",
+   "stock": {
+    "g:a": "net.bytebuddy:byte-buddy:1.14.12",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:y": "net.bytebuddy:byte-buddy-agent:1.14.12"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity"
+   ]
+  },
+  {
+   "project": "com.mysql:mysql-connector-j:26.10.0",
+   "fixture": "surviving-parent-widens",
+   "stock": {
+    "g:p": "com.oracle.oci.sdk:oci-java-sdk-common-httpclient:3.95.2",
+    "g:q": "com.fasterxml.jackson.core:jackson-databind:2.21.5",
+    "g:r": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "g:x": "com.oracle.oci.sdk:oci-java-sdk-circuitbreaker:3.95.2"
+   },
+   "notices": [
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "net.minidev:json-smart:2.6.1",
+   "fixture": "system-below-loser-later",
+   "stock": {
+    "g:a": "org.ow2:ow2:1.5.1",
+    "g:b": "org.ow2.asm:asm:9.11.1",
+    "g:c": "org.apiguardian:apiguardian-api:1.1.2",
+    "g:d": "org.junit.platform:junit-platform-commons:1.13.4",
+    "g:p": "org.junit:junit-bom:5.13.4",
+    "g:x": "org.opentest4j:opentest4j:1.3.0"
+   },
+   "notices": [
+    "Resolver.tla: losers still contribute scopes"
+   ]
+  },
+  {
+   "project": "com.sendgrid:sendgrid-java:4.10.3",
+   "fixture": "system-file-present",
+   "stock": {
+    "g:a": "junit:junit:4.11",
+    "g:d": "commons-logging:commons-logging:1.2",
+    "g:x": "commons-codec:commons-codec:1.11"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "commons-codec:commons-codec:1.22.1",
+   "fixture": "system-loses-tie",
+   "stock": {
+    "g:a": "org.junit.platform:junit-platform-commons:1.14.3",
+    "g:b": "org.junit.jupiter:junit-jupiter-api:5.14.3",
+    "g:d": "org.junit.platform:junit-platform-engine:1.14.3",
+    "g:x": "org.apiguardian:apiguardian-api:1.1.2"
+   },
+   "notices": [
+    "Resolver.tla: management applied to direct dependencies",
+    "Resolver.tla: transitive manager stops at the root",
+    "Resolver.tla: version relocation reaches grandchildren"
+   ]
+  },
+  {
+   "project": "org.postgresql:postgresql:42.7.15",
+   "fixture": "transitive-system-selected",
+   "stock": {
+    "g:a": "com.github.ben-manes.caffeine:caffeine:2.6.2",
+    "g:d": "net.java.dev.jna:jna:4.5.1",
+    "g:x": "net.java.dev.jna:jna-platform:4.5.1"
+   },
+   "notices": [
+    "Resolver.tla: system scope not final for the winner"
+   ]
+  },
+  {
+   "project": "org.springframework.graphql:spring-graphql-test:2.1.1",
+   "fixture": "two-spellings-below-parents",
+   "stock": {
+    "g:a": "io.micrometer:context-propagation:1.2.1",
+    "g:b": "com.graphql-java:java-dataloader:6.0.0",
+    "g:x": "io.micrometer:micrometer-commons:1.18.1"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+   "fixture": "two-spellings-of-tests",
+   "stock": {
+    "g:x": "jakarta.transaction:jakarta.transaction-api:1.3.2"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: lowest version of a range wins",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+   "fixture": "two-spellings-of-tests-reversed",
+   "stock": {
+    "g:x": "xml-apis:xml-apis:1.4.01"
+   },
+   "notices": [
+    "Resolver.tla: classifier left out of the identity",
+    "Resolver.tla: lowest version of a range wins",
+    "Resolver.tla: test-jar without its classifier"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "union-of-ranges",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: lowest version of a range wins"
+   ]
+  },
+  {
+   "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+   "fixture": "version-from-grandparent",
+   "stock": {
+    "g:q": "org.hamcrest:hamcrest-core:1.3",
+    "g:x": "org.hamcrest:hamcrest-parent:1.3"
+   },
+   "notices": [
+    "Resolver.tla: system file blamed on every artifact"
+   ]
+  },
+  {
+   "project": "com.fasterxml:classmate:1.8.0",
+   "fixture": "version-relocation-keeps-scope-management",
+   "stock": {
+    "g:a": "org.hamcrest:hamcrest-parent:1.3",
+    "g:x": "org.hamcrest:hamcrest-core:1.3"
+   },
+   "notices": [
+    "Resolver.tla: transitive manager stops at the root"
+   ]
+  }
+ ]
+}

@@ -19,6 +19,7 @@ models() {
     python3 checks/test_shards.py
     python3 checks/test_lookups.py
     python3 checks/test_real.py
+    python3 checks/test_real_grafts.py
     python3 checks/versions.py
 }
 # The reports decide, not the exit code of the run. A run that crashes leaves
