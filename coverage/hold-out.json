@@ -1,0 +1,2531 @@
+{
+ "environment": {
+  "sources": "fc5d7e15d74af89135576a0a58638ebf499b169bd264027775a40102abfc0bca",
+  "tla2tools": "704bd66f31a55be2ae09fa9cda863360711b1bbbb8b24a843911d2e467205cd0",
+  "everystate": "8f61283457f97336026e78f0c7fa16a513eb1d9dbf999cbafa00d582f5fd1ece",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "maven 3.9.16": [
+   "maven-resolver-impl-1.9.27.jar"
+  ],
+  "maven 3.10.3": [
+   "maven-resolver-impl-2.0.27.jar"
+  ]
+ },
+ "runs": {
+  "hold-out": {
+   "worlds": 64,
+   "names": [
+    "ch.qos.logback:logback-core:1.6.8",
+    "co.elastic.clients:elasticsearch-java:9.5.7",
+    "com.fasterxml:classmate:1.8.0",
+    "com.github.ben-manes.caffeine:simulator:3.3.1",
+    "com.github.mxab.thymeleaf.extras:thymeleaf-extras-data-attribute:2.0.1",
+    "com.google.code.gson:gson:2.14.0",
+    "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11",
+    "com.mysql:mysql-connector-j:26.10.0",
+    "com.oracle.database.ha:simplefan:23.26.4.0.0",
+    "com.oracle.database.jdbc:ojdbc8-production:23.26.4.0.0",
+    "com.oracle.database.r2dbc:oracle-r2dbc:1.3.0",
+    "com.oracle.database.security:oraclepki:23.26.4.0.0",
+    "com.oracle.database.xml:xmlparserv2:23.26.4.0.0",
+    "com.rabbitmq.client:amqp-client:1.7.0",
+    "com.rabbitmq:amqp-client:5.37.1",
+    "com.sendgrid:sendgrid-java:4.10.3",
+    "commons-codec:commons-codec:1.22.1",
+    "io.asyncer:r2dbc-mysql:1.4.3",
+    "io.grpc:grpc-kotlin-stub:1.5.0",
+    "io.r2dbc:r2dbc-pool:1.0.2.RELEASE",
+    "jakarta.jms:jakarta.jms-api:3.1.0",
+    "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+    "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+    "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+    "jakarta.servlet:jakarta.servlet-api:6.1.0",
+    "jakarta.transaction:jakarta.transaction-api:2.0.1",
+    "jakarta.validation:jakarta.validation-api:3.1.1",
+    "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+    "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+    "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+    "javax.cache:cache-api:1.1.1",
+    "javax.money:money-api:1.1",
+    "jaxen:jaxen:2.0.6",
+    "net.minidev:json-smart:2.6.1",
+    "net.sourceforge.nekohtml:nekohtml:1.9.22",
+    "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:4.0.1",
+    "org.apache.activemq:activemq-console:6.3.3",
+    "org.apache.commons:commons-pool2:2.13.1",
+    "org.apache.httpcomponents.core5:httpcore5:5.4.4",
+    "org.apache.tomcat.embed:tomcat-embed-el:11.0.30",
+    "org.aspectj:aspectjrt:1.9.27",
+    "org.crac:crac:1.5.0",
+    "org.ehcache:ehcache-clustered:3.12.0",
+    "org.firebirdsql.jdbc:jaybird:6.0.7",
+    "org.freemarker:freemarker:2.3.35",
+    "org.glassfish.jaxb:jaxb-jxc:4.0.9",
+    "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+    "org.hibernate.orm:hibernate-community-dialects:7.4.18.Final",
+    "org.hibernate.validator:hibernate-validator:9.1.6.Final",
+    "org.influxdb:influxdb-java:2.25",
+    "org.jdom:jdom2:2.0.6.1",
+    "org.liquibase:liquibase-core:5.0.5",
+    "org.postgresql:postgresql:42.7.15",
+    "org.quartz-scheduler:quartz:2.5.2",
+    "org.seleniumhq.selenium:htmlunit3-driver:4.51.0",
+    "org.springframework.boot:spring-boot-starter-session-data-redis:4.2.1",
+    "org.springframework.hateoas:spring-hateoas:3.2.0",
+    "org.springframework.kafka:spring-kafka-test:4.2.1",
+    "org.thymeleaf.extras:thymeleaf-extras-springsecurity6:3.1.7.RELEASE",
+    "org.thymeleaf:thymeleaf-spring6:3.1.7.RELEASE",
+    "org.webjars:webjars-locator-core:0.59",
+    "org.xerial:sqlite-jdbc:3.53.4.0",
+    "org.xmlunit:xmlunit-jakarta-jaxb-impl:2.14.0",
+    "org.yaml:snakeyaml:2.7"
+   ],
+   "digest": "63efe4500f145749b93cea1b7e2d6dfd14a23e608dcccae578658161e91c5f97",
+   "sessions": {
+    "closure 3.9.16 bf/true": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "closure 3.10.3 bf/versioned": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "original 3.9.16 bf/true": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "original 3.10.3 bf/versioned": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "everystate": {
+     "agreed": 32,
+     "excluded": 31,
+     "timed-out": 1
+    },
+    "certificate": {
+     "agreed": 33,
+     "excluded": 30,
+     "timed-out": 1
+    },
+    "expectation": {
+     "excluded": 63,
+     "timed-out": 1
+    },
+    "maven 3.9.16 bf/true": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "maven 3.9.16 bf/true/transitive": {
+     "excluded": 63,
+     "timed-out": 1
+    },
+    "harness 3.9.16 bf/true": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "harness 3.9.16 bf/true/transitive": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "maven 3.10.3 bf/versioned": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "maven 3.10.3 bf/versioned/transitive": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "harness 3.10.3 bf/versioned": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    },
+    "harness 3.10.3 bf/versioned/transitive": {
+     "agreed": 34,
+     "excluded": 29,
+     "timed-out": 1
+    }
+   },
+   "other": [
+    {
+     "outcome": "excluded",
+     "reason": "repository",
+     "sessions": [
+      "closure 3.9.16 bf/true",
+      "closure 3.10.3 bf/versioned",
+      "original 3.9.16 bf/true",
+      "original 3.10.3 bf/versioned",
+      "everystate",
+      "certificate",
+      "expectation",
+      "maven 3.9.16 bf/true",
+      "maven 3.9.16 bf/true/transitive",
+      "harness 3.9.16 bf/true",
+      "harness 3.9.16 bf/true/transitive",
+      "maven 3.10.3 bf/versioned",
+      "maven 3.10.3 bf/versioned/transitive",
+      "harness 3.10.3 bf/versioned",
+      "harness 3.10.3 bf/versioned/transitive"
+     ],
+     "worlds": [
+      "ch.qos.logback:logback-core:1.6.8",
+      "com.github.ben-manes.caffeine:simulator:3.3.1",
+      "com.github.mxab.thymeleaf.extras:thymeleaf-extras-data-attribute:2.0.1",
+      "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11",
+      "com.oracle.database.r2dbc:oracle-r2dbc:1.3.0",
+      "io.asyncer:r2dbc-mysql:1.4.3",
+      "io.r2dbc:r2dbc-pool:1.0.2.RELEASE",
+      "jakarta.transaction:jakarta.transaction-api:2.0.1",
+      "javax.cache:cache-api:1.1.1",
+      "javax.money:money-api:1.1",
+      "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:4.0.1",
+      "org.apache.activemq:activemq-console:6.3.3",
+      "org.ehcache:ehcache-clustered:3.12.0",
+      "org.hibernate.orm:hibernate-community-dialects:7.4.18.Final",
+      "org.hibernate.validator:hibernate-validator:9.1.6.Final",
+      "org.liquibase:liquibase-core:5.0.5",
+      "org.thymeleaf.extras:thymeleaf-extras-springsecurity6:3.1.7.RELEASE",
+      "org.thymeleaf:thymeleaf-spring6:3.1.7.RELEASE",
+      "org.webjars:webjars-locator-core:0.59"
+     ]
+    },
+    {
+     "outcome": "excluded",
+     "reason": "environment-profile",
+     "sessions": [
+      "closure 3.9.16 bf/true",
+      "closure 3.10.3 bf/versioned",
+      "original 3.9.16 bf/true",
+      "original 3.10.3 bf/versioned",
+      "everystate",
+      "certificate",
+      "expectation",
+      "maven 3.9.16 bf/true",
+      "maven 3.9.16 bf/true/transitive",
+      "harness 3.9.16 bf/true",
+      "harness 3.9.16 bf/true/transitive",
+      "maven 3.10.3 bf/versioned",
+      "maven 3.10.3 bf/versioned/transitive",
+      "harness 3.10.3 bf/versioned",
+      "harness 3.10.3 bf/versioned/transitive"
+     ],
+     "worlds": [
+      "com.rabbitmq.client:amqp-client:1.7.0",
+      "com.rabbitmq:amqp-client:5.37.1",
+      "io.grpc:grpc-kotlin-stub:1.5.0",
+      "org.glassfish.jaxb:jaxb-jxc:4.0.9",
+      "org.quartz-scheduler:quartz:2.5.2",
+      "org.springframework.boot:spring-boot-starter-session-data-redis:4.2.1",
+      "org.springframework.kafka:spring-kafka-test:4.2.1",
+      "org.xmlunit:xmlunit-jakarta-jaxb-impl:2.14.0"
+     ]
+    },
+    {
+     "outcome": "excluded",
+     "reason": "extension",
+     "sessions": [
+      "closure 3.9.16 bf/true",
+      "closure 3.10.3 bf/versioned",
+      "original 3.9.16 bf/true",
+      "original 3.10.3 bf/versioned",
+      "everystate",
+      "certificate",
+      "expectation",
+      "maven 3.9.16 bf/true",
+      "maven 3.9.16 bf/true/transitive",
+      "harness 3.9.16 bf/true",
+      "harness 3.9.16 bf/true/transitive",
+      "maven 3.10.3 bf/versioned",
+      "maven 3.10.3 bf/versioned/transitive",
+      "harness 3.10.3 bf/versioned",
+      "harness 3.10.3 bf/versioned/transitive"
+     ],
+     "worlds": [
+      "com.fasterxml:classmate:1.8.0",
+      "org.crac:crac:1.5.0"
+     ]
+    },
+    {
+     "outcome": "timed-out",
+     "sessions": [
+      "closure 3.9.16 bf/true",
+      "closure 3.10.3 bf/versioned",
+      "original 3.9.16 bf/true",
+      "original 3.10.3 bf/versioned",
+      "everystate",
+      "certificate",
+      "expectation",
+      "maven 3.9.16 bf/true",
+      "maven 3.9.16 bf/true/transitive",
+      "harness 3.9.16 bf/true",
+      "harness 3.9.16 bf/true/transitive",
+      "maven 3.10.3 bf/versioned",
+      "maven 3.10.3 bf/versioned/transitive",
+      "harness 3.10.3 bf/versioned",
+      "harness 3.10.3 bf/versioned/transitive"
+     ],
+     "worlds": [
+      "org.seleniumhq.selenium:htmlunit3-driver:4.51.0"
+     ]
+    },
+    {
+     "outcome": "excluded",
+     "reason": "the graph is too large",
+     "sessions": [
+      "everystate"
+     ],
+     "worlds": [
+      "org.influxdb:influxdb-java:2.25",
+      "org.springframework.hateoas:spring-hateoas:3.2.0"
+     ]
+    },
+    {
+     "outcome": "excluded",
+     "reason": "outside the domain of Certificate.tla",
+     "sessions": [
+      "certificate"
+     ],
+     "worlds": [
+      "com.sendgrid:sendgrid-java:4.10.3"
+     ]
+    },
+    {
+     "outcome": "excluded",
+     "reason": "no hand-derived expectation",
+     "sessions": [
+      "expectation"
+     ],
+     "worlds": [
+      "co.elastic.clients:elasticsearch-java:9.5.7",
+      "com.google.code.gson:gson:2.14.0",
+      "com.mysql:mysql-connector-j:26.10.0",
+      "com.oracle.database.ha:simplefan:23.26.4.0.0",
+      "com.oracle.database.jdbc:ojdbc8-production:23.26.4.0.0",
+      "com.oracle.database.security:oraclepki:23.26.4.0.0",
+      "com.oracle.database.xml:xmlparserv2:23.26.4.0.0",
+      "com.sendgrid:sendgrid-java:4.10.3",
+      "commons-codec:commons-codec:1.22.1",
+      "jakarta.jms:jakarta.jms-api:3.1.0",
+      "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+      "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+      "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+      "jakarta.servlet:jakarta.servlet-api:6.1.0",
+      "jakarta.validation:jakarta.validation-api:3.1.1",
+      "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+      "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+      "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+      "jaxen:jaxen:2.0.6",
+      "net.minidev:json-smart:2.6.1",
+      "net.sourceforge.nekohtml:nekohtml:1.9.22",
+      "org.apache.commons:commons-pool2:2.13.1",
+      "org.apache.httpcomponents.core5:httpcore5:5.4.4",
+      "org.apache.tomcat.embed:tomcat-embed-el:11.0.30",
+      "org.aspectj:aspectjrt:1.9.27",
+      "org.firebirdsql.jdbc:jaybird:6.0.7",
+      "org.freemarker:freemarker:2.3.35",
+      "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+      "org.influxdb:influxdb-java:2.25",
+      "org.jdom:jdom2:2.0.6.1",
+      "org.postgresql:postgresql:42.7.15",
+      "org.springframework.hateoas:spring-hateoas:3.2.0",
+      "org.xerial:sqlite-jdbc:3.53.4.0",
+      "org.yaml:snakeyaml:2.7"
+     ]
+    },
+    {
+     "outcome": "excluded",
+     "reason": "3.9.16 has no setting for the transitive manager",
+     "sessions": [
+      "maven 3.9.16 bf/true/transitive"
+     ],
+     "worlds": [
+      "co.elastic.clients:elasticsearch-java:9.5.7",
+      "com.google.code.gson:gson:2.14.0",
+      "com.mysql:mysql-connector-j:26.10.0",
+      "com.oracle.database.ha:simplefan:23.26.4.0.0",
+      "com.oracle.database.jdbc:ojdbc8-production:23.26.4.0.0",
+      "com.oracle.database.security:oraclepki:23.26.4.0.0",
+      "com.oracle.database.xml:xmlparserv2:23.26.4.0.0",
+      "com.sendgrid:sendgrid-java:4.10.3",
+      "commons-codec:commons-codec:1.22.1",
+      "jakarta.jms:jakarta.jms-api:3.1.0",
+      "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+      "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+      "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+      "jakarta.servlet:jakarta.servlet-api:6.1.0",
+      "jakarta.validation:jakarta.validation-api:3.1.1",
+      "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+      "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+      "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+      "jaxen:jaxen:2.0.6",
+      "net.minidev:json-smart:2.6.1",
+      "net.sourceforge.nekohtml:nekohtml:1.9.22",
+      "org.apache.commons:commons-pool2:2.13.1",
+      "org.apache.httpcomponents.core5:httpcore5:5.4.4",
+      "org.apache.tomcat.embed:tomcat-embed-el:11.0.30",
+      "org.aspectj:aspectjrt:1.9.27",
+      "org.firebirdsql.jdbc:jaybird:6.0.7",
+      "org.freemarker:freemarker:2.3.35",
+      "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+      "org.influxdb:influxdb-java:2.25",
+      "org.jdom:jdom2:2.0.6.1",
+      "org.postgresql:postgresql:42.7.15",
+      "org.springframework.hateoas:spring-hateoas:3.2.0",
+      "org.xerial:sqlite-jdbc:3.53.4.0",
+      "org.yaml:snakeyaml:2.7"
+     ]
+    }
+   ]
+  }
+ },
+ "funnel": {
+  "steps": {
+   "sampled": 64,
+   "translated": 35,
+   "closed": 34,
+   "model completed": 34,
+   "compared": 34
+  },
+  "maven sessions": [
+   "maven 3.10.3 bf/versioned",
+   "maven 3.10.3 bf/versioned/transitive",
+   "maven 3.9.16 bf/true"
+  ],
+  "compared": {
+   "projects": 34,
+   "maven cases": {
+    "agreed": 102
+   },
+   "by result": {
+    "classpath": {
+     "projects": 28,
+     "maven cases": {
+      "agreed": 84
+     }
+    },
+    "empty": {
+     "projects": 6,
+     "maven cases": {
+      "agreed": 18
+     }
+    },
+    "error": {
+     "projects": 0,
+     "maven cases": {}
+    }
+   },
+   "graph size": {
+    "median": 9,
+    "largest": 209
+   }
+  },
+  "literal": {
+   "projects": 19,
+   "maven cases": {
+    "agreed": 57
+   },
+   "by result": {
+    "classpath": {
+     "projects": 13,
+     "maven cases": {
+      "agreed": 39
+     }
+    },
+    "empty": {
+     "projects": 6,
+     "maven cases": {
+      "agreed": 18
+     }
+    },
+    "error": {
+     "projects": 0,
+     "maven cases": {}
+    }
+   },
+   "graph size": {
+    "median": 2,
+    "largest": 20
+   }
+  },
+  "unread-only": {
+   "projects": 15,
+   "maven cases": {
+    "agreed": 45
+   },
+   "by result": {
+    "classpath": {
+     "projects": 15,
+     "maven cases": {
+      "agreed": 45
+     }
+    },
+    "empty": {
+     "projects": 0,
+     "maven cases": {}
+    },
+    "error": {
+     "projects": 0,
+     "maven cases": {}
+    }
+   },
+   "graph size": {
+    "median": 24,
+    "largest": 209
+   }
+  },
+  "stop line": "19 compared under the literal rule, the plan wants 30",
+  "excluded": {
+   "repository": 19,
+   "environment-profile": 8,
+   "extension": 2
+  },
+  "timed out, not compared": [
+   "org.seleniumhq.selenium:htmlunit3-driver:4.51.0"
+  ],
+  "worlds with a difference": [],
+  "compared worlds with": {
+   "POMs": 28,
+   "parents": 25,
+   "managed entries": 20,
+   "profiles by default or property": 19,
+   "optional": 15,
+   "imports": 14,
+   "exclusions": 12,
+   "other types": 4,
+   "classifiers": 2,
+   "wildcard exclusions": 1,
+   "relocations": 1
+  },
+  "projects": [
+   {
+    "rank": 61,
+    "project": "org.firebirdsql.jdbc:jaybird:6.0.7",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 1,
+     "3.9.16 bf/false": 1,
+     "3.9.16 df/false": 1,
+     "3.9.16 bf/true/transitive": 1,
+     "3.9.16 bf/false/transitive": 1,
+     "3.9.16 df/false/transitive": 1,
+     "3.10.3 bf/versioned": 1,
+     "3.10.3 bf/versionless": 1,
+     "3.10.3 bf/false": 1,
+     "3.10.3 df/false": 1,
+     "3.10.3 bf/versioned/transitive": 1,
+     "3.10.3 bf/versionless/transitive": 1,
+     "3.10.3 bf/false/transitive": 1,
+     "3.10.3 df/false/transitive": 1
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 62,
+    "project": "com.github.mxab.thymeleaf.extras:thymeleaf-extras-data-attribute:2.0.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.thymeleaf:thymeleaf:3.0.0.RELEASE: https://oss.sonatype.org/content/repositories/snapshots"
+   },
+   {
+    "rank": 63,
+    "project": "org.springframework.kafka:spring-kafka-test:4.2.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "org.apache.logging.log4j:log4j:2.26.1: java8-tests has dependencies"
+   },
+   {
+    "rank": 64,
+    "project": "jakarta.jms:jakarta.jms-api:3.1.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 3,
+     "parents": 2
+    },
+    "graph": {
+     "3.9.16 bf/true": 1,
+     "3.9.16 bf/false": 1,
+     "3.9.16 df/false": 1,
+     "3.9.16 bf/true/transitive": 1,
+     "3.9.16 bf/false/transitive": 1,
+     "3.9.16 df/false/transitive": 1,
+     "3.10.3 bf/versioned": 1,
+     "3.10.3 bf/versionless": 1,
+     "3.10.3 bf/false": 1,
+     "3.10.3 df/false": 1,
+     "3.10.3 bf/versioned/transitive": 1,
+     "3.10.3 bf/versionless/transitive": 1,
+     "3.10.3 bf/false/transitive": 1,
+     "3.10.3 df/false/transitive": 1
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 65,
+    "project": "org.springframework.boot:spring-boot-starter-session-data-redis:4.2.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "org.apache.logging.log4j:log4j:2.26.1: java8-tests has dependencies"
+   },
+   {
+    "rank": 66,
+    "project": "org.hibernate.orm:hibernate-community-dialects:7.4.18.Final",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.jboss.logging:jboss-logging:3.6.1.Final: https://repository.jboss.org/nexus/content/groups/public/"
+   },
+   {
+    "rank": 67,
+    "project": "jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 4,
+     "parents": 4,
+     "optional": 2
+    },
+    "graph": {
+     "3.9.16 bf/true": 2,
+     "3.9.16 bf/false": 2,
+     "3.9.16 df/false": 2,
+     "3.9.16 bf/true/transitive": 2,
+     "3.9.16 bf/false/transitive": 2,
+     "3.9.16 df/false/transitive": 2,
+     "3.10.3 bf/versioned": 2,
+     "3.10.3 bf/versionless": 2,
+     "3.10.3 bf/false": 2,
+     "3.10.3 df/false": 2,
+     "3.10.3 bf/versioned/transitive": 2,
+     "3.10.3 bf/versionless/transitive": 2,
+     "3.10.3 bf/false/transitive": 2,
+     "3.10.3 df/false/transitive": 2
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 68,
+    "project": "jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 5,
+     "parents": 4,
+     "profiles by default or property": 2
+    },
+    "graph": {
+     "3.9.16 bf/true": 3,
+     "3.9.16 bf/false": 3,
+     "3.9.16 df/false": 3,
+     "3.9.16 bf/true/transitive": 3,
+     "3.9.16 bf/false/transitive": 3,
+     "3.9.16 df/false/transitive": 3,
+     "3.10.3 bf/versioned": 3,
+     "3.10.3 bf/versionless": 3,
+     "3.10.3 bf/false": 3,
+     "3.10.3 df/false": 3,
+     "3.10.3 bf/versioned/transitive": 3,
+     "3.10.3 bf/versionless/transitive": 3,
+     "3.10.3 bf/false/transitive": 3,
+     "3.10.3 df/false/transitive": 3
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 69,
+    "project": "org.jdom:jdom2:2.0.6.1",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 8,
+     "parents": 3,
+     "optional": 9
+    },
+    "graph": {
+     "3.9.16 bf/true": 6,
+     "3.9.16 bf/false": 6,
+     "3.9.16 df/false": 6,
+     "3.9.16 bf/true/transitive": 6,
+     "3.9.16 bf/false/transitive": 6,
+     "3.9.16 df/false/transitive": 6,
+     "3.10.3 bf/versioned": 6,
+     "3.10.3 bf/versionless": 6,
+     "3.10.3 bf/false": 6,
+     "3.10.3 df/false": 6,
+     "3.10.3 bf/versioned/transitive": 6,
+     "3.10.3 bf/versionless/transitive": 6,
+     "3.10.3 bf/false/transitive": 6,
+     "3.10.3 df/false/transitive": 6
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 70,
+    "project": "com.oracle.database.r2dbc:oracle-r2dbc:1.3.0",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "io.r2dbc:r2dbc-spi-parent:1.0.0.RELEASE: https://repo.spring.io/libs-milestone"
+   },
+   {
+    "rank": 71,
+    "project": "com.google.code.gson:gson:2.14.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "com.google.auto.value:auto-value-annotations:1.11.0: disable-java8-doclint sets additionalparam",
+     "com.google.code.gson:gson:2.14.0: JDK17 sets excludeTestCompilation, maven.compiler.testRelease",
+     "com.google.code.gson:gson:2.14.0: JDK25 sets excludeTestCompilation",
+     "com.google.guava:guava-parent:33.4.0-android: javac-for-jvm18plus sets test.add.args",
+     "com.google.guava:guava-parent:33.4.0-android: javadocs-jdk11-12 sets maven-javadoc-plugin.additionalJOptions",
+     "com.google.guava:guava-parent:33.4.0-android: open-jre-modules sets test.add.opens",
+     "com.google.guava:guava-parent:33.4.3-android: javac-for-jvm18plus sets test.add.args",
+     "com.google.guava:guava-parent:33.4.3-android: javadocs-jdk11-12 sets maven-javadoc-plugin.additionalJOptions",
+     "com.google.guava:guava-parent:33.4.3-android: open-jre-modules sets test.add.opens",
+     "com.google.truth:truth-parent:1.4.5: javadocs-jdk9plus sets conditionalJavadocOptions",
+     "com.google.truth:truth:1.4.5: java8 sets javadoc.param",
+     "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+     "junit:junit:4.13.2: java9 sets jdkVersion"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 31,
+     "parents": 15,
+     "managed entries": 48,
+     "exclusions": 3,
+     "profiles by default or property": 5
+    },
+    "stand-ins": [
+     "org.sonatype.central:central-publishing-maven-plugin:0.10.0"
+    ],
+    "graph": {
+     "3.9.16 bf/true": 29,
+     "3.9.16 bf/false": 35,
+     "3.9.16 df/false": 35,
+     "3.9.16 bf/true/transitive": 27,
+     "3.9.16 bf/false/transitive": 35,
+     "3.9.16 df/false/transitive": 35,
+     "3.10.3 bf/versioned": 35,
+     "3.10.3 bf/versionless": 29,
+     "3.10.3 bf/false": 35,
+     "3.10.3 df/false": 35,
+     "3.10.3 bf/versioned/transitive": 33,
+     "3.10.3 bf/versionless/transitive": 27,
+     "3.10.3 bf/false/transitive": 35,
+     "3.10.3 df/false/transitive": 35
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 72,
+    "project": "org.postgresql:postgresql:42.7.15",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 9,
+     "parents": 3,
+     "managed entries": 4,
+     "exclusions": 6,
+     "wildcard exclusions": 6,
+     "optional": 2,
+     "profiles by default or property": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 9,
+     "3.9.16 bf/false": 9,
+     "3.9.16 df/false": 9,
+     "3.9.16 bf/true/transitive": 9,
+     "3.9.16 bf/false/transitive": 9,
+     "3.9.16 df/false/transitive": 9,
+     "3.10.3 bf/versioned": 9,
+     "3.10.3 bf/versionless": 9,
+     "3.10.3 bf/false": 9,
+     "3.10.3 df/false": 9,
+     "3.10.3 bf/versioned/transitive": 9,
+     "3.10.3 bf/versionless/transitive": 9,
+     "3.10.3 bf/false/transitive": 9,
+     "3.10.3 df/false/transitive": 9
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 73,
+    "project": "jakarta.xml.ws:jakarta.xml.ws-api:4.0.3",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 6,
+     "parents": 6,
+     "managed entries": 1,
+     "profiles by default or property": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 4,
+     "3.9.16 bf/false": 4,
+     "3.9.16 df/false": 4,
+     "3.9.16 bf/true/transitive": 4,
+     "3.9.16 bf/false/transitive": 4,
+     "3.9.16 df/false/transitive": 4,
+     "3.10.3 bf/versioned": 4,
+     "3.10.3 bf/versionless": 4,
+     "3.10.3 bf/false": 4,
+     "3.10.3 df/false": 4,
+     "3.10.3 bf/versioned/transitive": 4,
+     "3.10.3 bf/versionless/transitive": 4,
+     "3.10.3 bf/false/transitive": 4,
+     "3.10.3 df/false/transitive": 4
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 74,
+    "project": "org.webjars:webjars-locator-core:0.59",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "a range and the snapshots of https://oss.sonatype.org/content/repositories/snapshots"
+   },
+   {
+    "rank": 75,
+    "project": "com.mysql:mysql-connector-j:26.10.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "com.fasterxml.jackson.core:jackson-databind:2.21.5: java17 sets argLine",
+     "com.fasterxml.jackson.core:jackson-databind:2.21.5: java21 sets argLine",
+     "com.oracle.oci.sdk:oci-java-sdk-common-httpclient:3.95.2: jdk-8-only sets maven-surefire-plugin.argLine",
+     "com.oracle.oci.sdk:oci-java-sdk-common:3.95.2: jdk-8-only sets maven-surefire-plugin.argLine",
+     "com.oracle.oci.sdk:oci-java-sdk:3.95.2: jdk-17-and-above sets argLine",
+     "com.oracle.oci.sdk:oci-java-sdk:3.95.2: jdk-8-only sets maven-surefire-plugin.argLine"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 29,
+     "parents": 18,
+     "managed entries": 143,
+     "imports": 2,
+     "exclusions": 1,
+     "optional": 3,
+     "profiles by default or property": 4
+    },
+    "graph": {
+     "3.9.16 bf/true": 24,
+     "3.9.16 bf/false": 24,
+     "3.9.16 df/false": 24,
+     "3.9.16 bf/true/transitive": 23,
+     "3.9.16 bf/false/transitive": 24,
+     "3.9.16 df/false/transitive": 24,
+     "3.10.3 bf/versioned": 24,
+     "3.10.3 bf/versionless": 24,
+     "3.10.3 bf/false": 24,
+     "3.10.3 df/false": 24,
+     "3.10.3 bf/versioned/transitive": 24,
+     "3.10.3 bf/versionless/transitive": 24,
+     "3.10.3 bf/false/transitive": 24,
+     "3.10.3 df/false/transitive": 24
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 76,
+    "project": "jakarta.ws.rs:jakarta.ws.rs-api:4.0.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java21-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java22-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java23-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.staging, version.plugin.surefire, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.staging, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: java9-compatibility sets bytecode.main.version, bytecode.test.version, project.build.outputTimestamp, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.12: surefire-enable-dynamic-attach sets surefire.arguments"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 14,
+     "parents": 5,
+     "managed entries": 39,
+     "imports": 3,
+     "exclusions": 2,
+     "profiles by default or property": 3
+    },
+    "stand-ins": [
+     "org.apache.felix:maven-bundle-plugin:5.1.9"
+    ],
+    "graph": {
+     "3.9.16 bf/true": 10,
+     "3.9.16 bf/false": 10,
+     "3.9.16 df/false": 10,
+     "3.9.16 bf/true/transitive": 10,
+     "3.9.16 bf/false/transitive": 10,
+     "3.9.16 df/false/transitive": 10,
+     "3.10.3 bf/versioned": 10,
+     "3.10.3 bf/versionless": 10,
+     "3.10.3 bf/false": 10,
+     "3.10.3 df/false": 10,
+     "3.10.3 bf/versioned/transitive": 10,
+     "3.10.3 bf/versionless/transitive": 10,
+     "3.10.3 bf/false/transitive": 10,
+     "3.10.3 df/false/transitive": 10
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 77,
+    "project": "com.fasterxml:classmate:1.8.0",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "extension",
+    "detail": "org.apache.maven.scm:maven-scm-provider-gitexe:2.2.1"
+   },
+   {
+    "rank": 78,
+    "project": "org.apache.activemq:activemq-console:6.3.3",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.jasypt:jasypt:1.9.3: https://oss.sonatype.org/content/repositories/snapshots"
+   },
+   {
+    "rank": 79,
+    "project": "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:4.0.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.thymeleaf:thymeleaf-parent:3.1.3.RELEASE: https://oss.sonatype.org/content/repositories/snapshots"
+   },
+   {
+    "rank": 80,
+    "project": "org.xerial:sqlite-jdbc:3.53.4.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java21-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java22-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java23-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java24-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java25-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.surefire, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: java9-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.17.7: surefire-enable-dynamic-attach sets surefire.arguments"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 36,
+     "parents": 9,
+     "managed entries": 94,
+     "imports": 9,
+     "exclusions": 5,
+     "other types": 3,
+     "optional": 13,
+     "profiles by default or property": 1
+    },
+    "stand-ins": [
+     "org.apache.felix:maven-bundle-plugin:5.1.9",
+     "org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "graph": {
+     "3.9.16 bf/true": 72,
+     "3.9.16 bf/false": 72,
+     "3.9.16 df/false": 72,
+     "3.9.16 bf/true/transitive": 52,
+     "3.9.16 bf/false/transitive": 72,
+     "3.9.16 df/false/transitive": 72,
+     "3.10.3 bf/versioned": 72,
+     "3.10.3 bf/versionless": 72,
+     "3.10.3 bf/false": 72,
+     "3.10.3 df/false": 72,
+     "3.10.3 bf/versioned/transitive": 72,
+     "3.10.3 bf/versionless/transitive": 72,
+     "3.10.3 bf/false/transitive": 72,
+     "3.10.3 df/false/transitive": 72
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 81,
+    "project": "javax.cache:cache-api:1.1.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "javax.enterprise:cdi-api:1.0-SP4: http://repository.jboss.org/nexus/content/groups/public"
+   },
+   {
+    "rank": 82,
+    "project": "org.hibernate.validator:hibernate-validator:9.1.6.Final",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "javax.money:money-api:1.1: https://oss.jfrog.org/artifactory/libs-release"
+   },
+   {
+    "rank": 83,
+    "project": "org.aspectj:aspectjrt:1.9.27",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {},
+    "graph": {
+     "3.9.16 bf/true": 0,
+     "3.9.16 bf/false": 0,
+     "3.9.16 df/false": 0,
+     "3.9.16 bf/true/transitive": 0,
+     "3.9.16 bf/false/transitive": 0,
+     "3.9.16 df/false/transitive": 0,
+     "3.10.3 bf/versioned": 0,
+     "3.10.3 bf/versionless": 0,
+     "3.10.3 bf/false": 0,
+     "3.10.3 df/false": 0,
+     "3.10.3 bf/versioned/transitive": 0,
+     "3.10.3 bf/versionless/transitive": 0,
+     "3.10.3 bf/false/transitive": 0,
+     "3.10.3 df/false/transitive": 0
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "empty"
+   },
+   {
+    "rank": 84,
+    "project": "io.asyncer:r2dbc-mysql:1.4.3",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "io.asyncer:r2dbc-mysql:1.4.3: https://jitpack.io"
+   },
+   {
+    "rank": 85,
+    "project": "ch.qos.logback:logback-core:1.6.8",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.fusesource.jansi:jansi:2.4.0: https://oss.sonatype.org/content/repositories/snapshots"
+   },
+   {
+    "rank": 86,
+    "project": "com.github.ben-manes.caffeine:simulator:3.3.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "net.java:jvnet-parent:5: https://maven.java.net/content/repositories/releases/"
+   },
+   {
+    "rank": 87,
+    "project": "com.rabbitmq.client:amqp-client:1.7.0",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "org.apache.logging.log4j:log4j:2.26.1: java8-tests has dependencies"
+   },
+   {
+    "rank": 88,
+    "project": "com.sendgrid:sendgrid-java:4.10.3",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "net.bytebuddy:byte-buddy-parent:1.9.10: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.9.10: java11-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.9.10: java12-compatibility sets bytebuddy.experimental, bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.9.10: java13-compatibility sets bytebuddy.experimental, bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.9.10: java6-compatibility sets spotbugs.skip, version.plugin.bundle, version.plugin.checkstyle, version.plugin.compiler, version.plugin.plugin, version.plugin.shade, version.plugin.spotbugs, version.plugin.surefire",
+     "net.bytebuddy:byte-buddy-parent:1.9.10: java7-compatibility sets spotbugs.skip, version.plugin.spotbugs",
+     "net.bytebuddy:byte-buddy-parent:1.9.10: java9-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "org.apache.commons:commons-parent:42: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:42: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.build-helper.version, commons.felix.version, commons.findbugs.version",
+     "org.apache.httpcomponents:httpcomponents-parent:11: animal-sniffer sets animal-sniffer.signature"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 34,
+     "parents": 23,
+     "managed entries": 83,
+     "relocations": 1,
+     "exclusions": 2,
+     "optional": 4,
+     "profiles by default or property": 5
+    },
+    "graph": {
+     "3.9.16 bf/true": 18,
+     "3.9.16 bf/false": 18,
+     "3.9.16 df/false": 18,
+     "3.9.16 bf/true/transitive": 18,
+     "3.9.16 bf/false/transitive": 18,
+     "3.9.16 df/false/transitive": 18,
+     "3.10.3 bf/versioned": 18,
+     "3.10.3 bf/versionless": 18,
+     "3.10.3 bf/false": 18,
+     "3.10.3 df/false": 18,
+     "3.10.3 bf/versioned/transitive": 18,
+     "3.10.3 bf/versionless/transitive": 18,
+     "3.10.3 bf/false/transitive": 18,
+     "3.10.3 df/false/transitive": 18
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 89,
+    "project": "org.thymeleaf.extras:thymeleaf-extras-springsecurity6:3.1.7.RELEASE",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.thymeleaf:thymeleaf-parent:3.1.7.RELEASE: https://central.sonatype.com/repository/maven-snapshots/"
+   },
+   {
+    "rank": 90,
+    "project": "org.crac:crac:1.5.0",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "extension",
+    "detail": "biz.aQute.bnd:bnd-maven-plugin:6.4.0"
+   },
+   {
+    "rank": 91,
+    "project": "org.liquibase:liquibase-core:5.0.5",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.liquibase:liquibase-core:5.0.5: https://maven.pkg.github.com/liquibase/liquibase"
+   },
+   {
+    "rank": 92,
+    "project": "javax.money:money-api:1.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "javax.money:money-api:1.1: https://oss.jfrog.org/artifactory/libs-release"
+   },
+   {
+    "rank": 93,
+    "project": "org.springframework.hateoas:spring-hateoas:3.2.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "org.apache.commons:commons-parent:81: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:81: java-11-up sets commons.checkstyle.version",
+     "org.apache.commons:commons-parent:81: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+     "org.apache.commons:commons-parent:81: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:81: jdk8-plugin-fix-version sets commons.spdx.version, commons.spotbugs.impl.version",
+     "org.apache:apache:33: jdk9+ sets maven.compiler.release",
+     "tools.jackson.core:jackson-databind:3.1.8: java21 sets argLine"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 67,
+     "parents": 18,
+     "managed entries": 198,
+     "imports": 5,
+     "exclusions": 1,
+     "other types": 1,
+     "optional": 27,
+     "profiles by default or property": 6
+    },
+    "graph": {
+     "3.9.16 bf/true": 170,
+     "3.9.16 bf/false": 209,
+     "3.9.16 df/false": 209,
+     "3.9.16 bf/true/transitive": 108,
+     "3.9.16 bf/false/transitive": 209,
+     "3.9.16 df/false/transitive": 209,
+     "3.10.3 bf/versioned": 209,
+     "3.10.3 bf/versionless": 170,
+     "3.10.3 bf/false": 209,
+     "3.10.3 df/false": 209,
+     "3.10.3 bf/versioned/transitive": 208,
+     "3.10.3 bf/versionless/transitive": 169,
+     "3.10.3 bf/false/transitive": 209,
+     "3.10.3 df/false/transitive": 209
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 94,
+    "project": "com.oracle.database.security:oraclepki:23.26.4.0.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {},
+    "graph": {
+     "3.9.16 bf/true": 0,
+     "3.9.16 bf/false": 0,
+     "3.9.16 df/false": 0,
+     "3.9.16 bf/true/transitive": 0,
+     "3.9.16 bf/false/transitive": 0,
+     "3.9.16 df/false/transitive": 0,
+     "3.10.3 bf/versioned": 0,
+     "3.10.3 bf/versionless": 0,
+     "3.10.3 bf/false": 0,
+     "3.10.3 df/false": 0,
+     "3.10.3 bf/versioned/transitive": 0,
+     "3.10.3 bf/versionless/transitive": 0,
+     "3.10.3 bf/false/transitive": 0,
+     "3.10.3 df/false/transitive": 0
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "empty"
+   },
+   {
+    "rank": 95,
+    "project": "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11: https://sqlclientdrivers.pkgs.visualstudio.com/public/_packaging/mssql-jdbc/maven/v1"
+   },
+   {
+    "rank": 96,
+    "project": "jaxen:jaxen:2.0.6",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+     "junit:junit:4.13.2: java9 sets jdkVersion"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 10,
+     "parents": 2,
+     "optional": 14
+    },
+    "graph": {
+     "3.9.16 bf/true": 9,
+     "3.9.16 bf/false": 9,
+     "3.9.16 df/false": 9,
+     "3.9.16 bf/true/transitive": 9,
+     "3.9.16 bf/false/transitive": 9,
+     "3.9.16 df/false/transitive": 9,
+     "3.10.3 bf/versioned": 9,
+     "3.10.3 bf/versionless": 9,
+     "3.10.3 bf/false": 9,
+     "3.10.3 df/false": 9,
+     "3.10.3 bf/versioned/transitive": 9,
+     "3.10.3 bf/versionless/transitive": 9,
+     "3.10.3 bf/false/transitive": 9,
+     "3.10.3 df/false/transitive": 9
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 97,
+    "project": "com.rabbitmq:amqp-client:5.37.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "com.rabbitmq:amqp-client:5.37.1: mockito-4-on-java-8 decides mockito.version"
+   },
+   {
+    "rank": 98,
+    "project": "org.quartz-scheduler:quartz:2.5.2",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "com.zaxxer:HikariCP:5.0.1: Java11 has dependencies"
+   },
+   {
+    "rank": 99,
+    "project": "jakarta.json.bind:jakarta.json.bind-api:3.0.4",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+     "junit:junit:4.13.2: java9 sets jdkVersion"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 7,
+     "parents": 4,
+     "managed entries": 2
+    },
+    "stand-ins": [
+     "org.apache.felix:maven-bundle-plugin:5.1.9"
+    ],
+    "graph": {
+     "3.9.16 bf/true": 3,
+     "3.9.16 bf/false": 3,
+     "3.9.16 df/false": 3,
+     "3.9.16 bf/true/transitive": 3,
+     "3.9.16 bf/false/transitive": 3,
+     "3.9.16 df/false/transitive": 3,
+     "3.10.3 bf/versioned": 3,
+     "3.10.3 bf/versionless": 3,
+     "3.10.3 bf/false": 3,
+     "3.10.3 df/false": 3,
+     "3.10.3 bf/versioned/transitive": 3,
+     "3.10.3 bf/versionless/transitive": 3,
+     "3.10.3 bf/false/transitive": 3,
+     "3.10.3 df/false/transitive": 3
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 100,
+    "project": "org.yaml:snakeyaml:2.7",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "joda-time:joda-time:2.11.1: java5to7 sets maven-surefire-plugin.version",
+     "joda-time:joda-time:2.11.1: java8plus sets additionalparam, doclint, maven-surefire-plugin.version",
+     "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+     "junit:junit:4.13.2: java9 sets jdkVersion",
+     "org.apache.commons:commons-lang3:3.11: java13+ sets jacoco.skip",
+     "org.apache.commons:commons-lang3:3.11: java9+ sets argLine, coveralls.skip",
+     "org.apache.commons:commons-parent:51: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:51: jdk7-plugin-fix-version sets biz.aQute.bndlib.version, commons.animal-sniffer.version, commons.felix.version"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 31,
+     "parents": 20,
+     "managed entries": 98,
+     "imports": 1,
+     "exclusions": 3,
+     "optional": 1,
+     "profiles by default or property": 5
+    },
+    "stand-ins": [
+     "org.apache.felix:maven-bundle-plugin:5.1.8",
+     "org.sonatype.central:central-publishing-maven-plugin:0.7.0"
+    ],
+    "graph": {
+     "3.9.16 bf/true": 19,
+     "3.9.16 bf/false": 19,
+     "3.9.16 df/false": 19,
+     "3.9.16 bf/true/transitive": 17,
+     "3.9.16 bf/false/transitive": 19,
+     "3.9.16 df/false/transitive": 19,
+     "3.10.3 bf/versioned": 19,
+     "3.10.3 bf/versionless": 19,
+     "3.10.3 bf/false": 19,
+     "3.10.3 df/false": 19,
+     "3.10.3 bf/versioned/transitive": 19,
+     "3.10.3 bf/versionless/transitive": 19,
+     "3.10.3 bf/false/transitive": 19,
+     "3.10.3 df/false/transitive": 19
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 101,
+    "project": "org.freemarker:freemarker:2.3.35",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {},
+    "graph": {
+     "3.9.16 bf/true": 0,
+     "3.9.16 bf/false": 0,
+     "3.9.16 df/false": 0,
+     "3.9.16 bf/true/transitive": 0,
+     "3.9.16 bf/false/transitive": 0,
+     "3.9.16 df/false/transitive": 0,
+     "3.10.3 bf/versioned": 0,
+     "3.10.3 bf/versionless": 0,
+     "3.10.3 bf/false": 0,
+     "3.10.3 df/false": 0,
+     "3.10.3 bf/versioned/transitive": 0,
+     "3.10.3 bf/versionless/transitive": 0,
+     "3.10.3 bf/false/transitive": 0,
+     "3.10.3 df/false/transitive": 0
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "empty"
+   },
+   {
+    "rank": 102,
+    "project": "jakarta.validation:jakarta.validation-api:3.1.1",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 7,
+     "parents": 3,
+     "managed entries": 4,
+     "optional": 4,
+     "profiles by default or property": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 4,
+     "3.9.16 bf/false": 4,
+     "3.9.16 df/false": 4,
+     "3.9.16 bf/true/transitive": 4,
+     "3.9.16 bf/false/transitive": 4,
+     "3.9.16 df/false/transitive": 4,
+     "3.10.3 bf/versioned": 4,
+     "3.10.3 bf/versionless": 4,
+     "3.10.3 bf/false": 4,
+     "3.10.3 df/false": 4,
+     "3.10.3 bf/versioned/transitive": 4,
+     "3.10.3 bf/versionless/transitive": 4,
+     "3.10.3 bf/false/transitive": 4,
+     "3.10.3 df/false/transitive": 4
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 103,
+    "project": "io.r2dbc:r2dbc-pool:1.0.2.RELEASE",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "io.r2dbc:r2dbc-spi-parent:1.0.0.RELEASE: https://repo.spring.io/libs-milestone"
+   },
+   {
+    "rank": 104,
+    "project": "net.sourceforge.nekohtml:nekohtml:1.9.22",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 2,
+     "optional": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 2,
+     "3.9.16 bf/false": 2,
+     "3.9.16 df/false": 2,
+     "3.9.16 bf/true/transitive": 2,
+     "3.9.16 bf/false/transitive": 2,
+     "3.9.16 df/false/transitive": 2,
+     "3.10.3 bf/versioned": 2,
+     "3.10.3 bf/versionless": 2,
+     "3.10.3 bf/false": 2,
+     "3.10.3 df/false": 2,
+     "3.10.3 bf/versioned/transitive": 2,
+     "3.10.3 bf/versionless/transitive": 2,
+     "3.10.3 bf/false/transitive": 2,
+     "3.10.3 df/false/transitive": 2
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 105,
+    "project": "net.minidev:json-smart:2.6.1",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 9,
+     "parents": 1,
+     "managed entries": 21,
+     "imports": 3,
+     "profiles by default or property": 2
+    },
+    "stand-ins": [
+     "org.apache.felix:maven-bundle-plugin:5.1.9",
+     "org.sonatype.central:central-publishing-maven-plugin:0.8.0"
+    ],
+    "graph": {
+     "3.9.16 bf/true": 14,
+     "3.9.16 bf/false": 14,
+     "3.9.16 df/false": 14,
+     "3.9.16 bf/true/transitive": 10,
+     "3.9.16 bf/false/transitive": 14,
+     "3.9.16 df/false/transitive": 14,
+     "3.10.3 bf/versioned": 14,
+     "3.10.3 bf/versionless": 14,
+     "3.10.3 bf/false": 14,
+     "3.10.3 df/false": 14,
+     "3.10.3 bf/versioned/transitive": 14,
+     "3.10.3 bf/versionless/transitive": 14,
+     "3.10.3 bf/false/transitive": 14,
+     "3.10.3 df/false/transitive": 14
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 106,
+    "project": "io.grpc:grpc-kotlin-stub:1.5.0",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "com.google.guava:guava:32.1.3-android: srczip-parent has dependencies"
+   },
+   {
+    "rank": 107,
+    "project": "com.oracle.database.jdbc:ojdbc8-production:23.26.4.0.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 10,
+     "managed entries": 17,
+     "imports": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 9,
+     "3.9.16 bf/false": 9,
+     "3.9.16 df/false": 9,
+     "3.9.16 bf/true/transitive": 9,
+     "3.9.16 bf/false/transitive": 9,
+     "3.9.16 df/false/transitive": 9,
+     "3.10.3 bf/versioned": 9,
+     "3.10.3 bf/versionless": 9,
+     "3.10.3 bf/false": 9,
+     "3.10.3 df/false": 9,
+     "3.10.3 bf/versioned/transitive": 9,
+     "3.10.3 bf/versionless/transitive": 9,
+     "3.10.3 bf/false/transitive": 9,
+     "3.10.3 df/false/transitive": 9
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 108,
+    "project": "org.apache.commons:commons-pool2:2.13.1",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "cglib:cglib-parent:3.3.0: java8 sets java.test.compiler.argument",
+     "cglib:cglib-parent:3.3.0: java9 sets java.test.compiler.argument, java.version.source, java.version.target",
+     "org.apache.commons:commons-lang3:3.20.0: java-25-up sets commons.jacoco.classRatio",
+     "org.apache.commons:commons-lang3:3.20.0: java9+ sets extraArgs",
+     "org.apache.commons:commons-parent:92: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:92: java-11-16 sets commons.checkstyle.version",
+     "org.apache.commons:commons-parent:92: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version",
+     "org.apache.commons:commons-parent:92: java-21-up sets argLine",
+     "org.apache.commons:commons-parent:92: java-8-9-10 sets commons.checkstyle.version, commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+     "org.apache.commons:commons-parent:92: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+     "org.apache.commons:commons-parent:92: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:92: jdk8-plugin-fix-version sets commons.checkstyle.version, commons.spdx.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:93: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:93: java-11-16 sets commons.checkstyle.version",
+     "org.apache.commons:commons-parent:93: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version",
+     "org.apache.commons:commons-parent:93: java-21-up sets argLine",
+     "org.apache.commons:commons-parent:93: java-8-9-10 sets commons.checkstyle.version, commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+     "org.apache.commons:commons-parent:93: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+     "org.apache.commons:commons-parent:93: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:93: jdk8-plugin-fix-version sets commons.checkstyle.version, commons.spdx.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-pool2:2.13.1: java16 sets surefire.argline",
+     "org.apache:apache:35: jdk9+ sets maven.compiler.release"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 24,
+     "parents": 11,
+     "managed entries": 53,
+     "imports": 8,
+     "optional": 3,
+     "profiles by default or property": 3
+    },
+    "graph": {
+     "3.9.16 bf/true": 35,
+     "3.9.16 bf/false": 35,
+     "3.9.16 df/false": 35,
+     "3.9.16 bf/true/transitive": 25,
+     "3.9.16 bf/false/transitive": 35,
+     "3.9.16 df/false/transitive": 35,
+     "3.10.3 bf/versioned": 35,
+     "3.10.3 bf/versionless": 35,
+     "3.10.3 bf/false": 35,
+     "3.10.3 df/false": 35,
+     "3.10.3 bf/versioned/transitive": 35,
+     "3.10.3 bf/versionless/transitive": 35,
+     "3.10.3 bf/false/transitive": 35,
+     "3.10.3 df/false/transitive": 35
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 109,
+    "project": "org.xmlunit:xmlunit-jakarta-jaxb-impl:2.14.0",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "org.xmlunit:xmlunit-parent:2.14.0: java14+ has dependencyManagement"
+   },
+   {
+    "rank": 110,
+    "project": "org.ehcache:ehcache-clustered:3.12.0",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "a range and the snapshots of https://oss.sonatype.org/content/repositories/snapshots"
+   },
+   {
+    "rank": 111,
+    "project": "co.elastic.clients:elasticsearch-java:9.5.7",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "com.fasterxml.jackson.core:jackson-databind:2.22.4: java17 sets argLine",
+     "com.fasterxml.jackson.core:jackson-databind:2.22.4: java21 sets argLine",
+     "org.apache.commons:commons-parent:81: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:81: java-11-up sets commons.checkstyle.version",
+     "org.apache.commons:commons-parent:81: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+     "org.apache.commons:commons-parent:81: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:81: jdk8-plugin-fix-version sets commons.spdx.version, commons.spotbugs.impl.version",
+     "org.apache.httpcomponents:httpcomponents-parent:14: animal-sniffer sets animal-sniffer.signature",
+     "org.apache:apache:33: jdk9+ sets maven.compiler.release",
+     "tools.jackson.core:jackson-databind:3.1.8: java21 sets argLine"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 43,
+     "parents": 25,
+     "managed entries": 301,
+     "imports": 6,
+     "exclusions": 1,
+     "classifiers": 2,
+     "other types": 1,
+     "optional": 12,
+     "profiles by default or property": 5
+    },
+    "graph": {
+     "3.9.16 bf/true": 27,
+     "3.9.16 bf/false": 27,
+     "3.9.16 df/false": 27,
+     "3.9.16 bf/true/transitive": 27,
+     "3.9.16 bf/false/transitive": 27,
+     "3.9.16 df/false/transitive": 27,
+     "3.10.3 bf/versioned": 27,
+     "3.10.3 bf/versionless": 27,
+     "3.10.3 bf/false": 27,
+     "3.10.3 df/false": 27,
+     "3.10.3 bf/versioned/transitive": 27,
+     "3.10.3 bf/versionless/transitive": 27,
+     "3.10.3 bf/false/transitive": 27,
+     "3.10.3 df/false/transitive": 27
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 112,
+    "project": "jakarta.servlet:jakarta.servlet-api:6.1.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 13,
+     "parents": 1,
+     "managed entries": 43,
+     "imports": 7,
+     "profiles by default or property": 3
+    },
+    "graph": {
+     "3.9.16 bf/true": 16,
+     "3.9.16 bf/false": 20,
+     "3.9.16 df/false": 20,
+     "3.9.16 bf/true/transitive": 16,
+     "3.9.16 bf/false/transitive": 20,
+     "3.9.16 df/false/transitive": 20,
+     "3.10.3 bf/versioned": 20,
+     "3.10.3 bf/versionless": 16,
+     "3.10.3 bf/false": 20,
+     "3.10.3 df/false": 20,
+     "3.10.3 bf/versioned/transitive": 20,
+     "3.10.3 bf/versionless/transitive": 16,
+     "3.10.3 bf/false/transitive": 20,
+     "3.10.3 df/false/transitive": 20
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 113,
+    "project": "org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {
+     "POMs": 8,
+     "parents": 5,
+     "managed entries": 19,
+     "imports": 1,
+     "exclusions": 3,
+     "profiles by default or property": 2
+    },
+    "graph": {
+     "3.9.16 bf/true": 7,
+     "3.9.16 bf/false": 7,
+     "3.9.16 df/false": 7,
+     "3.9.16 bf/true/transitive": 7,
+     "3.9.16 bf/false/transitive": 7,
+     "3.9.16 df/false/transitive": 7,
+     "3.10.3 bf/versioned": 7,
+     "3.10.3 bf/versionless": 7,
+     "3.10.3 bf/false": 7,
+     "3.10.3 df/false": 7,
+     "3.10.3 bf/versioned/transitive": 7,
+     "3.10.3 bf/versionless/transitive": 7,
+     "3.10.3 bf/false/transitive": 7,
+     "3.10.3 df/false/transitive": 7
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 114,
+    "project": "commons-codec:commons-codec:1.22.1",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "commons-codec:commons-codec:1.22.1: java-25-up sets commons.jacoco.branchRatio, commons.jacoco.classRatio, commons.jacoco.complexityRatio, commons.jacoco.haltOnFailure, commons.jacoco.instructionRatio, commons.jacoco.lineRatio, commons.jacoco.methodRatio",
+     "commons-codec:commons-codec:1.22.1: java-8 sets commons.jacoco.branchRatio, commons.jacoco.classRatio, commons.jacoco.complexityRatio, commons.jacoco.haltOnFailure, commons.jacoco.instructionRatio, commons.jacoco.lineRatio, commons.jacoco.methodRatio",
+     "commons-codec:commons-codec:1.22.1: java-9-24 sets commons.jacoco.branchRatio, commons.jacoco.classRatio, commons.jacoco.complexityRatio, commons.jacoco.haltOnFailure, commons.jacoco.instructionRatio, commons.jacoco.lineRatio, commons.jacoco.methodRatio",
+     "commons-io:commons-io:2.22.0: java21-up sets EnableDynamicAgentLoading",
+     "commons-io:commons-io:2.22.0: java9-compile sets maven.compiler.release",
+     "org.apache.commons:commons-lang3:3.20.0: java-25-up sets commons.jacoco.classRatio",
+     "org.apache.commons:commons-lang3:3.20.0: java9+ sets extraArgs",
+     "org.apache.commons:commons-parent:103: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:103: java-11-16 sets commons.checkstyle.version, commons.spdx.version",
+     "org.apache.commons:commons-parent:103: java-17-20 sets commons.checkstyle.version",
+     "org.apache.commons:commons-parent:103: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version, commons.rat.version",
+     "org.apache.commons:commons-parent:103: java-21-up sets argLine, commons.checkstyle.version",
+     "org.apache.commons:commons-parent:103: java-8-9 sets commons.checkstyle.version, commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+     "org.apache.commons:commons-parent:103: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+     "org.apache.commons:commons-parent:103: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:103: jdk8-plugin-fix-version sets commons.checkstyle.version, commons.spdx.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:92: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:92: java-11-16 sets commons.checkstyle.version",
+     "org.apache.commons:commons-parent:92: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version",
+     "org.apache.commons:commons-parent:92: java-21-up sets argLine",
+     "org.apache.commons:commons-parent:92: java-8-9-10 sets commons.checkstyle.version, commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+     "org.apache.commons:commons-parent:92: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+     "org.apache.commons:commons-parent:92: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:92: jdk8-plugin-fix-version sets commons.checkstyle.version, commons.spdx.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:98: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.commons:commons-parent:98: java-11-16 sets commons.checkstyle.version, commons.spdx.version",
+     "org.apache.commons:commons-parent:98: java-17-20 sets commons.checkstyle.version",
+     "org.apache.commons:commons-parent:98: java-17-up sets commons.biz.aQute.bndlib.version, commons.felix.version, commons.rat.version",
+     "org.apache.commons:commons-parent:98: java-21-up sets argLine, commons.checkstyle.version",
+     "org.apache.commons:commons-parent:98: java-8-9 sets commons.checkstyle.version, commons.spotbugs.impl.version, commons.spotbugs.plugin.version",
+     "org.apache.commons:commons-parent:98: java-9-up sets commons.moditect-maven-plugin.addServiceUses, maven.compiler.release, moditect.java.version",
+     "org.apache.commons:commons-parent:98: jdk7-plugin-fix-version sets commons.animal-sniffer.version, commons.biz.aQute.bndlib.version, commons.felix.version, commons.spotbugs.impl.version",
+     "org.apache.commons:commons-parent:98: jdk8-plugin-fix-version sets commons.checkstyle.version, commons.spdx.version, commons.spotbugs.impl.version",
+     "org.apache:apache:35: jdk9+ sets maven.compiler.release",
+     "org.apache:apache:37: jdk8 sets maven.compiler.source, maven.compiler.target",
+     "org.apache:apache:37: jdk9+ sets maven.compiler.release",
+     "org.apache:apache:39: jdk8 sets maven.compiler.source, maven.compiler.target",
+     "org.apache:apache:39: jdk9+ sets maven.compiler.release"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 19,
+     "parents": 6,
+     "managed entries": 75,
+     "imports": 9,
+     "profiles by default or property": 7
+    },
+    "graph": {
+     "3.9.16 bf/true": 21,
+     "3.9.16 bf/false": 21,
+     "3.9.16 df/false": 21,
+     "3.9.16 bf/true/transitive": 21,
+     "3.9.16 bf/false/transitive": 21,
+     "3.9.16 df/false/transitive": 21,
+     "3.10.3 bf/versioned": 21,
+     "3.10.3 bf/versionless": 21,
+     "3.10.3 bf/false": 21,
+     "3.10.3 df/false": 21,
+     "3.10.3 bf/versioned/transitive": 21,
+     "3.10.3 bf/versionless/transitive": 21,
+     "3.10.3 bf/false/transitive": 21,
+     "3.10.3 df/false/transitive": 21
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 115,
+    "project": "org.seleniumhq.selenium:htmlunit3-driver:4.51.0",
+    "steps": [
+     "sampled",
+     "translated"
+    ],
+    "timed out": "the closure did not end in time"
+   },
+   {
+    "rank": 116,
+    "project": "jakarta.xml.soap:jakarta.xml.soap-api:3.0.2",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+     "junit:junit:4.13.2: java9 sets jdkVersion"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 5,
+     "parents": 3,
+     "profiles by default or property": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 3,
+     "3.9.16 bf/false": 3,
+     "3.9.16 df/false": 3,
+     "3.9.16 bf/true/transitive": 3,
+     "3.9.16 bf/false/transitive": 3,
+     "3.9.16 df/false/transitive": 3,
+     "3.10.3 bf/versioned": 3,
+     "3.10.3 bf/versionless": 3,
+     "3.10.3 bf/false": 3,
+     "3.10.3 df/false": 3,
+     "3.10.3 bf/versioned/transitive": 3,
+     "3.10.3 bf/versionless/transitive": 3,
+     "3.10.3 bf/false/transitive": 3,
+     "3.10.3 df/false/transitive": 3
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 117,
+    "project": "com.oracle.database.ha:simplefan:23.26.4.0.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {},
+    "graph": {
+     "3.9.16 bf/true": 0,
+     "3.9.16 bf/false": 0,
+     "3.9.16 df/false": 0,
+     "3.9.16 bf/true/transitive": 0,
+     "3.9.16 bf/false/transitive": 0,
+     "3.9.16 df/false/transitive": 0,
+     "3.10.3 bf/versioned": 0,
+     "3.10.3 bf/versionless": 0,
+     "3.10.3 bf/false": 0,
+     "3.10.3 df/false": 0,
+     "3.10.3 bf/versioned/transitive": 0,
+     "3.10.3 bf/versionless/transitive": 0,
+     "3.10.3 bf/false/transitive": 0,
+     "3.10.3 df/false/transitive": 0
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "empty"
+   },
+   {
+    "rank": 118,
+    "project": "org.influxdb:influxdb-java:2.25",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8 sets bootclasspathPrefix, okhttp.platform",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_05 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_101 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_102 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_11 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_111 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_112 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_121 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_131 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_141 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_144 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_151 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_152 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_161 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_162 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_171 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_172 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_181 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_191 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_192 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_20 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_201 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_202 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_25 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_31 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_40 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_45 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_51 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_60 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_65 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_66 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_71 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_72 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_73 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_74 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_77 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_91 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: alpn-when-jdk8_92 sets alpn.jdk8.version",
+     "com.squareup.okhttp3:parent:3.14.9: jdk10 sets okhttp.platform",
+     "com.squareup.okhttp3:parent:3.14.9: jdk11 sets okhttp.platform",
+     "com.squareup.okhttp3:parent:3.14.9: jdk12 sets okhttp.platform",
+     "com.squareup.okhttp3:parent:3.14.9: jdk9 sets okhttp.platform",
+     "junit:junit:4.13.2: java12 sets enforcerPluginVersion, jarPluginVersion, javadocPluginVersion, jdkVersion",
+     "junit:junit:4.13.2: java9 sets jdkVersion",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.staging, version.plugin.surefire, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.staging, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java9-compatibility sets bytecode.main.version, bytecode.test.version, project.build.outputTimestamp, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java21-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java22-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.staging, version.plugin.surefire, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.staging, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: java9-compatibility sets bytecode.main.version, bytecode.test.version, project.build.outputTimestamp, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.14.11: surefire-enable-dynamic-attach sets surefire.arguments"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 45,
+     "parents": 10,
+     "managed entries": 65,
+     "imports": 8,
+     "exclusions": 5,
+     "optional": 4
+    },
+    "stand-ins": [
+     "org.sonatype.plugins:nexus-staging-maven-plugin:1.6.13"
+    ],
+    "graph": {
+     "3.9.16 bf/true": 92,
+     "3.9.16 bf/false": 107,
+     "3.9.16 df/false": 107,
+     "3.9.16 bf/true/transitive": 59,
+     "3.9.16 bf/false/transitive": 107,
+     "3.9.16 df/false/transitive": 107,
+     "3.10.3 bf/versioned": 106,
+     "3.10.3 bf/versionless": 92,
+     "3.10.3 bf/false": 107,
+     "3.10.3 df/false": 107,
+     "3.10.3 bf/versioned/transitive": 106,
+     "3.10.3 bf/versionless/transitive": 92,
+     "3.10.3 bf/false/transitive": 107,
+     "3.10.3 df/false/transitive": 107
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   },
+   {
+    "rank": 119,
+    "project": "org.apache.tomcat.embed:tomcat-embed-el:11.0.30",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {},
+    "graph": {
+     "3.9.16 bf/true": 0,
+     "3.9.16 bf/false": 0,
+     "3.9.16 df/false": 0,
+     "3.9.16 bf/true/transitive": 0,
+     "3.9.16 bf/false/transitive": 0,
+     "3.9.16 df/false/transitive": 0,
+     "3.10.3 bf/versioned": 0,
+     "3.10.3 bf/versionless": 0,
+     "3.10.3 bf/false": 0,
+     "3.10.3 df/false": 0,
+     "3.10.3 bf/versioned/transitive": 0,
+     "3.10.3 bf/versionless/transitive": 0,
+     "3.10.3 bf/false/transitive": 0,
+     "3.10.3 df/false/transitive": 0
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "empty"
+   },
+   {
+    "rank": 120,
+    "project": "org.glassfish.jaxb:jaxb-jxc:4.0.9",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "environment-profile",
+    "detail": "org.apache.ant:ant-parent:1.10.15: javac-8 has dependencies"
+   },
+   {
+    "rank": 121,
+    "project": "org.thymeleaf:thymeleaf-spring6:3.1.7.RELEASE",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "org.thymeleaf:thymeleaf-parent:3.1.7.RELEASE: https://central.sonatype.com/repository/maven-snapshots/"
+   },
+   {
+    "rank": 122,
+    "project": "com.oracle.database.xml:xmlparserv2:23.26.4.0.0",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "literal",
+    "unread profiles": [],
+    "absent": [],
+    "features": {},
+    "graph": {
+     "3.9.16 bf/true": 0,
+     "3.9.16 bf/false": 0,
+     "3.9.16 df/false": 0,
+     "3.9.16 bf/true/transitive": 0,
+     "3.9.16 bf/false/transitive": 0,
+     "3.9.16 df/false/transitive": 0,
+     "3.10.3 bf/versioned": 0,
+     "3.10.3 bf/versionless": 0,
+     "3.10.3 bf/false": 0,
+     "3.10.3 df/false": 0,
+     "3.10.3 bf/versioned/transitive": 0,
+     "3.10.3 bf/versionless/transitive": 0,
+     "3.10.3 bf/false/transitive": 0,
+     "3.10.3 df/false/transitive": 0
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "empty"
+   },
+   {
+    "rank": 123,
+    "project": "jakarta.transaction:jakarta.transaction-api:2.0.1",
+    "steps": [
+     "sampled"
+    ],
+    "excluded": "repository",
+    "detail": "jakarta.enterprise:jakarta.enterprise.cdi-api:3.0.1: https://repository.jboss.org/nexus/content/groups/public"
+   },
+   {
+    "rank": 124,
+    "project": "org.apache.httpcomponents.core5:httpcore5:5.4.4",
+    "steps": [
+     "sampled",
+     "translated",
+     "closed",
+     "model completed",
+     "compared"
+    ],
+    "stratum": "unread-only",
+    "unread profiles": [
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java10-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java11-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java12-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java13-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java14-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java15-compatibility sets bytecode.main.version, bytecode.test.version, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java16-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java17-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java18-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java19-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java20-compatibility sets bytecode.main.version, bytecode.test.version, jacoco.skip, sourcecode.main.version, sourcecode.test.version",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java6-compatibility sets javadoc.download.skip, modulemaker.skip, spotbugs.skip, version.asm.deprecated, version.cglib, version.checkstyle, version.javassist, version.jmh, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.dependency, version.plugin.deploy, version.plugin.enforcer, version.plugin.exec, version.plugin.gpg, version.plugin.help, version.plugin.install, version.plugin.jacoco, version.plugin.jar, version.plugin.javadoc, version.plugin.jxr, version.plugin.license, version.plugin.plugin, version.plugin.resources, version.plugin.shade, version.plugin.site, version.plugin.source, version.plugin.spotbugs, version.plugin.staging, version.plugin.surefire, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java7-compatibility sets javadoc.download.skip, spotbugs.skip, version.cglib, version.checkstyle, version.javassist, version.plugin.animal-sniffer, version.plugin.antrun, version.plugin.assembly, version.plugin.buildhelper, version.plugin.bundle, version.plugin.checkstyle, version.plugin.clean, version.plugin.compiler, version.plugin.enforcer, version.plugin.exec, version.plugin.jacoco, version.plugin.japicmp, version.plugin.javadoc, version.plugin.jxr, version.plugin.shade, version.plugin.site, version.plugin.spotbugs, version.plugin.staging, version.plugin.versions",
+     "net.bytebuddy:byte-buddy-parent:1.12.19: java9-compatibility sets bytecode.main.version, bytecode.test.version, project.build.outputTimestamp, sourcecode.main.version, sourcecode.test.version",
+     "org.apache.httpcomponents:httpcomponents-parent:14: animal-sniffer sets animal-sniffer.signature",
+     "org.apache.logging.log4j:log4j:2.25.0: plugin-processing sets log4j.docgen.pluginDescriptorsDir, log4j.docgen.pluginDescriptorsDir.skipped"
+    ],
+    "absent": [],
+    "features": {
+     "POMs": 36,
+     "parents": 15,
+     "managed entries": 362,
+     "imports": 13,
+     "exclusions": 13,
+     "classifiers": 2,
+     "other types": 4,
+     "optional": 15,
+     "profiles by default or property": 1
+    },
+    "graph": {
+     "3.9.16 bf/true": 38,
+     "3.9.16 bf/false": 38,
+     "3.9.16 df/false": 38,
+     "3.9.16 bf/true/transitive": 29,
+     "3.9.16 bf/false/transitive": 38,
+     "3.9.16 df/false/transitive": 38,
+     "3.10.3 bf/versioned": 38,
+     "3.10.3 bf/versionless": 38,
+     "3.10.3 bf/false": 38,
+     "3.10.3 df/false": 38,
+     "3.10.3 bf/versioned/transitive": 38,
+     "3.10.3 bf/versionless/transitive": 38,
+     "3.10.3 bf/false/transitive": 38,
+     "3.10.3 df/false/transitive": 38
+    },
+    "maven": {
+     "maven 3.9.16 bf/true": "agreed",
+     "maven 3.9.16 bf/true/transitive": "excluded",
+     "maven 3.10.3 bf/versioned": "agreed",
+     "maven 3.10.3 bf/versioned/transitive": "agreed"
+    },
+    "result": "classpath"
+   }
+  ]
+ }
+}
