@@ -106,6 +106,25 @@ divided.
 `checks/minimize.py` removes parts of a world while the same field differs. Its output is an entry for
 corpus/regressions.json. `origin` names the unreduced world, its digest, the session and what differed.
 
+## Real projects
+
+`real/selection.json` was committed before any of its projects was read. It takes one artifact per group from the managed
+dependencies of a Spring Boot BOM. These are curated JVM libraries, so the result does not describe Central as a whole.
+Ranks 1 to 60 are the run set. The hold-out is run once, after the model is frozen.
+
+The model decides which POMs a world needs. `lookups.json` names what any session looks up in vain, including losers of a
+conflict, whose absence no result shows. The closure ends when everything it names is there or does not exist. `real/lock.json`
+has the digests and the absent names. Only the metadata that ranges use are kept as files.
+
+Two checks do not use the model. Maven gets the original POMs from a local server, and a request that fails without being in
+the lock is a fault of the closure (`closure` sessions). Its result must equal the one for the translated world (`original`
+sessions). A plugin that defines a packaging is replaced by one that does nothing else.
+
+A project that cannot be translated is excluded with a reason from the closed list in `checks/real_export.py`. A profile
+that depends on the machine excludes a project if it has dependencies or management, or a property that some relevant field
+uses. If its properties are not used, the project stays, and the lock lists the profile as `unread`. `coverage/real.json`
+counts the projects without such a profile separately. Agreement on an error counts apart from agreement on a classpath.
+
 ## Reading the numbers
 
 - **Worlds** count input assignments. MC_exhaustive uses seven POM choices
