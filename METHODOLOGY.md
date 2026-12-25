@@ -161,6 +161,13 @@ set: jakarta.jms-api 3.1.0, gson 2.14.0, freemarker 2.3.35, commons-pool2 2.13.1
 3.0.2, jakarta.transaction-api 2.0.1 and httpcore5 5.4.4. Those of gson and htmlunit3-driver are in no lock, because their
 closures ended with an exclusion or a timeout. The other six were part of compared worlds, but not as the root.
 
+### Result of the hold-out
+
+It ran once, on 2026-12-25, with the environment of `coverage/real.json`. 34 of 64 projects were compared, and all 102 Maven
+cases agree. 19 of the projects are under the literal rule, again fewer than 30. 13 of those have a graph that is not empty, with
+at most 20 nodes. The other 15 have up to 209 nodes. No project compared in either set uses a version range. Six of the 34 are
+among the eight whose POMs were already fetched, listed above.
+
 `real/faults.txt` shows what the run set can notice. Four faults were planted in the model. Of the runs with projects that only
 the changed rule admits, 27 of 64 noticed the fault. Under the literal rule it was 1 of 32, because those graphs have at most 7
 nodes, and 17 of the 26 projects have none.
