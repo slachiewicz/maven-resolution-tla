@@ -153,12 +153,20 @@ Fixed before the hold-out was run:
 - The line of 30 projects applies to `literal`, as in the plan. The result is reported on either side of it.
 - A project that times out counts as not compared, and is listed by name.
 - Agreement on a classpath, on an empty graph and on an error are counted apart.
+- A project on which a program of this repository fails counts as not compared too, and is listed. It is not repaired.
 - A mismatch is reported as it is. Neither the model nor the rules change because of it in this comparison.
 
 Not everything about the hold-out was unknown. The POMs of eight of its projects were already fetched as dependencies of the run
 set: jakarta.jms-api 3.1.0, gson 2.14.0, freemarker 2.3.35, commons-pool2 2.13.1, htmlunit3-driver 4.51.0, jakarta.xml.soap-api
 3.0.2, jakarta.transaction-api 2.0.1 and httpcore5 5.4.4. Those of gson and htmlunit3-driver are in no lock, because their
 closures ended with an exclusion or a timeout. The other six were part of compared worlds, but not as the root.
+
+`real/faults.txt` shows what the run set can notice. Four faults were planted in the model. Of the runs with projects that only
+the changed rule admits, 27 of 64 noticed the fault. Under the literal rule it was 1 of 32, because those graphs have at most 7
+nodes, and 17 of the 26 projects have none.
+
+The digests in the lock are those of a mirror. Central answered 429 when a sample of them was to be compared, so that is not
+done. Central confirms that the two POMs of org.glassfish.jaxb listed as absent do not exist.
 
 The frame is one BOM. Neither set says how the model does on projects outside of it.
 
