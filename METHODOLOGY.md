@@ -120,10 +120,47 @@ Two checks do not use the model. Maven gets the original POMs from a local serve
 the lock is a fault of the closure (`closure` sessions). Its result must equal the one for the translated world (`original`
 sessions). A plugin that defines a packaging is replaced by one that does nothing else.
 
-A project that cannot be translated is excluded with a reason from the closed list in `checks/real_export.py`. A profile
-that depends on the machine excludes a project if it has dependencies or management, or a property that some relevant field
-uses. If its properties are not used, the project stays, and the lock lists the profile as `unread`. `coverage/real.json`
-counts the projects without such a profile separately. Agreement on an error counts apart from agreement on a classpath.
+A project that cannot be translated is excluded with a reason from the closed list in `checks/real_export.py`. Each project is
+a published POM, built as the root of a build. This is not how its users resolve it.
+
+### The profile rule and its history
+
+The rule of the plan was: a profile that depends on the JDK, the system or a file is left out only if it has no
+dependencies, management or properties. Otherwise the project is excluded. The plan also said to stop and report if fewer than
+30 of the 60 projects can be compared.
+
+The rule was changed after the first run had started, when it had excluded rank 2 (jmustache) because of a JDK profile of junit
+that only sets a property of the compiler. Now such a profile may have only properties, `build`, `reporting`, `modules` and
+`pluginRepositories`, and no field that the model reads may use one of its properties. Everything else excludes the project.
+The lock lists the profile as `unread`.
+
+Under the literal rule 26 projects of the run set were compared. With the three that timed out it would be at most 29. So by the
+plan the comparison is too thin, and the change of the rule was not independent of the data. Ranks 1 to 60 are therefore
+exploratory. The hold-out is the only confirmatory result.
+
+### Rules for the hold-out
+
+Fixed before the hold-out was run:
+
+- It runs once, with the code, the limits and the lists of the last run of ranks 1 to 60. The `environment` of
+  `coverage/hold-out.json` must equal the one of `coverage/real.json`.
+- The limits stay as in `real/limits.json`: 20 minutes and 5 GB for each process of TLC.
+- The reasons for an exclusion are those of `REASONS`, and the build extensions with a stand-in those of `EXTENSIONS` in
+  `checks/real.py`. Neither list changes afterwards.
+- The headline counts the sessions of Maven only, with the default collector of each version. `closure`, `original`, `everystate`,
+  `certificate` and `harness` are checks beside it.
+- Projects under the literal rule (`literal`) and those that only the changed rule admits (`unread-only`) are reported separately.
+- The line of 30 projects applies to `literal`, as in the plan. The result is reported on either side of it.
+- A project that times out counts as not compared, and is listed by name.
+- Agreement on a classpath, on an empty graph and on an error are counted apart.
+- A mismatch is reported as it is. Neither the model nor the rules change because of it in this comparison.
+
+Not everything about the hold-out was unknown. The POMs of eight of its projects were already fetched as dependencies of the run
+set: jakarta.jms-api 3.1.0, gson 2.14.0, freemarker 2.3.35, commons-pool2 2.13.1, htmlunit3-driver 4.51.0, jakarta.xml.soap-api
+3.0.2, jakarta.transaction-api 2.0.1 and httpcore5 5.4.4. Those of gson and htmlunit3-driver are in no lock, because their
+closures ended with an exclusion or a timeout. The other six were part of compared worlds, but not as the root.
+
+The frame is one BOM. Neither set says how the model does on projects outside of it.
 
 ## Reading the numbers
 
