@@ -1,0 +1,425 @@
+{
+ "faults": {
+  "all": 88,
+  "out of reach": {
+   "needs a command line": 7,
+   "needs a reactor": 14,
+   "shows only with another collector setting or manager": 10
+  },
+  "noticed by an unedited project": 9,
+  "noticed by a graft on which Maven agrees with the model": 57,
+  "without evidence": []
+ },
+ "grafts": 335,
+ "fixtures": 175,
+ "projects": 41,
+ "maven cases": {
+  "agreed": 1005
+ },
+ "maven 3.10.3 says": {
+  "ok": 253,
+  "unresolved": 5,
+  "version-conflict": 4,
+  "no-version": 4,
+  "model-error": 59,
+  "missing": 9,
+  "bad-descriptor": 1
+ },
+ "missing": [],
+ "sessions": {
+  "certificate": {
+   "agreed": 149,
+   "excluded": 186
+  },
+  "everystate": {
+   "agreed": 326,
+   "excluded": 9
+  },
+  "expectation": {
+   "excluded": 335
+  },
+  "harness 3.10.3 bf/versioned": {
+   "agreed": 276,
+   "excluded": 59
+  },
+  "harness 3.10.3 bf/versioned/transitive": {
+   "agreed": 276,
+   "excluded": 59
+  },
+  "harness 3.9.16 bf/true": {
+   "agreed": 276,
+   "excluded": 59
+  },
+  "harness 3.9.16 bf/true/transitive": {
+   "agreed": 276,
+   "excluded": 59
+  },
+  "maven 3.10.3 bf/versioned": {
+   "agreed": 335
+  },
+  "maven 3.10.3 bf/versioned/transitive": {
+   "agreed": 335
+  },
+  "maven 3.9.16 bf/true": {
+   "agreed": 335
+  },
+  "maven 3.9.16 bf/true/transitive": {
+   "excluded": 335
+  }
+ },
+ "differences": {},
+ "rules": {
+  "Resolver.tla: managed scope derived from the parent": {
+   "unedited projects": 0,
+   "grafts": 5
+  },
+  "Resolver.tla: managed scope keeps the local path": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: management applied to direct dependencies": {
+   "unedited projects": 0,
+   "grafts": 9
+  },
+  "Resolver.tla: missing system file accepted": {
+   "unedited projects": 0,
+   "grafts": 5
+  },
+  "Resolver.tla: system dependency expanded": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: lost local path allows expansion": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: system scope not final for the winner": {
+   "unedited projects": 0,
+   "grafts": 8
+  },
+  "Resolver.tla: losers still contribute scopes": {
+   "unedited projects": 1,
+   "grafts": 26
+  },
+  "Resolver.tla: 2.0.27 sorts cycles like 1.9.27": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: id without winner drops its nodes": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: df never reuses a child list": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: descriptors cached with the local path": {
+   "unedited projects": 0,
+   "grafts": 8
+  },
+  "Resolver.tla: versioned skips other versions": {
+   "unedited projects": 0,
+   "grafts": 15
+  },
+  "Resolver.tla: classifier left out of the identity": {
+   "unedited projects": 1,
+   "grafts": 11
+  },
+  "Resolver.tla: test-jar without its classifier": {
+   "unedited projects": 1,
+   "grafts": 11
+  },
+  "Resolver.tla: war expanded": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: wildcard exclusion taken literally": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: lowest version of a range wins": {
+   "unedited projects": 0,
+   "grafts": 9
+  },
+  "Resolver.tla: range is only a preference": {
+   "unedited projects": 0,
+   "grafts": 14
+  },
+  "Resolver.tla: ranges not exempt from the version skipper": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: range answers only for itself": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: selector not run after a relocation": {
+   "unedited projects": 0,
+   "grafts": 9
+  },
+  "Resolver.tla: conflict groups not merged": {
+   "unedited projects": 0,
+   "grafts": 15
+  },
+  "Resolver.tla: 1.9.27 continues after a relocated version": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: failure of another version": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: conflict among other artifacts": {
+   "unedited projects": 1,
+   "grafts": 12
+  },
+  "Resolver.tla: system file blamed on every artifact": {
+   "unedited projects": 3,
+   "grafts": 12
+  },
+  "Resolver.tla: classic manager collects below the root": {
+   "unedited projects": 1,
+   "grafts": 26
+  },
+  "Resolver.tla: transitive manager stops at the root": {
+   "unedited projects": 3,
+   "grafts": 30
+  },
+  "Resolver.tla: 2.0.27 applies rules to the POM's own dependencies": {
+   "unedited projects": 0,
+   "grafts": 12
+  },
+  "Resolver.tla: inner rule wins in 1.9.27": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: inner rule wins in 2.0.27": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: 2.0.27 collects scopes below the root": {
+   "unedited projects": 0,
+   "grafts": 6
+  },
+  "Resolver.tla: 1.9.27 ignores scopes below the root": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: exclusions of the root only": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: 1.9.27 drops exclusions for a key of a higher level": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: 1.9.27 does not share exclusion sets": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: system paths only from above": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: pool not asked with the parent's manager": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: 2.0.27 always derives a new manager": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: depth left out of equals": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Resolver.tla: children managed after a version relocation": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: version relocation reaches grandchildren": {
+   "unedited projects": 3,
+   "grafts": 26
+  },
+  "Resolver.tla: managed winner keeps its former scope": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Resolver.tla: managed optional ignored": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: parent wins over child": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: first duplicate wins": {
+   "unedited projects": 0,
+   "grafts": 22
+  },
+  "Effective.tla: duplicates allowed in 3.10.3": {
+   "unedited projects": 0,
+   "grafts": 12
+  },
+  "Effective.tla: external parents checked strictly": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: parent properties win": {
+   "unedited projects": 0,
+   "grafts": 5
+  },
+  "Effective.tla: command line after the POM": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: command line first in descriptors": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: 3.10.3 fills descriptors from the command line": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: no name is safe": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: later import wins": {
+   "unedited projects": 0,
+   "grafts": 7
+  },
+  "Effective.tla: import wins over own": {
+   "unedited projects": 0,
+   "grafts": 13
+  },
+  "Effective.tla: import never rebuilds the list": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: import cycle ignored": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: managed scope not filled in": {
+   "unedited projects": 4,
+   "grafts": 8
+  },
+  "Effective.tla: managed scope overrides": {
+   "unedited projects": 0,
+   "grafts": 11
+  },
+  "Effective.tla: missing version accepted": {
+   "unedited projects": 0,
+   "grafts": 20
+  },
+  "Effective.tla: system path not checked": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: default profiles always active": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: profile is the weaker source": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: profile ids reach descriptors": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: missing parent does not stop the build": {
+   "unedited projects": 0,
+   "grafts": 5
+  },
+  "Effective.tla: missing parent does not stop the BOM": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: missing parent hides raw errors": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: missing parent of a BOM stops the project": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: other modules ignored": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: other modules ignored after a missing parent": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: parent validated for every child": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: parent validated for no child": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: import finds a module without parent": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: descriptors never use a cached BOM": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: 3.10.3 shares cached BOMs too": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: every BOM of a project is cached": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: cache without nested BOMs": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: cached BOM only for direct imports": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: repository wins over the reactor": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Effective.tla: BOMs not validated": {
+   "unedited projects": 0,
+   "grafts": 7
+  },
+  "Effective.tla: BOM validated without management": {
+   "unedited projects": 0,
+   "grafts": 9
+  },
+  "Effective.tla: BOM validated before its imports": {
+   "unedited projects": 0,
+   "grafts": 5
+  },
+  "Effective.tla: BOM validated like a project": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Effective.tla: failing BOM still manages": {
+   "unedited projects": 0,
+   "grafts": 4
+  },
+  "Predict.tla: module relocated": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Predict.tla: target module relocated again": {
+   "unedited projects": 0,
+   "grafts": 0
+  },
+  "Predict.tla: no relocation in a world with modules": {
+   "unedited projects": 0,
+   "grafts": 0
+  }
+ }
+}
