@@ -6,6 +6,8 @@ that says something else than the original POMs.
 """
 import hashlib
 from pathlib import Path
+import re
+import subprocess
 import sys
 import tempfile
 
@@ -45,6 +47,9 @@ def source(poms):
 
 ROOT = "org.example:root:1"
 OS = "<activation><os><family>mac</family></os></activation>"
+# A child and its parent. The property must be defined in the POM that uses it or above it, outside of a profile.
+P = "<parent><groupId>g</groupId><artifactId>p</artifactId><version>1</version></parent>"
+MACHINE_NAME = "<properties><java.x>1</java.x></properties>"
 PROFILE = ("<profiles><profile><id>p</id><activation><property><name>{}</name></property></activation><repositories><repository><id>x</id>"
            "<url>https://example.org/m2</url></repository></repositories></profile></profiles>")
 # reason, POM of the project, one that differs little and is accepted
@@ -59,6 +64,13 @@ CASES = [
     ("environment-profile", pom(ROOT, f"<profiles><profile><id>p</id>{OS}<build/></profile><profile><id>q</id><activation>"
                                       f"<activeByDefault>true</activeByDefault></activation>{deps(dep('g:a:1'))}</profile></profiles>"),
      pom(ROOT, f"<profiles><profile><id>q</id><activation><activeByDefault>true</activeByDefault></activation>{deps(dep('g:a:1'))}"
+               "</profile></profiles>")),
+    ("expression", pom(ROOT, deps(dep("g:a:${java.x}"), dep("g:defines:1"))), pom(ROOT, deps(dep("g:a:${java.x}")), P.replace(">p<", ">defines<"))),
+    ("expression", pom(ROOT, f"<profiles><profile><id>q</id><activation><property><name>x</name></property></activation>{MACHINE_NAME}</profile>"
+                             "</profiles>" + deps(dep("g:a:${java.x}"))), pom(ROOT, MACHINE_NAME + deps(dep("g:a:${java.x}")))),
+    ("expression", pom(ROOT, deps(dep("g:a:${library.x}"))), pom(ROOT, deps(dep("g:a:${undefined}")))),
+    ("environment-profile", pom(ROOT, f"<profiles><profile><id>p</id>{OS}<distributionManagement/></profile></profiles>"),
+     pom(ROOT, f"<profiles><profile><id>p</id>{OS}<properties><v>1</v></properties><build/><reporting/><modules/><pluginRepositories/>"
                "</profile></profiles>")),
     ("expression", pom(ROOT, deps(dep("g:a:${java.version}"))), pom(ROOT, deps(dep("g:a:${project.version}")))),
     ("system-path", pom(ROOT, deps(dep("g:a:1", "<scope>system</scope><systemPath>${java.home}/a.jar</systemPath>"))),
@@ -76,24 +88,67 @@ CASES = [
 
 def excluded(content, store):
     try:
-        export.closure(ROOT, Files({export.pom_path(ROOT): content, **store.files}), lambda item: {"poms": [], "metadata": []})
+        export.closure(ROOT, Files({export.pom_path(ROOT): content, **store.files}), lambda item: {
+            "poms": [k for k in ("g:defines:1",) if any(d["a"] == "defines" for d in item["app"]["deps"]) and k not in item["poms"]], "metadata": []})
     except export.Excluded as e:
         return e.reason
     return None
 
 
 def exclusions():
-    a = source({"g:a:1": pom("g:a:1"), "g:p:1": pom("g:p:1")})
+    a = source({"g:a:1": pom("g:a:1"), "g:p:1": pom("g:p:1"), "g:defines:1": pom("g:defines:1", MACHINE_NAME)})
     for reason, bad, good in CASES:
         if (excluded(bad, a), excluded(good, a)) != (reason, None):
             raise RuntimeError(f"{reason}: {excluded(bad, a)} and {excluded(good, a)}")
-    if {reason for reason, *_ in CASES} != export.REASONS.keys():
+    # The last one is found when Maven reads the original POM, see extensions.
+    if {reason for reason, *_ in CASES} | {"extension"} != export.REASONS.keys():
         raise RuntimeError("A reason has no case")
     print(f"{len(CASES)} exclusions, each beside a POM that is accepted")
 
 
+NAMES = """public class Names {
+    public static void main(String[] a) { System.getProperties().stringPropertyNames().forEach(System.out::println); }
+}"""
+
+
+def machine_names(work):
+    """Every name that Java sets, or the start script of a Maven, counts as one of the machine."""
+    source = Path(work) / "Names.java"
+    source.write_text(NAMES)
+    names = set(subprocess.run(["java", source], check=True, stdout=subprocess.PIPE, text=True).stdout.split())
+    for home, *_ in corpus.VERSIONS.values():
+        names |= set(re.findall(r"-D([\w.]+)=", (home / "bin/mvn").read_text()))
+    unknown = sorted(n for n in names if not export.MACHINE.fullmatch(n))
+    if len(names) < 30 or unknown:
+        raise RuntimeError(f"Not known as names of the machine: {unknown}")
+    print(f"{len(names)} names of system properties are known")
+
+
+def plugin(name):
+    group, artifact = name.split(":")
+    return (f"<packaging>{{}}</packaging><build><plugins><plugin><groupId>{group}</groupId><artifactId>{artifact}</artifactId><version>1</version>"
+            "<extensions>true</extensions></plugin></plugins></build>")
+
+
+def extensions(work):
+    """An extension on the list gets a stand-in, any other excludes the
+    project, and so does a packaging that none on the list defines."""
+    bundle, own = plugin("org.apache.felix:maven-bundle-plugin"), plugin("org.example:other-plugin")
+    for content, wanted in ((bundle.format("bundle"), None), (own.format("jar"), "extension"), (bundle.format("other"), "extension")):
+        store = source({ROOT: pom(ROOT, content)})
+        _, lock = export.closure(ROOT, store, lambda item: {"poms": [], "metadata": []})
+        results = real.check({"name": ROOT, "lock": lock}, "default", store, Path(work), only_original=True)
+        rows = [rows[ROOT] for rows in results.cases.values()]
+        if rows != ([["agreed"]] * len(rows) if wanted is None else [["excluded", wanted]] * len(rows)) or not rows:
+            raise RuntimeError(f"{content}: {rows}")
+    print("A build extension outside the list excludes, one on it does not")
+
+
 # m:2 loses against m:1. It has a parent, and depends on what no source has.
-WORLD = {ROOT: pom(ROOT, deps(dep("g:a:1"), dep("g:b:1"))), "g:a:1": pom("g:a:1", deps(dep("g:m:1"))),
+WORLD = {ROOT: pom(ROOT, deps(dep("g:a:1"), dep("g:b:1"))), 
+         # An active profile of the machine that the translation leaves out, because nothing uses its property.
+         "g:a:1": pom("g:a:1", deps(dep("g:m:1")) + "<profiles><profile><id>p</id><activation><jdk>[1.8,)</jdk></activation>"
+                               "<properties><unused>1</unused></properties><build/></profile></profiles>"),
          "g:b:1": pom("g:b:1", deps(dep("g:m:2"), dep("g:t:1", "<optional>true</optional>"))), "g:m:1": pom("g:m:1"),
          "g:m:2": pom("g:m:2", deps(dep("g:n:1")), "<parent><groupId>g</groupId><artifactId>p</artifactId><version>1</version></parent>"),
          "g:p:1": pom("g:p:1", "<packaging>pom</packaging>")}
@@ -112,6 +167,8 @@ def backstop(work):
     wanted = {"g:a:1", "g:b:1", "g:m:1", "g:m:2", "g:p:1"}
     if lock["files"].keys() != wanted or lock["absent"] != ["g:n:1"]:
         raise RuntimeError(f"Wrong closure: {lock}")
+    if lock["unread"] != ["g:a:1: p sets unused"]:
+        raise RuntimeError(f"The lock does not name the profile that was left out: {lock['unread']}")
     if export.rebuild(lock, store) != item:
         raise RuntimeError("The lock gives another world")
     if found := faults(lock, store, item, work):
@@ -145,7 +202,7 @@ def refuses_another_file(work):
 
 if __name__ == "__main__":
     exclusions()
-    for test in (refuses_another_file, backstop):
+    for test in (machine_names, refuses_another_file, extensions, backstop):
         with tempfile.TemporaryDirectory() as folder:
             test(folder)
     sys.exit(0)

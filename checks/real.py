@@ -145,7 +145,12 @@ def server(files, folders):
 
 
 # Some projects have a packaging that only a plugin defines, or name other extensions of the build. Maven loads those
-# before it reads dependencies, but they take no part in resolving them. They get a stand-in without content.
+# before it reads dependencies, but they take no part in resolving them. Those that the run set needs get a stand-in
+# without content, in the version that the POM names. The value is the packaging that the extension defines. A project
+# that needs another one is excluded. This list was fixed before the hold-out was run.
+EXTENSIONS = {"org.apache.felix:maven-bundle-plugin": "bundle", "org.apache.maven.wagon:wagon-ssh": "",
+              "org.apache.maven.wagon:wagon-ssh-external": "", "org.sonatype.central:central-publishing-maven-plugin": "",
+              "org.sonatype.plugins:nexus-staging-maven-plugin": ""}
 EXTENSION = re.compile(r"Unresolveable build extension: (?:Plugin )?([\w.-]+):([\w.-]+):(?:jar:)?([\w.-]+)"
                        r"|Error resolving version for plugin '([\w.-]+):([\w.-]+)'")
 COMPONENTS = """<component-set><components>
@@ -158,12 +163,15 @@ COMPONENTS = """<component-set><components>
 PLAIN = ("", "jar", "pom", "war", "ear", "rar", "ejb", "maven-plugin")
 
 
-def stand_in(group, name, version, packaging):
-    """The files of an extension that defines the packaging and nothing else."""
+def stand_in(group, name, version):
+    """The files of an extension that defines its packaging and nothing else."""
+    if f"{group}:{name}" not in EXTENSIONS:
+        raise export.Excluded("extension", f"{group}:{name}:{version}")
+    packaging = EXTENSIONS[f"{group}:{name}"]
     jar, place = io.BytesIO(), f"<groupId>{group}</groupId><artifactId>{name}</artifactId><version>{version}</version>"
     with ZipFile(jar, "w") as out:
         out.writestr("META-INF/maven/plugin.xml", f"<plugin><name>{name}</name>{place}<goalPrefix>none</goalPrefix><mojos/></plugin>")
-        if packaging not in PLAIN:
+        if packaging:
             out.writestr("META-INF/plexus/components.xml", COMPONENTS.format(packaging))
     folder = f"{group.replace('.', '/')}/{name}/{version}/{name}-{version}"
     listing = f"<metadata>{place}<versioning><release>{version}</release><versions><version>{version}</version></versions></versioning></metadata>"
@@ -176,6 +184,8 @@ def observe_original(lock, store, version, mode, observer, work):
     asked for in vain, the log and the extensions that got a stand-in."""
     extra, names = {}, []
     packaging = export.text(export.tree(export.locked(lock, store)[0], lock["project"]), "packaging")
+    if packaging not in (*PLAIN, *EXTENSIONS.values()):
+        raise export.Excluded("extension", f"packaging {packaging}")
     while True:
         seen, lost, log = run_original(lock, store, version, mode, observer, work, extra)
         # One that has no version in the POM gets version 1.
@@ -189,7 +199,7 @@ def observe_original(lock, store, version, mode, observer, work):
             return seen, lost, log, names
         names += new
         for name in new:
-            extra |= stand_in(*name.split(":"), packaging)
+            extra |= stand_in(*name.split(":"))
 
 
 def run_original(lock, store, version, mode, observer, work, extra, goal="tree"):
@@ -242,6 +252,7 @@ def compare_original(name, lock, item, store, work, results):
         translated = corpus.observe(base, home, mode, [item], {0})[0]
         seen, lost, log, stubs = observe_original(lock, store, version, mode, base / "repo", work)
         faults = closure_faults(lock, lost, log)
+        results.facts.setdefault("stand-ins", {})[version] = stubs
         if stubs:
             print(f"Stand-ins for build extensions of {name}, {version}: {', '.join(stubs)}")
         results.judge(f"closure {version} {mode}", 0, seen, [f"not in the lock: {path}" for path in faults])
@@ -287,7 +298,14 @@ def check(fixture, modes, store, work, only_original=False):
             return results
     item = {**export.rebuild(lock, store), "real": name}
     results.facts["features"] = features(item)
-    compare_original(name, lock, item, store, work, results)
+    try:
+        compare_original(name, lock, item, store, work, results)
+    except export.Excluded as e:
+        results = corpus.Outcomes([name])
+        results.facts["excluded"] = [e.reason, e.detail]
+        for session in names:
+            results.add(session, 0, "excluded", e.reason)
+        return results
     if only_original:
         return results
     try:

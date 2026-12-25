@@ -34,6 +34,7 @@ REASONS = {
     "snapshot": "a version is a snapshot",
     "repository": "a POM adds a repository for releases that is not Central",
     "parent-range": "a parent or an import has a version range or expression",
+    "extension": "reading the POM needs a build extension or a packaging that is not in EXTENSIONS of checks/real.py",
     "version": "a version is outside the bounds of Versions.tla, and a range needs its order",
 }
 
@@ -160,8 +161,14 @@ def part(node, name):
             "managed": [row(x, name) for x in node.findall("dependencyManagement/dependencies/dependency")]}
 
 
-# Names of system properties. As a condition or value they depend on the machine.
-MACHINE = re.compile(r"!?(env|java|os|user|sun|jdk|file|path|line|maven|awt|native|http|https|ftp)\..*|!?basedir")
+# Names of system properties and of what Maven adds. As a condition or value they depend on the machine.
+# checks/test_real.py compares this with the names that Java and the start script of Maven set.
+MACHINE = re.compile(r"!?((env|java|javax|jdk|jre|os|user|sun|com\.sun|file|path|line|awt|native|https?|ftp|gopher|socks|networkaddress|"
+                     r"std(in|out|err)|library|classworlds|securerandom|maven|settings|session)\..*|(http|https|ftp|socks)(NonP|P)roxy\w*|"
+                     r"basedir|baseUri)")
+# What a profile that depends on the machine may have. None of it reaches the dependencies, except for properties, which
+# are checked by name. Anything else excludes the project.
+HARMLESS = {"id", "activation", "properties", "build", "reporting", "modules", "pluginRepositories"}
 
 
 def profile(node, name):
@@ -170,15 +177,15 @@ def profile(node, name):
     test = node.find("activation")
     if test is None:
         return None
-    content = part(node, name)
     known = {x.tag for x in test if len(x) or (x.text or "").strip()}
     wanted = text(test, "property/name")
     if known - {"activeByDefault", "property"} or MACHINE.fullmatch(wanted):
-        if content["deps"] or content["managed"] or node.find("repositories/repository") is not None:
-            raise Excluded("environment-profile", f"{name}: {text(node, 'id')}")
-        return set(content["props"])
+        other = {x.tag for x in node if isinstance(x.tag, str)} - HARMLESS
+        if other:
+            raise Excluded("environment-profile", f"{name}: {text(node, 'id')} has {', '.join(sorted(other))}")
+        return {x.tag for x in node.findall("properties/*") if isinstance(x.tag, str)}
     return {"id": text(node, "id") or "default", "default": text(test, "activeByDefault") == "true",
-            "property": [{"name": wanted, "value": text(test, "property/value")}] if wanted else [], **content}
+            "property": [{"name": wanted, "value": text(test, "property/value")}] if wanted else [], **part(node, name)}
 
 
 def foreign(node, name):
@@ -201,7 +208,7 @@ def raw(content, name):
     if text(root, "modelVersion") not in ("", "4.0.0"):
         raise Excluded("model-version", f"{name}: {text(root, 'modelVersion')}")
     foreign(root, name)
-    profiles, silent = [], []
+    profiles, silent, quiet = [], [], snapshots(root)
     for node in root.findall("profiles/profile"):
         found = profile(node, name)
         if isinstance(found, set):
@@ -211,6 +218,7 @@ def raw(content, name):
             # Without -D a property switches a profile on only if it must be absent or different.
             if found["default"] or any("!" in (t["name"][:1], t["value"][:1]) for t in found["property"]):
                 foreign(node, name)
+                quiet += snapshots(node)
     # An active profile of any kind switches off those that are active by default.
     if silent and any(p["default"] and (p["deps"] or p["managed"]) for p in profiles):
         raise Excluded("environment-profile", f"{silent[0][0]} switches off a default profile")
@@ -220,7 +228,7 @@ def raw(content, name):
     if any("${" in v or v[:1] in ("[", "(") or not v for p in parent for v in p.values()):
         raise Excluded("parent-range", f"{name}: parent {parent}")
     return {"g": text(root, "groupId"), "a": text(root, "artifactId"), "ver": text(root, "version"), "parent": parent,
-            **part(root, name), "moved": place(root.find("distributionManagement/relocation")), "profiles": profiles}, {"snapshots": snapshots(root), "machine": silent}
+            **part(root, name), "moved": place(root.find("distributionManagement/relocation")), "profiles": profiles}, {"snapshots": quiet, "machine": silent}
 
 
 # -- one world ------------------------------------------------------------------
@@ -258,6 +266,36 @@ def used(poms):
     return need, values
 
 
+def known_values(pom, poms):
+    """Refuse an expression whose value the model does not know. Maven looks
+    in the POM and its parents first, and then asks the machine. So a name
+    like that of a system property must be defined there, outside of profiles,
+    because those can be inactive."""
+    line = [pom]
+    while line[-1]["parent"]:
+        above = poms.get(":".join(line[-1]["parent"][0][k] for k in ("g", "a", "ver")))
+        if above is None or above in line:
+            break
+        line.append(above)
+    own, others = {}, {}
+    for p in line:
+        for k, v in p["props"].items():
+            own.setdefault(k, v)
+        for q in p["profiles"]:
+            for k, v in q["props"].items():
+                others.setdefault(k, []).append(v)
+    seen, queue = set(), [(s, f"{p['a']}: {place}") for p in line for s, place in fields(p)]
+    while queue:
+        string, place = queue.pop()
+        for name in set(EXPRESSION.findall(string)) - seen:
+            seen.add(name)
+            if re.sub(r"^(project|pom)\.", "", name) in KNOWN:
+                continue
+            if MORE.fullmatch(name) or name not in own and MACHINE.fullmatch(name):
+                raise Excluded("expression", f"{pom['a']}: {place} ${{{name}}}")
+            queue += [(v, place) for v in [*([own[name]] if name in own else []), *others.get(name, [])]]
+
+
 def world(root, poms, metadata, machine=()):
     """The input of the model. root and poms hold the results of raw, poms by
     id, metadata the listed versions by group:artifact."""
@@ -266,11 +304,8 @@ def world(root, poms, metadata, machine=()):
     for where, names in machine:
         if names & need.keys():
             raise Excluded("environment-profile", f"{where} decides {', '.join(sorted(names & need.keys()))}")
-    for name, place in sorted(need.items()):
-        bare = re.sub(r"^(project|pom)\.", "", name)
-        # A property named like a system property can still be undefined in one POM. Maven falls back to the machine.
-        if bare not in KNOWN and (MORE.fullmatch(name) or MACHINE.fullmatch(name)) and not (name in values and not MORE.fullmatch(name)):
-            raise Excluded("expression", f"{place} ${{{name}}}")
+    for pom in every:
+        known_values(pom, poms)
     for pom in every:
         for d in [d for piece in [pom, *pom["profiles"]] for d in piece["deps"] + piece["managed"]]:
             if d["type"] == "pom" and d["scope"] == "import" and d["ver"][:1] in ("[", "("):
