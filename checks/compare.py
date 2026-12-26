@@ -44,7 +44,7 @@ def main():
     for config, module, expected in SUITE:
         tlc, slow = outcome(["java", "-XX:+UseParallelGC", "-cp", str(TLA), "tlc2.TLC", "-noGenerateSpecTE",
                              "-metadir", f"states/{config}", "-config", config + ".cfg", module + ".tla"])
-        every, fast = outcome([str(EVERYSTATE), "-config", config + ".cfg", module + ".tla"])
+        every, fast = outcome([str(EVERYSTATE), "-workers", "auto", "-config", config + ".cfg", module + ".tla"])
         agree = tlc == every
         good = agree and tlc[0] == expected
         failed |= not good
